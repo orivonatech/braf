@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const navLinks = [
+  { label: 'Home', href: '#home' },
+  { label: 'How It Works', href: '#solution' },
+  { label: 'Assessment', href: '#assessment' },
+  { label: 'About', href: '#features' },
+  { label: 'Contact', href: '#footer' },
+];
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+
+  const scrollTo = (href: string) => {
+    setOpen(false);
+    const el = document.querySelector(href);
+    el?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-xl">
+      <div className="container mx-auto flex items-center justify-between px-4 py-3">
+        <Link to="/" className="flex items-center gap-1 font-heading text-xl font-bold text-foreground">
+          <span className="text-accent">B</span>RAF Ltd
+        </Link>
+
+        <div className="hidden md:flex items-center gap-6">
+          {navLinks.map(l => (
+            <button key={l.label} onClick={() => scrollTo(l.href)} className="text-sm font-body text-muted-foreground hover:text-foreground transition-colors">
+              {l.label}
+            </button>
+          ))}
+          <Link to="/register" className="btn-accent text-sm rounded-lg px-5 py-2">Get Started</Link>
+        </div>
+
+        <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="md:hidden overflow-hidden bg-background border-b border-border"
+          >
+            <div className="flex flex-col gap-3 px-4 py-4">
+              {navLinks.map(l => (
+                <button key={l.label} onClick={() => scrollTo(l.href)} className="text-sm font-body text-muted-foreground text-left">
+                  {l.label}
+                </button>
+              ))}
+              <Link to="/register" className="btn-accent text-sm text-center rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Get Started</Link>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </nav>
+  );
+}
