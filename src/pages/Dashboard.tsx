@@ -227,12 +227,7 @@ export default function Dashboard() {
               <h2 className="font-heading font-bold text-lg text-foreground">Re-take Assessment</h2>
               <button onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground">✕</button>
             </div>
-            <AssessmentTool showSaveCTA={false} onSave={handleRetake} />
-            <button onClick={() => {
-              const sliders = document.querySelectorAll('input[type=range]');
-              const scores = Array.from(sliders).map(s => Number((s as HTMLInputElement).value));
-              // Trigger save via the onSave callback from within AssessmentTool
-            }} className="btn-accent w-full mt-4">Save Assessment</button>
+            <AssessmentTool showSaveCTA={true} onSave={handleRetake} />
           </motion.div>
         </div>
       )}
