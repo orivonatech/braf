@@ -42,7 +42,7 @@ export default function Footer() {
             <ul className="space-y-2 text-sm text-primary-foreground/60 font-body">
               <li>Kigali, Rwanda</li>
               <li>info@brafltd.rw</li>
-              <li>+250 700 000 000</li>
+              <li>+250 787 390 252</li>
             </ul>
           </div>
         </div>
