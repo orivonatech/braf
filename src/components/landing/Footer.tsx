@@ -13,10 +13,14 @@ export default function Footer() {
             </Link>
             <p className="mt-3 text-sm text-primary-foreground/60 font-body">Detecting, developing, and deploying youth talent across Rwanda.</p>
             <div className="flex gap-3 mt-4">
-              {['X', 'in', 'IG', 'YT'].map(s => (
-                <div key={s} className="w-8 h-8 rounded-full bg-primary-foreground/10 flex items-center justify-center text-xs text-primary-foreground/60 hover:bg-accent/20 hover:text-accent transition-colors cursor-pointer">
-                  {s}
-                </div>
+              {[
+                { label: 'in', href: 'https://www.linkedin.com/in/emilecyiza/' },
+                { label: 'IG', href: 'https://www.instagram.com/cyizaemile/' },
+                { label: 'YT', href: 'https://www.youtube.com/@BRAF25' },
+              ].map(s => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-primary-foreground/10 flex items-center justify-center text-xs text-primary-foreground/60 hover:bg-accent/20 hover:text-accent transition-colors">
+                  {s.label}
+                </a>
               ))}
             </div>
           </div>
