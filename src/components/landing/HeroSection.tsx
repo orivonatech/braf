@@ -1,9 +1,15 @@
-import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import heroBg from '@/assets/hero-bg.jpg';
 
 export default function HeroSection() {
   return (
-    <section id="home" className="relative min-h-screen flex items-center mesh-gradient overflow-hidden">
+    <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
+      {/* Background image with overlay */}
+      <div className="absolute inset-0">
+        <img src={heroBg} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[hsl(224,76%,20%)/0.92] via-[hsl(224,76%,25%)/0.85] to-[hsl(217,91%,40%)/0.75]" />
+      </div>
+
       {/* Floating shapes */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 left-[10%] w-16 h-16 rounded-full border-2 border-primary-foreground/20 animate-float-slow" />

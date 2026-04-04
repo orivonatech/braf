@@ -1,17 +1,22 @@
 import { motion } from 'framer-motion';
+import photoPresentation from '@/assets/photo-presentation.jpg';
+import photoClassroom from '@/assets/photo-classroom.jpg';
 
 const testimonials = [
   {
     initials: 'AK', name: 'Amara Kalisa', role: 'Kigali', tier: 'Emerging Talent',
     quote: "BRAF helped me discover my design skills. I never knew I had talent until they assessed me — now I'm freelancing and earning.",
+    image: photoPresentation,
   },
   {
     initials: 'JN', name: 'Jean Niyonzima', role: 'Talent Coach', tier: null,
     quote: "For the first time, I can see measurable progress in my students. The TIS system gives me real data to work with.",
+    image: photoClassroom,
   },
   {
     initials: 'TK', name: 'Director Uwase', role: 'TechKigali Hub', tier: null,
     quote: "BRAF's talent pipeline has transformed how we recruit. Youth arrive workforce-ready with verified skill profiles.",
+    image: null,
   },
 ];
 
@@ -30,21 +35,28 @@ export default function TestimonialsSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.1 }}
-              className="braf-card p-6 hover:border-t-4 hover:border-t-accent border-t-4 border-t-transparent transition-all"
+              className="braf-card overflow-hidden hover:border-t-4 hover:border-t-accent border-t-4 border-t-transparent transition-all"
             >
-              <div className="flex items-center gap-3 mb-4">
-                <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center font-heading font-bold text-accent text-sm">
-                  {t.initials}
+              {t.image && (
+                <div className="h-40 overflow-hidden">
+                  <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
                 </div>
-                <div>
-                  <p className="font-heading font-semibold text-sm text-foreground">{t.name}</p>
-                  <p className="text-xs text-muted-foreground">{t.role}</p>
+              )}
+              <div className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center font-heading font-bold text-accent text-sm">
+                    {t.initials}
+                  </div>
+                  <div>
+                    <p className="font-heading font-semibold text-sm text-foreground">{t.name}</p>
+                    <p className="text-xs text-muted-foreground">{t.role}</p>
+                  </div>
+                  {t.tier && (
+                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-heading">{t.tier}</span>
+                  )}
                 </div>
-                {t.tier && (
-                  <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-heading">{t.tier}</span>
-                )}
+                <p className="text-sm text-muted-foreground font-body italic">"{t.quote}"</p>
               </div>
-              <p className="text-sm text-muted-foreground font-body italic">"{t.quote}"</p>
             </motion.div>
           ))}
         </div>

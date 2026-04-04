@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
+import photoStudents from '@/assets/photo-students.jpg';
 
 const stats = [
   { emoji: '🎓', value: 72, suffix: '%', desc: 'of youth leave school without marketable skills' },
@@ -43,8 +44,14 @@ function AnimatedCounter({ target, suffix, label }: { target: number; suffix?: s
 
 export default function ProblemSection() {
   return (
-    <section className="py-20 bg-foreground">
-      <div className="container mx-auto px-4">
+    <section className="relative py-20 overflow-hidden">
+      {/* Background image */}
+      <div className="absolute inset-0">
+        <img src={photoStudents} alt="" className="w-full h-full object-cover" />
+        <div className="absolute inset-0 bg-foreground/90" />
+      </div>
+
+      <div className="container mx-auto px-4 relative z-10">
         <h2 className="text-3xl md:text-4xl font-heading font-bold text-primary-foreground text-center mb-12">The Talent Gap is Real</h2>
         <div className="grid md:grid-cols-3 gap-8">
           {stats.map((s, i) => (
