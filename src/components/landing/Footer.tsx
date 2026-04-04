@@ -17,6 +17,7 @@ export default function Footer() {
                 { label: 'in', href: 'https://www.linkedin.com/in/emilecyiza/' },
                 { label: 'IG', href: 'https://www.instagram.com/cyizaemile/' },
                 { label: 'YT', href: 'https://www.youtube.com/@BRAF25' },
+                { label: 'WA', href: 'https://wa.me/250787390252' },
               ].map(s => (
                 <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="w-8 h-8 rounded-full bg-primary-foreground/10 flex items-center justify-center text-xs text-primary-foreground/60 hover:bg-accent/20 hover:text-accent transition-colors">
                   {s.label}
