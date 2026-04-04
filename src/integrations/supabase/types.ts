@@ -14,7 +14,81 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      assessments: {
+        Row: {
+          consistency_score: number
+          created_at: string
+          id: string
+          market_value_score: number
+          potential_score: number
+          skill_score: number
+          talent_tier: string
+          tis_score: number
+          user_id: string
+        }
+        Insert: {
+          consistency_score?: number
+          created_at?: string
+          id?: string
+          market_value_score?: number
+          potential_score?: number
+          skill_score?: number
+          talent_tier?: string
+          tis_score?: number
+          user_id: string
+        }
+        Update: {
+          consistency_score?: number
+          created_at?: string
+          id?: string
+          market_value_score?: number
+          potential_score?: number
+          skill_score?: number
+          talent_tier?: string
+          tis_score?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          age: number | null
+          created_at: string
+          education_level: string | null
+          full_name: string
+          gender: string | null
+          id: string
+          location: string | null
+          phone: string | null
+          talent_category: string | null
+          user_id: string
+        }
+        Insert: {
+          age?: number | null
+          created_at?: string
+          education_level?: string | null
+          full_name: string
+          gender?: string | null
+          id?: string
+          location?: string | null
+          phone?: string | null
+          talent_category?: string | null
+          user_id: string
+        }
+        Update: {
+          age?: number | null
+          created_at?: string
+          education_level?: string | null
+          full_name?: string
+          gender?: string | null
+          id?: string
+          location?: string | null
+          phone?: string | null
+          talent_category?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
