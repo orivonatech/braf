@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import brafLogo from '@/assets/braf-logo.jpeg';
 
 const navLinks = [
   { label: 'Home', href: '#home' },
@@ -22,9 +23,10 @@ export default function Navbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-xl">
-      <div className="container mx-auto flex items-center justify-between px-4 py-3">
-        <Link to="/" className="flex items-center gap-1 font-heading text-xl font-bold text-foreground">
-          <span className="text-accent">B</span>RAF Ltd
+      <div className="container mx-auto flex items-center justify-between px-4 py-2">
+        <Link to="/" className="flex items-center gap-2">
+          <img src={brafLogo} alt="BRAF Ltd" className="h-10 w-10 rounded-md object-cover" />
+          <span className="font-heading text-xl font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</span>
         </Link>
 
         <div className="hidden md:flex items-center gap-6">

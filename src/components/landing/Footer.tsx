@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import brafLogo from '@/assets/braf-logo.jpeg';
 
 export default function Footer() {
   return (
@@ -6,7 +7,10 @@ export default function Footer() {
       <div className="container mx-auto px-4">
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
           <div>
-            <Link to="/" className="font-heading text-xl font-bold"><span className="text-accent">B</span>RAF Ltd</Link>
+            <Link to="/" className="flex items-center gap-2">
+              <img src={brafLogo} alt="BRAF Ltd" className="h-10 w-10 rounded-md object-cover" />
+              <span className="font-heading text-xl font-bold"><span className="text-accent">B</span>RAF Ltd</span>
+            </Link>
             <p className="mt-3 text-sm text-primary-foreground/60 font-body">Detecting, developing, and deploying youth talent across Rwanda.</p>
             <div className="flex gap-3 mt-4">
               {['X', 'in', 'IG', 'YT'].map(s => (
