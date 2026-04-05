@@ -234,7 +234,11 @@ export default function AssessmentSection() {
       <div className="container mx-auto px-4">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="section-heading text-center">Assess Your Talent in 4 Dimensions</h2>
-          <p className="section-subheading text-center mb-12">Move the sliders to see your Talent Index Score (TIS) in real time.</p>
+          <p className="section-subheading text-center mb-12">
+            <a href="https://forms.gle/Y1MKsG6TQbua8WzR8" target="_blank" rel="noopener noreferrer" className="text-secondary underline underline-offset-4 hover:text-accent transition-colors font-semibold">
+              Register your interest here
+            </a>
+          </p>
         </motion.div>
         <AssessmentTool />
       </div>
