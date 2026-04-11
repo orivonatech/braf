@@ -36,6 +36,7 @@ export default function Navbar() {
             </button>
           ))}
           <Link to="/register" className="btn-accent text-sm rounded-lg px-5 py-2">Get Started</Link>
+          <Link to="/dashboard" className="text-sm font-body text-muted-foreground hover:text-foreground transition-colors border border-border rounded-lg px-5 py-2">Admin Dashboard</Link>
         </div>
 
         <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
@@ -58,6 +59,7 @@ export default function Navbar() {
                 </button>
               ))}
               <Link to="/register" className="btn-accent text-sm text-center rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Get Started</Link>
+              <Link to="/dashboard" className="text-sm font-body text-muted-foreground text-center border border-border rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Admin Dashboard</Link>
             </div>
           </motion.div>
         )}
