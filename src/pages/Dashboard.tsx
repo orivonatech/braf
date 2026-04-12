@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { RadialBarChart, RadialBar, ResponsiveContainer, BarChart, Bar, XAxis, Cell } from 'recharts';
 import { motion } from 'framer-motion';
-import { LogOut, RefreshCw } from 'lucide-react';
+import { LogOut, RefreshCw, Shield } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
+import ContentManager from '@/components/admin/ContentManager';
 
 interface Profile {
   full_name: string;
@@ -27,7 +29,9 @@ interface Assessment {
 
 export default function Dashboard() {
   const { user, loading: authLoading, signOut } = useAuth();
+  const { isAdmin } = useAdmin();
   const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState<'overview' | 'content'>('overview');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -98,6 +102,12 @@ export default function Dashboard() {
         <div className="container mx-auto flex items-center justify-between">
           <span className="font-heading font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</span>
           <div className="flex items-center gap-3">
+            {isAdmin && (
+              <div className="flex gap-1">
+                <button onClick={() => setActiveTab('overview')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Overview</button>
+                <button onClick={() => setActiveTab('content')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Shield size={12} /> Content</button>
+              </div>
+            )}
             <span className="text-sm font-body text-foreground">{profile?.full_name}</span>
             {tier && <span className="text-xs px-2 py-0.5 rounded-full font-heading" style={{ backgroundColor: `${tier.color}20`, color: tier.color }}>{tier.label}</span>}
             <button onClick={signOut} className="text-muted-foreground hover:text-foreground transition-colors"><LogOut size={18} /></button>
@@ -106,6 +116,9 @@ export default function Dashboard() {
       </nav>
 
       <div className="container mx-auto px-4 py-8">
+        {activeTab === 'content' && isAdmin ? (
+          <ContentManager />
+        ) : (
         <div className="grid lg:grid-cols-[280px_1fr] gap-8">
           {/* Sidebar */}
           <motion.aside initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="braf-card p-6 h-fit">
@@ -217,6 +230,7 @@ export default function Dashboard() {
             )}
           </div>
         </div>
+        )}
       </div>
 
       {/* Re-take modal */}
