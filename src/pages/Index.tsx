@@ -3,6 +3,7 @@ import HeroSection from '@/components/landing/HeroSection';
 import ProblemSection from '@/components/landing/ProblemSection';
 import SolutionSection from '@/components/landing/SolutionSection';
 import AssessmentSection from '@/components/landing/AssessmentSection';
+import ProgramsSection from '@/components/landing/ProgramsSection';
 import DashboardPreview from '@/components/landing/DashboardPreview';
 import FeaturesSection from '@/components/landing/FeaturesSection';
 import ImpactSection from '@/components/landing/ImpactSection';
@@ -17,6 +18,7 @@ const Index = () => (
     <ProblemSection />
     <SolutionSection />
     <AssessmentSection />
+    <ProgramsSection />
     <DashboardPreview />
     <FeaturesSection />
     <ImpactSection />
