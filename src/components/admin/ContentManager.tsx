@@ -279,7 +279,7 @@ export default function ContentManager() {
                     </span>
                   </div>
                   {!item.published && (
-                    <span className="absolute top-2 right-2 bg-yellow-500/90 text-black px-2 py-0.5 rounded text-xs font-heading font-semibold">Draft</span>
+                    <span className="absolute top-2 right-2 bg-secondary text-secondary-foreground px-2 py-0.5 rounded text-xs font-heading font-semibold">Draft</span>
                   )}
                 </div>
                 <div className="p-4">
