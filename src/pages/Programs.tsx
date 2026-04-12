@@ -1,0 +1,172 @@
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { motion } from 'framer-motion';
+import { Film, Image, Sparkles, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import Navbar from '@/components/landing/Navbar';
+import Footer from '@/components/landing/Footer';
+
+const CATEGORIES = ['Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM'] as const;
+
+interface ContentItem {
+  id: string;
+  title: string;
+  description: string | null;
+  program_category: string;
+  file_url: string;
+  file_type: string;
+  thumbnail_url: string | null;
+  tags: string[];
+  publish_date: string;
+}
+
+const fileTypeIcons: Record<string, React.ElementType> = {
+  video: Film,
+  image: Image,
+  gif: Sparkles,
+  sticker: Sparkles,
+};
+
+export default function Programs() {
+  const [content, setContent] = useState<ContentItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [selectedItem, setSelectedItem] = useState<ContentItem | null>(null);
+
+  useEffect(() => {
+    const fetchContent = async () => {
+      const { data } = await supabase
+        .from('program_content')
+        .select('*')
+        .eq('published', true)
+        .order('publish_date', { ascending: false });
+      setContent(data || []);
+      setLoading(false);
+    };
+    fetchContent();
+  }, []);
+
+  const filtered = activeCategory === 'all' ? content : content.filter(c => c.program_category === activeCategory);
+
+  return (
+    <>
+      <Navbar />
+      <div className="min-h-screen bg-background pt-20">
+        <div className="container mx-auto px-4 py-12">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+            <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
+              <ArrowLeft size={14} /> Back to Home
+            </Link>
+            <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">Programs</h1>
+            <p className="text-muted-foreground font-body max-w-xl mb-8">
+              Explore curated content across our five talent development programs.
+            </p>
+          </motion.div>
+
+          {/* Category Tabs */}
+          <div className="flex flex-wrap gap-2 mb-8">
+            <button onClick={() => setActiveCategory('all')}
+              className={`px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === 'all' ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
+              All Programs
+            </button>
+            {CATEGORIES.map(c => (
+              <button key={c} onClick={() => setActiveCategory(c)}
+                className={`px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
+                {c}
+              </button>
+            ))}
+          </div>
+
+          {/* Content Grid */}
+          {loading ? (
+            <div className="flex justify-center py-16">
+              <div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-muted-foreground font-body">No content available yet. Check back soon!</p>
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filtered.map((item, i) => {
+                const Icon = fileTypeIcons[item.file_type] || Image;
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="braf-card overflow-hidden cursor-pointer hover:border-accent transition-all group"
+                    onClick={() => setSelectedItem(item)}
+                  >
+                    <div className="aspect-video bg-muted/20 relative overflow-hidden">
+                      {item.file_type === 'video' ? (
+                        <video src={item.file_url} className="w-full h-full object-cover" muted />
+                      ) : (
+                        <img src={item.thumbnail_url || item.file_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                      )}
+                      <span className="absolute top-2 left-2 bg-card/80 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-heading text-foreground flex items-center gap-1">
+                        <Icon size={12} /> {item.file_type}
+                      </span>
+                    </div>
+                    <div className="p-4">
+                      <span className="text-xs text-accent font-heading font-semibold">{item.program_category}</span>
+                      <h3 className="font-heading font-semibold text-foreground mt-1">{item.title}</h3>
+                      {item.description && (
+                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{item.description}</p>
+                      )}
+                      {item.tags && item.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-3">
+                          {item.tags.map(tag => (
+                            <span key={tag} className="text-[10px] bg-accent/10 text-accent px-1.5 py-0.5 rounded">{tag}</span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Lightbox Modal */}
+      {selectedItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 backdrop-blur-sm p-4" onClick={() => setSelectedItem(null)}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="bg-card rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+            onClick={e => e.stopPropagation()}
+          >
+            <div className="relative">
+              {selectedItem.file_type === 'video' ? (
+                <video src={selectedItem.file_url} controls autoPlay className="w-full rounded-t-2xl max-h-[60vh] object-contain bg-black" />
+              ) : (
+                <img src={selectedItem.file_url} alt={selectedItem.title} className="w-full rounded-t-2xl max-h-[60vh] object-contain bg-black" />
+              )}
+            </div>
+            <div className="p-6">
+              <span className="text-xs text-accent font-heading font-semibold">{selectedItem.program_category}</span>
+              <h2 className="text-xl font-heading font-bold text-foreground mt-1">{selectedItem.title}</h2>
+              {selectedItem.description && (
+                <p className="text-muted-foreground font-body mt-2">{selectedItem.description}</p>
+              )}
+              {selectedItem.tags && selectedItem.tags.length > 0 && (
+                <div className="flex flex-wrap gap-1 mt-4">
+                  {selectedItem.tags.map(tag => (
+                    <span key={tag} className="text-xs bg-accent/10 text-accent px-2 py-0.5 rounded">{tag}</span>
+                  ))}
+                </div>
+              )}
+              <button onClick={() => setSelectedItem(null)} className="mt-6 btn-accent text-sm">Close</button>
+            </div>
+          </motion.div>
+        </div>
+      )}
+
+      <Footer />
+    </>
+  );
+}
