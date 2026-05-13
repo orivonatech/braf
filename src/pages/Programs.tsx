@@ -64,14 +64,14 @@ export default function Programs() {
           </motion.div>
 
           {/* Category Tabs */}
-          <div className="flex flex-wrap gap-2 mb-8">
+          <div className="flex gap-2 mb-8 overflow-x-auto lg:flex-wrap lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 scrollbar-hide snap-x snap-mandatory">
             <button onClick={() => setActiveCategory('all')}
-              className={`px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === 'all' ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
+              className={`shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === 'all' ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
               All Programs
             </button>
             {CATEGORIES.map(c => (
               <button key={c} onClick={() => setActiveCategory(c)}
-                className={`px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
+                className={`shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
                 {c}
               </button>
             ))}

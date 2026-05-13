@@ -165,3 +165,11 @@
   background-size: 400% 400%;
   animation: mesh-shift 8s ease infinite;
 }
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
