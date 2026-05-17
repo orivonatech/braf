@@ -60,6 +60,7 @@ export default function Programs() {
         <meta property="og:url" content="https://braf.lovable.app/programs" />
       </Helmet>
       <Navbar />
+      <div className="min-h-screen bg-background pt-20">
         <div className="container mx-auto px-4 py-12">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
