@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowLeft } from 'lucide-react';
@@ -50,8 +51,15 @@ export default function Programs() {
 
   return (
     <>
+      <Helmet>
+        <title>Talent Programs — Digital, Arts, Sports, Business, STEM | BRAF Ltd</title>
+        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Arts & Design, Sports & Athletics, Business, and STEM for youth development." />
+        <link rel="canonical" href="https://braf.lovable.app/programs" />
+        <meta property="og:title" content="Talent Programs | BRAF Ltd" />
+        <meta property="og:description" content="Digital Skills, Arts & Design, Sports, Business, and STEM programs for Rwandan youth." />
+        <meta property="og:url" content="https://braf.lovable.app/programs" />
+      </Helmet>
       <Navbar />
-      <div className="min-h-screen bg-background pt-20">
         <div className="container mx-auto px-4 py-12">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
             <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
