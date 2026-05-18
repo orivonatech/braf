@@ -44,6 +44,23 @@ export default function Dashboard() {
   useEffect(() => {
     if (!user) return;
     const fetchData = async () => {
+      // Flush any assessment captured pre-signup
+      try {
+        const pending = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
+        if (pending) {
+          await supabase.from('assessments').insert({
+            user_id: user.id,
+            potential_score: pending.potential,
+            skill_score: pending.skill,
+            consistency_score: pending.consistency,
+            market_value_score: pending.marketValue,
+          });
+          localStorage.removeItem('braf_assessment');
+        }
+      } catch {
+        // ignore parse errors
+      }
+
       const [profileRes, assessRes] = await Promise.all([
         supabase.from('profiles').select('full_name, location, talent_category').eq('user_id', user.id).single(),
         supabase.from('assessments').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
@@ -57,15 +74,17 @@ export default function Dashboard() {
 
   const handleRetake = async (scores: { potential: number; skill: number; consistency: number; marketValue: number; tis: number; tier: string }) => {
     if (!user) return;
-    await supabase.from('assessments').insert({
+    const { error } = await supabase.from('assessments').insert({
       user_id: user.id,
       potential_score: scores.potential,
       skill_score: scores.skill,
       consistency_score: scores.consistency,
       market_value_score: scores.marketValue,
-      tis_score: scores.tis,
-      talent_tier: scores.tier,
     });
+    if (error) {
+      console.error('Assessment insert failed:', error);
+      return;
+    }
     const { data } = await supabase.from('assessments').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
     if (data) setAssessments(data);
     setShowModal(false);
