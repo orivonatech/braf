@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 
 export default function Login() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const justRegistered = searchParams.get('registered') === '1';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -34,6 +36,11 @@ export default function Login() {
           <h1 className="font-heading text-2xl font-bold text-foreground mt-4">Welcome Back</h1>
         </div>
 
+        {justRegistered && !error && (
+          <div className="bg-accent/10 text-foreground text-sm rounded-lg p-3 mb-4">
+            Account created! Check your email to confirm your address, then sign in.
+          </div>
+        )}
         {error && <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{error}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-4">

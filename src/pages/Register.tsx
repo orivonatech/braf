@@ -43,44 +43,52 @@ export default function Register() {
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
-      options: { data: { full_name: form.full_name }, emailRedirectTo: window.location.origin },
+      options: {
+        emailRedirectTo: `${window.location.origin}/dashboard`,
+        data: {
+          full_name: form.full_name,
+          age: form.age,
+          gender: form.gender,
+          education_level: form.education_level,
+          location: form.location,
+          talent_category: form.talent_categories.join(', '),
+          phone: form.phone,
+        },
+      },
     });
 
     if (authError) {
       console.error('Sign-up error:', authError);
-      setServerError('Could not create account. Please try again.');
+      setServerError(
+        authError.message?.toLowerCase().includes('registered')
+          ? 'An account with this email already exists. Please sign in.'
+          : 'Could not create account. Please try again.'
+      );
       setLoading(false);
       return;
     }
 
-    const userId = authData.user?.id;
-    if (!userId) { setServerError('Signup failed'); setLoading(false); return; }
-
-    await supabase.from('profiles').update({
-      full_name: form.full_name,
-      age: Number(form.age),
-      gender: form.gender || null,
-      education_level: form.education_level,
-      location: form.location,
-      talent_category: form.talent_categories.join(', '),
-      phone: form.phone || null,
-    }).eq('user_id', userId);
-
-    if (savedAssessment) {
+    // If the user already has a session (email confirmation disabled), insert any pending assessment now.
+    // Otherwise it stays in localStorage and the Dashboard will flush it after first login.
+    if (authData.session && savedAssessment) {
       await supabase.from('assessments').insert({
-        user_id: userId,
+        user_id: authData.session.user.id,
         potential_score: savedAssessment.potential,
         skill_score: savedAssessment.skill,
         consistency_score: savedAssessment.consistency,
         market_value_score: savedAssessment.marketValue,
-        tis_score: savedAssessment.tis,
-        talent_tier: savedAssessment.tier,
       });
       localStorage.removeItem('braf_assessment');
     }
 
     setLoading(false);
-    navigate('/dashboard');
+
+    if (authData.session) {
+      navigate('/dashboard');
+    } else {
+      setServerError('');
+      navigate('/login?registered=1');
+    }
   };
 
   const toggleCategory = (cat: string) => {
