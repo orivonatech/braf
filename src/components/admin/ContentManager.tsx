@@ -155,7 +155,9 @@ export default function ContentManager() {
 
   const filtered = filter === 'all' ? content : content.filter(c => c.program_category === filter);
 
-  const acceptTypes = fileType === 'video' ? 'video/mp4' : 'image/*';
+  const acceptTypes = fileType === 'video'
+    ? 'video/mp4'
+    : 'image/jpeg,image/png,image/gif,image/webp,image/bmp,image/tiff,image/avif,image/heic,image/heif';
 
   return (
     <div className="space-y-6">

@@ -15,7 +15,12 @@ export default function Login() {
     setLoading(true);
     setError('');
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) { setError(error.message); setLoading(false); return; }
+    if (error) {
+      console.error('Sign-in error:', error);
+      setError('Invalid email or password.');
+      setLoading(false);
+      return;
+    }
     navigate('/dashboard');
   };
 
