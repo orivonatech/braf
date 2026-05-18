@@ -46,7 +46,12 @@ export default function Register() {
       options: { data: { full_name: form.full_name }, emailRedirectTo: window.location.origin },
     });
 
-    if (authError) { setServerError(authError.message); setLoading(false); return; }
+    if (authError) {
+      console.error('Sign-up error:', authError);
+      setServerError('Could not create account. Please try again.');
+      setLoading(false);
+      return;
+    }
 
     const userId = authData.user?.id;
     if (!userId) { setServerError('Signup failed'); setLoading(false); return; }
