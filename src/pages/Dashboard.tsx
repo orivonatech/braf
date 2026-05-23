@@ -61,6 +61,7 @@ export default function Dashboard() {
     if (!user) return;
     const fetchData = async () => {
       // Flush any assessment captured pre-signup
+      let justFlushed = false;
       try {
         const pending = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
         if (pending) {
@@ -72,6 +73,8 @@ export default function Dashboard() {
             market_value_score: pending.marketValue,
           });
           localStorage.removeItem('braf_assessment');
+          setPendingAssessment(false);
+          justFlushed = true;
         }
       } catch {
         // ignore parse errors
@@ -83,6 +86,7 @@ export default function Dashboard() {
       ]);
       if (profileRes.data) setProfile(profileRes.data);
       if (assessRes.data) setAssessments(assessRes.data);
+      if (justFlushed) setShowSavedConfirmation(true);
       setLoading(false);
     };
     fetchData();
