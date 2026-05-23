@@ -4,11 +4,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { RadialBarChart, RadialBar, ResponsiveContainer, BarChart, Bar, XAxis, Cell } from 'recharts';
-import { motion } from 'framer-motion';
-import { LogOut, RefreshCw, Shield } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
 import ContentManager from '@/components/admin/ContentManager';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface Profile {
   full_name: string;
@@ -36,6 +37,21 @@ export default function Dashboard() {
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [pendingAssessment, setPendingAssessment] = useState(false);
+  const [showSavedConfirmation, setShowSavedConfirmation] = useState(false);
+
+  // Check for pending assessment before login
+  useEffect(() => {
+    if (authLoading || user) return;
+    try {
+      const raw = localStorage.getItem('braf_assessment');
+      if (raw && JSON.parse(raw)) {
+        setPendingAssessment(true);
+      }
+    } catch {
+      setPendingAssessment(false);
+    }
+  }, [authLoading, user]);
 
   useEffect(() => {
     if (!authLoading && !user) navigate('/login');
@@ -45,6 +61,7 @@ export default function Dashboard() {
     if (!user) return;
     const fetchData = async () => {
       // Flush any assessment captured pre-signup
+      let justFlushed = false;
       try {
         const pending = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
         if (pending) {
@@ -56,6 +73,8 @@ export default function Dashboard() {
             market_value_score: pending.marketValue,
           });
           localStorage.removeItem('braf_assessment');
+          setPendingAssessment(false);
+          justFlushed = true;
         }
       } catch {
         // ignore parse errors
@@ -67,6 +86,7 @@ export default function Dashboard() {
       ]);
       if (profileRes.data) setProfile(profileRes.data);
       if (assessRes.data) setAssessments(assessRes.data);
+      if (justFlushed) setShowSavedConfirmation(true);
       setLoading(false);
     };
     fetchData();
@@ -134,7 +154,47 @@ export default function Dashboard() {
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8 space-y-4">
+        <AnimatePresence>
+          {pendingAssessment && !user && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <Alert className="relative border-yellow-500/30 bg-yellow-500/10 text-foreground">
+                <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                <AlertTitle className="text-yellow-600 dark:text-yellow-400">Pending Assessment</AlertTitle>
+                <AlertDescription className="text-muted-foreground">
+                  You have an assessment ready to save. Log in to keep it on your dashboard.
+                </AlertDescription>
+              </Alert>
+            </motion.div>
+          )}
+          {showSavedConfirmation && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <Alert className="relative border-green-500/30 bg-green-500/10 text-foreground">
+                <CheckCircle2 className="h-4 w-4 text-green-500" />
+                <AlertTitle className="text-green-600 dark:text-green-400">Assessment Saved</AlertTitle>
+                <AlertDescription className="text-muted-foreground">
+                  Your assessment has been saved successfully and is now visible on your dashboard.
+                </AlertDescription>
+                <button
+                  onClick={() => setShowSavedConfirmation(false)}
+                  className="absolute right-4 top-4 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Dismiss"
+                >
+                  <X size={16} />
+                </button>
+              </Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {activeTab === 'content' && isAdmin ? (
           <ContentManager />
         ) : (
