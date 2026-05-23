@@ -4,11 +4,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { RadialBarChart, RadialBar, ResponsiveContainer, BarChart, Bar, XAxis, Cell } from 'recharts';
-import { motion } from 'framer-motion';
-import { LogOut, RefreshCw, Shield } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
 import ContentManager from '@/components/admin/ContentManager';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface Profile {
   full_name: string;
