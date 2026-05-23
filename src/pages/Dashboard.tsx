@@ -37,6 +37,21 @@ export default function Dashboard() {
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [pendingAssessment, setPendingAssessment] = useState(false);
+  const [showSavedConfirmation, setShowSavedConfirmation] = useState(false);
+
+  // Check for pending assessment before login
+  useEffect(() => {
+    if (authLoading || user) return;
+    try {
+      const raw = localStorage.getItem('braf_assessment');
+      if (raw && JSON.parse(raw)) {
+        setPendingAssessment(true);
+      }
+    } catch {
+      setPendingAssessment(false);
+    }
+  }, [authLoading, user]);
 
   useEffect(() => {
     if (!authLoading && !user) navigate('/login');
