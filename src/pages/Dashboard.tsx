@@ -154,7 +154,47 @@ export default function Dashboard() {
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 py-8 space-y-4">
+        <AnimatePresence>
+          {pendingAssessment && !user && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <Alert className="relative border-yellow-500/30 bg-yellow-500/10 text-foreground">
+                <AlertTriangle className="h-4 w-4 text-yellow-500" />
+                <AlertTitle className="text-yellow-600 dark:text-yellow-400">Pending Assessment</AlertTitle>
+                <AlertDescription className="text-muted-foreground">
+                  You have an assessment ready to save. Log in to keep it on your dashboard.
+                </AlertDescription>
+              </Alert>
+            </motion.div>
+          )}
+          {showSavedConfirmation && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <Alert className="relative border-green-500/30 bg-green-500/10 text-foreground">
+                <CheckCircle2 className="h-4 w-4 text-green-500" />
+                <AlertTitle className="text-green-600 dark:text-green-400">Assessment Saved</AlertTitle>
+                <AlertDescription className="text-muted-foreground">
+                  Your assessment has been saved successfully and is now visible on your dashboard.
+                </AlertDescription>
+                <button
+                  onClick={() => setShowSavedConfirmation(false)}
+                  className="absolute right-4 top-4 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Dismiss"
+                >
+                  <X size={16} />
+                </button>
+              </Alert>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {activeTab === 'content' && isAdmin ? (
           <ContentManager />
         ) : (
