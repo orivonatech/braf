@@ -4,7 +4,17 @@ import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const CATEGORIES = ['Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM'] as const;
+const CATEGORIES = [
+  'Digital Skills',
+  'Arts',
+  'Languages',
+  'Photography',
+  'Videography',
+  'Sports (Volleyball & Basketball)',
+  'Martial Arts (KungFu & Karate)',
+  'Business / Financial Literacy',
+  'Coaching & Refereeing',
+] as const;
 
 interface ContentItem {
   id: string;
@@ -25,10 +35,53 @@ const fileTypeIcons: Record<string, React.ElementType> = {
 
 const categoryColors: Record<string, string> = {
   'Digital Skills': '#3B82F6',
-  'Arts & Design': '#F59E0B',
-  'Sports & Athletics': '#22C55E',
-  'Business': '#8B5CF6',
-  'STEM': '#EF4444',
+  'Arts': '#F59E0B',
+  'Languages': '#EC4899',
+  'Photography': '#8B5CF6',
+  'Videography': '#EF4444',
+  'Sports (Volleyball & Basketball)': '#22C55E',
+  'Martial Arts (KungFu & Karate)': '#DC2626',
+  'Business / Financial Literacy': '#14B8A6',
+  'Coaching & Refereeing': '#F97316',
+};
+
+const categoryDescriptions: Record<string, { headline: string; body: string }> = {
+  'Digital Skills': {
+    headline: 'Master the Tools of Tomorrow',
+    body: 'From basic computer literacy and internet navigation to coding, web development, and online safety — our Digital Skills program equips youth with the competencies needed for Rwanda\'s growing digital economy and the modern workplace.',
+  },
+  'Arts': {
+    headline: 'Unleash Your Creative Voice',
+    body: 'Explore painting, drawing, sculpture, and mixed media while building a portfolio that opens doors to creative careers. Our Arts program nurtures self-expression, visual storytelling, and cultural appreciation in every participant.',
+  },
+  'Languages': {
+    headline: 'Speak the World',
+    body: 'Strengthen your communication through English, French, Kinyarwanda, and public speaking training. Language fluency and confident expression unlock educational opportunities, employability, and global collaboration.',
+  },
+  'Photography': {
+    headline: 'Frame the Moment',
+    body: 'Learn camera techniques, composition, lighting, and photo editing. From portraits to documentary work, develop the artistic eye and technical mastery to capture compelling images and build a professional photography practice.',
+  },
+  'Videography': {
+    headline: 'Tell Stories That Move',
+    body: 'Dive into filmmaking, video editing, and content creation. Master scripting, shooting, and post-production to produce powerful stories for documentaries, social media, and professional productions.',
+  },
+  'Sports (Volleyball & Basketball)': {
+    headline: 'Excel on the Court',
+    body: 'Train in volleyball and basketball to develop athletic excellence, teamwork, and sportsmanship. Compete in structured leagues and tournaments while building discipline, resilience, and leadership that transcends the game.',
+  },
+  'Martial Arts (KungFu & Karate)': {
+    headline: 'Strength Through Discipline',
+    body: 'Cultivate self-defense skills, physical fitness, and mental focus through KungFu and Karate. Our martial arts programs build confidence, respect, and resilience — shaping disciplined young leaders on and off the mat.',
+  },
+  'Business / Financial Literacy': {
+    headline: 'Build Your Future',
+    body: 'Learn entrepreneurship, budgeting, business planning, and financial management. Gain practical skills to launch ventures, manage money wisely, and contribute to Rwanda\'s economic growth as a capable young entrepreneur.',
+  },
+  'Coaching & Refereeing': {
+    headline: 'Lead the Next Generation',
+    body: 'Develop leadership, officiating expertise, mentorship abilities, and sports management skills. Train to guide teams, manage fair competitions, and inspire the next wave of athletes in your community.',
+  },
 };
 
 export default function ProgramsSection() {
@@ -50,6 +103,7 @@ export default function ProgramsSection() {
 
   const filtered = content.filter(c => c.program_category === activeCategory);
   const categoryCounts = CATEGORIES.map(c => ({ name: c, count: content.filter(i => i.program_category === c).length }));
+  const activeInfo = categoryDescriptions[activeCategory];
 
   return (
     <section id="programs" className="py-20 bg-background">
@@ -57,7 +111,7 @@ export default function ProgramsSection() {
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="section-heading text-center">Our Programs</h2>
           <p className="section-subheading text-center mb-12">
-            Explore curated content across five talent development tracks
+            Explore curated content across nine talent development tracks
           </p>
         </motion.div>
 
@@ -81,6 +135,25 @@ export default function ProgramsSection() {
             </button>
           ))}
         </div>
+
+        {/* Program Description */}
+        {activeInfo && (
+          <motion.div
+            key={activeCategory}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="braf-card p-6 md:p-8 mb-10 border-l-4"
+            style={{ borderLeftColor: categoryColors[activeCategory] }}
+          >
+            <h3 className="text-xl md:text-2xl font-heading font-bold text-foreground mb-3">
+              {activeInfo.headline}
+            </h3>
+            <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
+              {activeInfo.body}
+            </p>
+          </motion.div>
+        )}
 
         {/* Content Preview */}
         {filtered.length === 0 ? (
