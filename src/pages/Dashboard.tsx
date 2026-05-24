@@ -5,7 +5,7 @@ import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { RadialBarChart, RadialBar, ResponsiveContainer, BarChart, Bar, XAxis, Cell } from 'recharts';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X, AlertCircle } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
 import ContentManager from '@/components/admin/ContentManager';
@@ -39,6 +39,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [pendingAssessment, setPendingAssessment] = useState(false);
   const [showSavedConfirmation, setShowSavedConfirmation] = useState(false);
+  const [showFlushError, setShowFlushError] = useState(false);
 
   // Check for pending assessment before login
   useEffect(() => {
@@ -65,16 +66,21 @@ export default function Dashboard() {
       try {
         const pending = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
         if (pending) {
-          await supabase.from('assessments').insert({
+          const { error } = await supabase.from('assessments').insert({
             user_id: user.id,
             potential_score: pending.potential,
             skill_score: pending.skill,
             consistency_score: pending.consistency,
             market_value_score: pending.marketValue,
           });
-          localStorage.removeItem('braf_assessment');
-          setPendingAssessment(false);
-          justFlushed = true;
+          if (error) {
+            console.error('Flush assessment error:', error);
+            setShowFlushError(true);
+          } else {
+            localStorage.removeItem('braf_assessment');
+            setPendingAssessment(false);
+            justFlushed = true;
+          }
         }
       } catch {
         // ignore parse errors
@@ -185,6 +191,28 @@ export default function Dashboard() {
                 </AlertDescription>
                 <button
                   onClick={() => setShowSavedConfirmation(false)}
+                  className="absolute right-4 top-4 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Dismiss"
+                >
+                  <X size={16} />
+                </button>
+              </Alert>
+            </motion.div>
+          )}
+          {showFlushError && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <Alert className="relative border-red-500/30 bg-red-500/10 text-foreground">
+                <AlertCircle className="h-4 w-4 text-red-500" />
+                <AlertTitle className="text-red-600 dark:text-red-400">Save Failed</AlertTitle>
+                <AlertDescription className="text-muted-foreground">
+                  We couldn't save your pending assessment. It is still stored locally — try refreshing the page or re-taking the assessment.
+                </AlertDescription>
+                <button
+                  onClick={() => setShowFlushError(false)}
                   className="absolute right-4 top-4 text-muted-foreground hover:text-foreground transition-colors"
                   aria-label="Dismiss"
                 >
