@@ -199,6 +199,28 @@ export default function Dashboard() {
               </Alert>
             </motion.div>
           )}
+          {showFlushError && (
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+            >
+              <Alert className="relative border-red-500/30 bg-red-500/10 text-foreground">
+                <AlertCircle className="h-4 w-4 text-red-500" />
+                <AlertTitle className="text-red-600 dark:text-red-400">Save Failed</AlertTitle>
+                <AlertDescription className="text-muted-foreground">
+                  We couldn't save your pending assessment. It is still stored locally — try refreshing the page or re-taking the assessment.
+                </AlertDescription>
+                <button
+                  onClick={() => setShowFlushError(false)}
+                  className="absolute right-4 top-4 text-muted-foreground hover:text-foreground transition-colors"
+                  aria-label="Dismiss"
+                >
+                  <X size={16} />
+                </button>
+              </Alert>
+            </motion.div>
+          )}
         </AnimatePresence>
 
         {activeTab === 'content' && isAdmin ? (
