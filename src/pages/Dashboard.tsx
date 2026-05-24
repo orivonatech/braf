@@ -38,6 +38,7 @@ export default function Dashboard() {
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [pendingAssessment, setPendingAssessment] = useState(false);
+  const [showSavedConfirmation, setShowSavedConfirmation] = useState(false);
   const [showFlushError, setShowFlushError] = useState(false);
 
   // Check for pending assessment before login
