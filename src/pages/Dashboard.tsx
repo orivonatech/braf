@@ -66,16 +66,21 @@ export default function Dashboard() {
       try {
         const pending = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
         if (pending) {
-          await supabase.from('assessments').insert({
+          const { error } = await supabase.from('assessments').insert({
             user_id: user.id,
             potential_score: pending.potential,
             skill_score: pending.skill,
             consistency_score: pending.consistency,
             market_value_score: pending.marketValue,
           });
-          localStorage.removeItem('braf_assessment');
-          setPendingAssessment(false);
-          justFlushed = true;
+          if (error) {
+            console.error('Flush assessment error:', error);
+            setShowFlushError(true);
+          } else {
+            localStorage.removeItem('braf_assessment');
+            setPendingAssessment(false);
+            justFlushed = true;
+          }
         }
       } catch {
         // ignore parse errors
