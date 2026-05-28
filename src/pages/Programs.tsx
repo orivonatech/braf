@@ -122,6 +122,7 @@ export default function Programs() {
 
   const filtered = activeCategory === 'all' ? content : content.filter(c => c.program_category === activeCategory);
   const activeInfo = activeCategory !== 'all' ? categoryDescriptions[activeCategory] : null;
+  const activeTimeline = activeCategory !== 'all' ? categoryTimelines[activeCategory] : null;
 
   return (
     <>
