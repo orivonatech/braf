@@ -165,12 +165,37 @@ export default function ProgramsSection() {
             <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
               {activeInfo.body}
             </p>
+
+            {/* Program Timeline */}
+            {activeTimeline && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                  style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                >
+                  <Calendar size={13} /> {activeTimeline.duration}
+                </span>
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                  style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                >
+                  <Clock size={13} /> {activeTimeline.frequency}
+                </span>
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                  style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                >
+                  {activeTimeline.totalSessions}
+                </span>
+              </div>
+            )}
+
             <button
               onClick={() => {
                 localStorage.setItem('braf_selected_program', activeCategory);
                 document.getElementById('assessment')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="mt-4 btn-accent inline-flex items-center gap-2"
+              className="mt-5 btn-accent inline-flex items-center gap-2"
             >
               <ClipboardCheck size={16} />
               Start Assessment for this Program
