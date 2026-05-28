@@ -77,6 +77,30 @@ const categoryDescriptions: Record<string, { headline: string; body: string }> =
   },
 };
 
+const categoryColors: Record<string, string> = {
+  'Digital Skills': '#3B82F6',
+  'Arts': '#F59E0B',
+  'Languages': '#EC4899',
+  'Photography': '#8B5CF6',
+  'Videography': '#EF4444',
+  'Sports (Volleyball & Basketball)': '#22C55E',
+  'Martial Arts (KungFu & Karate)': '#DC2626',
+  'Business / Financial Literacy': '#14B8A6',
+  'Coaching & Refereeing': '#F97316',
+};
+
+const categoryTimelines: Record<string, { duration: string; frequency: string; totalSessions: string }> = {
+  'Digital Skills': { duration: '12 Weeks', frequency: '3 sessions / week', totalSessions: '36 sessions' },
+  'Arts': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+  'Languages': { duration: '8 Weeks', frequency: '2 sessions / week', totalSessions: '16 sessions' },
+  'Photography': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+  'Videography': { duration: '12 Weeks', frequency: '2 sessions / week', totalSessions: '24 sessions' },
+  'Sports (Volleyball & Basketball)': { duration: '16 Weeks', frequency: '3 sessions / week', totalSessions: '48 sessions' },
+  'Martial Arts (KungFu & Karate)': { duration: '16 Weeks', frequency: '3 sessions / week', totalSessions: '48 sessions' },
+  'Business / Financial Literacy': { duration: '8 Weeks', frequency: '2 sessions / week', totalSessions: '16 sessions' },
+  'Coaching & Refereeing': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+};
+
 export default function Programs() {
   const [content, setContent] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
