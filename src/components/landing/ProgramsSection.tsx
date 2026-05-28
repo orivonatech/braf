@@ -116,6 +116,7 @@ export default function ProgramsSection() {
   const filtered = content.filter(c => c.program_category === activeCategory);
   const categoryCounts = CATEGORIES.map(c => ({ name: c, count: content.filter(i => i.program_category === c).length }));
   const activeInfo = categoryDescriptions[activeCategory];
+  const activeTimeline = categoryTimelines[activeCategory];
 
   return (
     <section id="programs" className="py-20 bg-background">
