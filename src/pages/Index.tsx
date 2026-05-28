@@ -17,8 +17,8 @@ const Index = () => (
     <HeroSection />
     <ProblemSection />
     <SolutionSection />
-    <AssessmentSection />
     <ProgramsSection />
+    <AssessmentSection />
     <DashboardPreview />
     <FeaturesSection />
     <ImpactSection />
