@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
-import { Film, Image, Sparkles, ArrowRight, ClipboardCheck } from 'lucide-react';
+import { Film, Image, Sparkles, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const CATEGORIES = [
