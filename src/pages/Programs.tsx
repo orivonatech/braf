@@ -151,6 +151,16 @@ export default function Programs() {
               <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
                 {activeInfo.body}
               </p>
+              <button
+                onClick={() => {
+                  localStorage.setItem('braf_selected_program', activeCategory);
+                  window.location.href = '/#assessment';
+                }}
+                className="mt-4 btn-accent inline-flex items-center gap-2"
+              >
+                <ClipboardCheck size={16} />
+                Start Assessment for this Program
+              </button>
             </motion.div>
           )}
 
