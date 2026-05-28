@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
-import { Film, Image, Sparkles, ArrowLeft } from 'lucide-react';
+import { Film, Image, Sparkles, ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
@@ -151,6 +151,16 @@ export default function Programs() {
               <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
                 {activeInfo.body}
               </p>
+              <button
+                onClick={() => {
+                  localStorage.setItem('braf_selected_program', activeCategory);
+                  window.location.href = '/#assessment';
+                }}
+                className="mt-4 btn-accent inline-flex items-center gap-2"
+              >
+                <ClipboardCheck size={16} />
+                Start Assessment for this Program
+              </button>
             </motion.div>
           )}
 
