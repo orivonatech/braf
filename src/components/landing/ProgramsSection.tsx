@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
-import { Film, Image, Sparkles, ArrowRight, ClipboardCheck } from 'lucide-react';
+import { Film, Image, Sparkles, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const CATEGORIES = [
@@ -84,6 +84,18 @@ const categoryDescriptions: Record<string, { headline: string; body: string }> =
   },
 };
 
+const categoryTimelines: Record<string, { duration: string; frequency: string; totalSessions: string }> = {
+  'Digital Skills': { duration: '12 Weeks', frequency: '3 sessions / week', totalSessions: '36 sessions' },
+  'Arts': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+  'Languages': { duration: '8 Weeks', frequency: '2 sessions / week', totalSessions: '16 sessions' },
+  'Photography': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+  'Videography': { duration: '12 Weeks', frequency: '2 sessions / week', totalSessions: '24 sessions' },
+  'Sports (Volleyball & Basketball)': { duration: '16 Weeks', frequency: '3 sessions / week', totalSessions: '48 sessions' },
+  'Martial Arts (KungFu & Karate)': { duration: '16 Weeks', frequency: '3 sessions / week', totalSessions: '48 sessions' },
+  'Business / Financial Literacy': { duration: '8 Weeks', frequency: '2 sessions / week', totalSessions: '16 sessions' },
+  'Coaching & Refereeing': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+};
+
 export default function ProgramsSection() {
   const [content, setContent] = useState<ContentItem[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>(CATEGORIES[0]);
@@ -104,6 +116,7 @@ export default function ProgramsSection() {
   const filtered = content.filter(c => c.program_category === activeCategory);
   const categoryCounts = CATEGORIES.map(c => ({ name: c, count: content.filter(i => i.program_category === c).length }));
   const activeInfo = categoryDescriptions[activeCategory];
+  const activeTimeline = categoryTimelines[activeCategory];
 
   return (
     <section id="programs" className="py-20 bg-background">
@@ -152,12 +165,37 @@ export default function ProgramsSection() {
             <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
               {activeInfo.body}
             </p>
+
+            {/* Program Timeline */}
+            {activeTimeline && (
+              <div className="mt-5 flex flex-wrap gap-3">
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                  style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                >
+                  <Calendar size={13} /> {activeTimeline.duration}
+                </span>
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                  style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                >
+                  <Clock size={13} /> {activeTimeline.frequency}
+                </span>
+                <span
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                  style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                >
+                  {activeTimeline.totalSessions}
+                </span>
+              </div>
+            )}
+
             <button
               onClick={() => {
                 localStorage.setItem('braf_selected_program', activeCategory);
                 document.getElementById('assessment')?.scrollIntoView({ behavior: 'smooth' });
               }}
-              className="mt-4 btn-accent inline-flex items-center gap-2"
+              className="mt-5 btn-accent inline-flex items-center gap-2"
             >
               <ClipboardCheck size={16} />
               Start Assessment for this Program

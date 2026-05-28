@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
-import { Film, Image, Sparkles, ArrowLeft, ArrowRight, ClipboardCheck } from 'lucide-react';
+import { Film, Image, Sparkles, ArrowLeft, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
@@ -77,6 +77,30 @@ const categoryDescriptions: Record<string, { headline: string; body: string }> =
   },
 };
 
+const categoryColors: Record<string, string> = {
+  'Digital Skills': '#3B82F6',
+  'Arts': '#F59E0B',
+  'Languages': '#EC4899',
+  'Photography': '#8B5CF6',
+  'Videography': '#EF4444',
+  'Sports (Volleyball & Basketball)': '#22C55E',
+  'Martial Arts (KungFu & Karate)': '#DC2626',
+  'Business / Financial Literacy': '#14B8A6',
+  'Coaching & Refereeing': '#F97316',
+};
+
+const categoryTimelines: Record<string, { duration: string; frequency: string; totalSessions: string }> = {
+  'Digital Skills': { duration: '12 Weeks', frequency: '3 sessions / week', totalSessions: '36 sessions' },
+  'Arts': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+  'Languages': { duration: '8 Weeks', frequency: '2 sessions / week', totalSessions: '16 sessions' },
+  'Photography': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+  'Videography': { duration: '12 Weeks', frequency: '2 sessions / week', totalSessions: '24 sessions' },
+  'Sports (Volleyball & Basketball)': { duration: '16 Weeks', frequency: '3 sessions / week', totalSessions: '48 sessions' },
+  'Martial Arts (KungFu & Karate)': { duration: '16 Weeks', frequency: '3 sessions / week', totalSessions: '48 sessions' },
+  'Business / Financial Literacy': { duration: '8 Weeks', frequency: '2 sessions / week', totalSessions: '16 sessions' },
+  'Coaching & Refereeing': { duration: '10 Weeks', frequency: '2 sessions / week', totalSessions: '20 sessions' },
+};
+
 export default function Programs() {
   const [content, setContent] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,6 +122,7 @@ export default function Programs() {
 
   const filtered = activeCategory === 'all' ? content : content.filter(c => c.program_category === activeCategory);
   const activeInfo = activeCategory !== 'all' ? categoryDescriptions[activeCategory] : null;
+  const activeTimeline = activeCategory !== 'all' ? categoryTimelines[activeCategory] : null;
 
   return (
     <>
@@ -151,12 +176,37 @@ export default function Programs() {
               <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
                 {activeInfo.body}
               </p>
+
+              {/* Program Timeline */}
+              {activeTimeline && (
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                    style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                  >
+                    <Calendar size={13} /> {activeTimeline.duration}
+                  </span>
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                    style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                  >
+                    <Clock size={13} /> {activeTimeline.frequency}
+                  </span>
+                  <span
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
+                    style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
+                  >
+                    {activeTimeline.totalSessions}
+                  </span>
+                </div>
+              )}
+
               <button
                 onClick={() => {
                   localStorage.setItem('braf_selected_program', activeCategory);
                   window.location.href = '/#assessment';
                 }}
-                className="mt-4 btn-accent inline-flex items-center gap-2"
+                className="mt-5 btn-accent inline-flex items-center gap-2"
               >
                 <ClipboardCheck size={16} />
                 Start Assessment for this Program
