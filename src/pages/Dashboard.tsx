@@ -5,16 +5,18 @@ import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { RadialBarChart, RadialBar, ResponsiveContainer, BarChart, Bar, XAxis, Cell } from 'recharts';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X, AlertCircle } from 'lucide-react';
+import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X, AlertCircle, Users, Clock } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
 import ContentManager from '@/components/admin/ContentManager';
+import UserManager from '@/components/admin/UserManager';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface Profile {
   full_name: string;
   location: string | null;
   talent_category: string | null;
+  status: string;
 }
 
 interface Assessment {
