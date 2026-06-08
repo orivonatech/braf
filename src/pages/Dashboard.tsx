@@ -34,7 +34,7 @@ export default function Dashboard() {
   const { user, loading: authLoading, signOut } = useAuth();
   const { isAdmin } = useAdmin();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'overview' | 'content'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'content' | 'users'>('overview');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -89,7 +89,7 @@ export default function Dashboard() {
       }
 
       const [profileRes, assessRes] = await Promise.all([
-        supabase.from('profiles').select('full_name, location, talent_category').eq('user_id', user.id).single(),
+        supabase.from('profiles').select('full_name, location, talent_category, status').eq('user_id', user.id).single(),
         supabase.from('assessments').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       ]);
       if (profileRes.data) setProfile(profileRes.data);
