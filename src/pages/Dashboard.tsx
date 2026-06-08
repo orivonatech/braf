@@ -178,6 +178,7 @@ export default function Dashboard() {
             {isAdmin && (
               <div className="flex gap-1">
                 <button onClick={() => setActiveTab('overview')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Overview</button>
+                <button onClick={() => setActiveTab('users')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Users size={12} /> Members</button>
                 <button onClick={() => setActiveTab('content')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Shield size={12} /> Content</button>
               </div>
             )}
