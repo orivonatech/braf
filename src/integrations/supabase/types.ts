@@ -53,6 +53,8 @@ export type Database = {
       profiles: {
         Row: {
           age: number | null
+          approved_at: string | null
+          approved_by: string | null
           created_at: string
           education_level: string | null
           full_name: string
@@ -60,11 +62,14 @@ export type Database = {
           id: string
           location: string | null
           phone: string | null
+          status: string
           talent_category: string | null
           user_id: string
         }
         Insert: {
           age?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           education_level?: string | null
           full_name: string
@@ -72,11 +77,14 @@ export type Database = {
           id?: string
           location?: string | null
           phone?: string | null
+          status?: string
           talent_category?: string | null
           user_id: string
         }
         Update: {
           age?: number | null
+          approved_at?: string | null
+          approved_by?: string | null
           created_at?: string
           education_level?: string | null
           full_name?: string
@@ -84,6 +92,7 @@ export type Database = {
           id?: string
           location?: string | null
           phone?: string | null
+          status?: string
           talent_category?: string | null
           user_id?: string
         }
