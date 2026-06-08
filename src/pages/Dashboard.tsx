@@ -254,6 +254,8 @@ export default function Dashboard() {
 
         {activeTab === 'content' && isAdmin ? (
           <ContentManager />
+        ) : activeTab === 'users' && isAdmin ? (
+          <UserManager />
         ) : (
         <div className="grid lg:grid-cols-[280px_1fr] gap-8">
           {/* Sidebar */}
