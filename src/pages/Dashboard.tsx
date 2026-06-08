@@ -5,16 +5,18 @@ import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { RadialBarChart, RadialBar, ResponsiveContainer, BarChart, Bar, XAxis, Cell } from 'recharts';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X, AlertCircle } from 'lucide-react';
+import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X, AlertCircle, Users, Clock } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
 import ContentManager from '@/components/admin/ContentManager';
+import UserManager from '@/components/admin/UserManager';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 interface Profile {
   full_name: string;
   location: string | null;
   talent_category: string | null;
+  status: string;
 }
 
 interface Assessment {
@@ -32,7 +34,7 @@ export default function Dashboard() {
   const { user, loading: authLoading, signOut } = useAuth();
   const { isAdmin } = useAdmin();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'overview' | 'content'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'content' | 'users'>('overview');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -87,7 +89,7 @@ export default function Dashboard() {
       }
 
       const [profileRes, assessRes] = await Promise.all([
-        supabase.from('profiles').select('full_name, location, talent_category').eq('user_id', user.id).single(),
+        supabase.from('profiles').select('full_name, location, talent_category, status').eq('user_id', user.id).single(),
         supabase.from('assessments').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       ]);
       if (profileRes.data) setProfile(profileRes.data);
@@ -120,6 +122,32 @@ export default function Dashboard() {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" /></div>;
   }
 
+  // Gate members who are not yet approved (admins always have access)
+  if (profile && profile.status !== 'approved' && !isAdmin) {
+    const rejected = profile.status === 'rejected';
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background px-4">
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-8 max-w-md w-full text-center">
+          <div className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto ${rejected ? 'bg-destructive/10' : 'bg-yellow-500/15'}`}>
+            {rejected ? <AlertCircle className="text-destructive" /> : <Clock className="text-yellow-500" />}
+          </div>
+          <h1 className="font-heading font-bold text-xl text-foreground mt-4">
+            {rejected ? 'Registration Not Approved' : 'Awaiting Approval'}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-2">
+            {rejected
+              ? 'Your registration was not approved. Please contact the BRAF team if you believe this is a mistake.'
+              : `Thanks for registering${profile.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. You'll be able to sign in once approved.`}
+          </p>
+          <button onClick={signOut} className="btn-accent mt-6 w-full flex items-center justify-center gap-2">
+            <LogOut size={16} /> Sign Out
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
+
   const latest = assessments[0];
   const tier = latest ? getTier(latest.tis_score) : null;
   const initials = profile?.full_name?.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2) || '?';
@@ -150,6 +178,7 @@ export default function Dashboard() {
             {isAdmin && (
               <div className="flex gap-1">
                 <button onClick={() => setActiveTab('overview')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Overview</button>
+                <button onClick={() => setActiveTab('users')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Users size={12} /> Members</button>
                 <button onClick={() => setActiveTab('content')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Shield size={12} /> Content</button>
               </div>
             )}
@@ -225,6 +254,8 @@ export default function Dashboard() {
 
         {activeTab === 'content' && isAdmin ? (
           <ContentManager />
+        ) : activeTab === 'users' && isAdmin ? (
+          <UserManager />
         ) : (
         <div className="grid lg:grid-cols-[280px_1fr] gap-8">
           {/* Sidebar */}
