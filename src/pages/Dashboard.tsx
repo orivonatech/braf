@@ -122,8 +122,10 @@ export default function Dashboard() {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" /></div>;
   }
 
-  // Gate members who are not yet approved (admins always have access)
-  if (profile && profile.status !== 'approved' && !isAdmin) {
+  // Gate members who are not yet approved (admins always have access).
+  // Fail closed: if the profile could not be loaded, don't expose the dashboard.
+  if (!isAdmin && (!profile || profile.status !== 'approved')) {
+
     const rejected = profile.status === 'rejected';
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
