@@ -122,9 +122,11 @@ export default function Dashboard() {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" /></div>;
   }
 
-  // Gate members who are not yet approved (admins always have access)
-  if (profile && profile.status !== 'approved' && !isAdmin) {
-    const rejected = profile.status === 'rejected';
+  // Gate members who are not yet approved (admins always have access).
+  // Fail closed: if the profile could not be loaded, don't expose the dashboard.
+  if (!isAdmin && (!profile || profile.status !== 'approved')) {
+    const rejected = profile?.status === 'rejected';
+
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-8 max-w-md w-full text-center">
@@ -137,7 +139,7 @@ export default function Dashboard() {
           <p className="text-sm text-muted-foreground mt-2">
             {rejected
               ? 'Your registration was not approved. Please contact the BRAF team if you believe this is a mistake.'
-              : `Thanks for registering${profile.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. You'll be able to sign in once approved.`}
+              : `Thanks for registering${profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. You'll be able to sign in once approved.`}
           </p>
           <button onClick={signOut} className="btn-accent mt-6 w-full flex items-center justify-center gap-2">
             <LogOut size={16} /> Sign Out
