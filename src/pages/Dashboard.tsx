@@ -125,8 +125,8 @@ export default function Dashboard() {
   // Gate members who are not yet approved (admins always have access).
   // Fail closed: if the profile could not be loaded, don't expose the dashboard.
   if (!isAdmin && (!profile || profile.status !== 'approved')) {
+    const rejected = profile?.status === 'rejected';
 
-    const rejected = profile.status === 'rejected';
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-8 max-w-md w-full text-center">
