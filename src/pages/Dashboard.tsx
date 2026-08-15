@@ -139,7 +139,7 @@ export default function Dashboard() {
           <p className="text-sm text-muted-foreground mt-2">
             {rejected
               ? 'Your registration was not approved. Please contact the BRAF team if you believe this is a mistake.'
-              : `Thanks for registering${profile.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. You'll be able to sign in once approved.`}
+              : `Thanks for registering${profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. You'll be able to sign in once approved.`}
           </p>
           <button onClick={signOut} className="btn-accent mt-6 w-full flex items-center justify-center gap-2">
             <LogOut size={16} /> Sign Out
