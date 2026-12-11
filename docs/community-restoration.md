@@ -1,0 +1,3 @@
+# Community section restoration
+
+Restores the previous community section's centered heading, three-column photo cards, circular role icons and gentle entrance animations, between About and partnership information. Reuses existing repository photographs. The former Voices from Our Community component contained unverified personal names, quotations and employment claims; these are not restored. New cards describe learners, educators and potential partners without claiming specific individuals or achievements. Public links lead to programs, learning process and partnership information. All cards stack on mobile and respect reduced-motion preferences. No database or enrollment changes. Existing image permissions and real-device appearance remain to be reviewed.
