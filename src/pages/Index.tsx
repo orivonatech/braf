@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from '@/components/landing/Navbar';
 import HeroSection from '@/components/landing/HeroSection';
-import WebsiteVisitCounter from '@/components/landing/WebsiteVisitCounter';
+import ImpactSection from '@/components/landing/ImpactSection';
 import SolutionSection from '@/components/landing/SolutionSection';
 import AssessmentSection from '@/components/landing/AssessmentSection';
 import ProgramsSection from '@/components/landing/ProgramsSection';
@@ -25,7 +25,7 @@ const Index = () => {
     <Navbar />
     <main id="main-content">
       <HeroSection />
-      <WebsiteVisitCounter homepage/>
+      <ImpactSection/>
       <ProgramsSection />
       <SolutionSection />
       <AssessmentSection />

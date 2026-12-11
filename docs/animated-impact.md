@@ -1,0 +1,3 @@
+# Animated impact display
+
+Replaces the homepage visitor strip with the previous award photograph and a navy overlay, four colorful impact cards and two actual visit counters. Previously requested figures 2,400+, 870 and 34 are explicitly presented as organizational targets pending management confirmation; no verified achievements are asserted. The impact figure remains pending, and income is removed. Number animations run on viewport entry and on value updates, with reduced-motion support. Footer and admin visitor statistics remain unchanged. No database changes. Historical traffic charts are not included in this update. Browser visual review remains required.
