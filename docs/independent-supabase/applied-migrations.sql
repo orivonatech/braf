@@ -1,0 +1,493 @@
+-- BRAF independent Supabase migration archive
+-- Source: applied migration history for Braftalents, 2026-12-11.
+-- For a NEW EMPTY project only, with the managed Supabase auth/storage schemas.
+-- Already applied to Braftalents: DO NOT run again there.
+-- Do NOT run against the existing Lovable database or combine with the legacy supabase/migrations chain.
+-- Migration history versions are preserved below for traceability.
+
+-- Migration 20261211084829: braf_initial_schema_and_security
+
+-- Create profiles table
+CREATE TABLE public.profiles (
+  id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL UNIQUE,
+  full_name TEXT NOT NULL,
+  age INTEGER,
+  gender TEXT,
+  education_level TEXT,
+  location TEXT,
+  talent_category TEXT,
+  phone TEXT,
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+-- Create assessments table
+CREATE TABLE public.assessments (
+  id UUID NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  potential_score INTEGER NOT NULL DEFAULT 0,
+  skill_score INTEGER NOT NULL DEFAULT 0,
+  consistency_score INTEGER NOT NULL DEFAULT 0,
+  market_value_score INTEGER NOT NULL DEFAULT 0,
+  tis_score NUMERIC NOT NULL DEFAULT 0,
+  talent_tier TEXT NOT NULL DEFAULT 'Undiscovered',
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+-- Enable RLS
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.assessments ENABLE ROW LEVEL SECURITY;
+
+-- Profiles policies
+CREATE POLICY "Users can view their own profile" ON public.profiles FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can create their own profile" ON public.profiles FOR INSERT WITH CHECK (auth.uid() = user_id);
+CREATE POLICY "Users can update their own profile" ON public.profiles FOR UPDATE USING (auth.uid() = user_id);
+
+-- Assessments policies
+CREATE POLICY "Users can view their own assessments" ON public.assessments FOR SELECT USING (auth.uid() = user_id);
+CREATE POLICY "Users can create their own assessments" ON public.assessments FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+-- Function to create profile on signup
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (user_id, full_name)
+  VALUES (NEW.id, COALESCE(NEW.raw_user_meta_data->>'full_name', ''));
+  RETURN NEW;
+END;
+$$;
+
+-- Trigger for new user signup
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+
+
+-- Create role enum
+CREATE TYPE public.app_role AS ENUM ('admin', 'moderator', 'user');
+
+-- Create user_roles table
+CREATE TABLE public.user_roles (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID REFERENCES auth.users(id) ON DELETE CASCADE NOT NULL,
+  role app_role NOT NULL,
+  UNIQUE (user_id, role)
+);
+
+ALTER TABLE public.user_roles ENABLE ROW LEVEL SECURITY;
+
+-- Security definer function to check roles (avoids RLS recursion)
+CREATE OR REPLACE FUNCTION public.has_role(_user_id UUID, _role app_role)
+RETURNS BOOLEAN
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM public.user_roles
+    WHERE user_id = _user_id AND role = _role
+  )
+$$;
+
+-- RLS for user_roles: admins can read all, users can read own
+CREATE POLICY "Admins can view all roles"
+  ON public.user_roles FOR SELECT
+  TO authenticated
+  USING (public.has_role(auth.uid(), 'admin') OR auth.uid() = user_id);
+
+CREATE POLICY "Admins can manage roles"
+  ON public.user_roles FOR ALL
+  TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+-- Create program_content table
+CREATE TABLE public.program_content (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  title TEXT NOT NULL,
+  description TEXT,
+  program_category TEXT NOT NULL CHECK (program_category IN ('Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM')),
+  file_url TEXT NOT NULL,
+  file_type TEXT NOT NULL CHECK (file_type IN ('video', 'image', 'gif', 'sticker')),
+  thumbnail_url TEXT,
+  tags TEXT[] DEFAULT '{}',
+  publish_date TIMESTAMP WITH TIME ZONE DEFAULT now(),
+  published BOOLEAN DEFAULT false,
+  created_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(),
+  updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.program_content ENABLE ROW LEVEL SECURITY;
+
+-- Anyone can view published content
+CREATE POLICY "Anyone can view published content"
+  ON public.program_content FOR SELECT
+  USING (published = true);
+
+-- Admins can view all content (including unpublished)
+CREATE POLICY "Admins can view all content"
+  ON public.program_content FOR SELECT
+  TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- Admins can create content
+CREATE POLICY "Admins can create content"
+  ON public.program_content FOR INSERT
+  TO authenticated
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+-- Admins can update content
+CREATE POLICY "Admins can update content"
+  ON public.program_content FOR UPDATE
+  TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- Admins can delete content
+CREATE POLICY "Admins can delete content"
+  ON public.program_content FOR DELETE
+  TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- Updated_at trigger
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+  NEW.updated_at = now();
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql SET search_path = public;
+
+CREATE TRIGGER update_program_content_updated_at
+  BEFORE UPDATE ON public.program_content
+  FOR EACH ROW
+  EXECUTE FUNCTION public.update_updated_at_column();
+
+-- Storage bucket for program media
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES (
+  'program-media',
+  'program-media',
+  true,
+  104857600,
+  ARRAY['video/mp4', 'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml', 'image/bmp', 'image/tiff', 'image/avif', 'image/heic', 'image/heif']
+);
+
+-- Anyone can view media files
+CREATE POLICY "Public media read access"
+  ON storage.objects FOR SELECT
+  USING (bucket_id = 'program-media');
+
+-- Admins can upload media
+CREATE POLICY "Admins can upload media"
+  ON storage.objects FOR INSERT
+  TO authenticated
+  WITH CHECK (bucket_id = 'program-media' AND public.has_role(auth.uid(), 'admin'));
+
+-- Admins can update media
+CREATE POLICY "Admins can update media"
+  ON storage.objects FOR UPDATE
+  TO authenticated
+  USING (bucket_id = 'program-media' AND public.has_role(auth.uid(), 'admin'));
+
+-- Admins can delete media
+CREATE POLICY "Admins can delete media"
+  ON storage.objects FOR DELETE
+  TO authenticated
+  USING (bucket_id = 'program-media' AND public.has_role(auth.uid(), 'admin'));
+
+
+
+-- Normalize legacy tier values to match constraint
+UPDATE public.assessments SET talent_tier = 'Rising Talent' WHERE talent_tier = 'Raw Talent';
+
+-- 1. user_roles privilege escalation defense-in-depth
+CREATE POLICY "Block non-admin role writes (insert)"
+  ON public.user_roles AS RESTRICTIVE FOR INSERT TO authenticated
+  WITH CHECK (public.has_role(auth.uid(), 'admin'::app_role));
+
+CREATE POLICY "Block non-admin role writes (update)"
+  ON public.user_roles AS RESTRICTIVE FOR UPDATE TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::app_role))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'::app_role));
+
+CREATE POLICY "Block non-admin role writes (delete)"
+  ON public.user_roles AS RESTRICTIVE FOR DELETE TO authenticated
+  USING (public.has_role(auth.uid(), 'admin'::app_role));
+
+-- 2. Assessments immutability
+CREATE POLICY "Assessments are immutable (update)"
+  ON public.assessments AS RESTRICTIVE FOR UPDATE TO authenticated, anon
+  USING (false) WITH CHECK (false);
+
+CREATE POLICY "Assessments are immutable (delete)"
+  ON public.assessments AS RESTRICTIVE FOR DELETE TO authenticated, anon
+  USING (false);
+
+-- 3. Score validation
+ALTER TABLE public.assessments
+  ADD CONSTRAINT assessments_scores_range CHECK (
+    potential_score BETWEEN 0 AND 100
+    AND skill_score BETWEEN 0 AND 100
+    AND consistency_score BETWEEN 0 AND 100
+    AND market_value_score BETWEEN 0 AND 100
+    AND tis_score BETWEEN 0 AND 100
+  );
+
+ALTER TABLE public.assessments
+  ADD CONSTRAINT assessments_tier_valid CHECK (
+    talent_tier IN ('Undiscovered', 'Emerging Talent', 'Rising Talent', 'High Talent', 'Elite Talent')
+  );
+
+-- 4. Server-side score computation
+CREATE OR REPLACE FUNCTION public.compute_assessment_scores()
+RETURNS trigger
+LANGUAGE plpgsql
+SET search_path = public
+AS $$
+DECLARE
+  computed_tis numeric;
+  computed_tier text;
+BEGIN
+  computed_tis := ROUND(
+    (NEW.potential_score * 0.30)
+    + (NEW.skill_score * 0.30)
+    + (NEW.consistency_score * 0.20)
+    + (NEW.market_value_score * 0.20)
+  , 2);
+
+  IF computed_tis >= 85 THEN computed_tier := 'Elite Talent';
+  ELSIF computed_tis >= 70 THEN computed_tier := 'High Talent';
+  ELSIF computed_tis >= 55 THEN computed_tier := 'Rising Talent';
+  ELSIF computed_tis >= 40 THEN computed_tier := 'Emerging Talent';
+  ELSE computed_tier := 'Undiscovered';
+  END IF;
+
+  NEW.tis_score := computed_tis;
+  NEW.talent_tier := computed_tier;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS assessments_compute_scores ON public.assessments;
+CREATE TRIGGER assessments_compute_scores
+  BEFORE INSERT ON public.assessments
+  FOR EACH ROW EXECUTE FUNCTION public.compute_assessment_scores();
+
+-- 5. Lock down SECURITY DEFINER functions
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_updated_at_column() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.compute_assessment_scores() FROM PUBLIC, anon, authenticated;
+
+
+-- Tighten assessments INSERT policy to authenticated only, document immutability
+DROP POLICY IF EXISTS "Users can create their own assessments" ON public.assessments;
+CREATE POLICY "Users can create their own assessments"
+ON public.assessments
+FOR INSERT
+TO authenticated
+WITH CHECK (auth.uid() = user_id);
+
+COMMENT ON TABLE public.assessments IS 'Assessment records are immutable: restrictive UPDATE/DELETE policies (USING false) intentionally block all modifications. Scores are recomputed server-side by the compute_assessment_scores trigger on INSERT.';
+
+-- Remove SVG from allowed MIME types on program-media bucket to prevent stored XSS
+UPDATE storage.buckets
+SET allowed_mime_types = ARRAY[
+  'video/mp4','image/jpeg','image/png','image/gif',
+  'image/webp','image/bmp','image/tiff','image/avif',
+  'image/heic','image/heif'
+]
+WHERE id = 'program-media';
+
+-- Update handle_new_user to copy all profile fields from signup metadata
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public'
+AS $$
+BEGIN
+  INSERT INTO public.profiles (
+    user_id, full_name, age, gender, education_level, location, talent_category, phone
+  )
+  VALUES (
+    NEW.id,
+    COALESCE(NEW.raw_user_meta_data->>'full_name', ''),
+    NULLIF(NEW.raw_user_meta_data->>'age', '')::int,
+    NULLIF(NEW.raw_user_meta_data->>'gender', ''),
+    NULLIF(NEW.raw_user_meta_data->>'education_level', ''),
+    NULLIF(NEW.raw_user_meta_data->>'location', ''),
+    NULLIF(NEW.raw_user_meta_data->>'talent_category', ''),
+    NULLIF(NEW.raw_user_meta_data->>'phone', '')
+  )
+  ON CONFLICT DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
+-- Attach trigger to auth.users (drop first to be idempotent)
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+AFTER INSERT ON auth.users
+FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- Backfill profiles for any existing auth users missing one
+INSERT INTO public.profiles (user_id, full_name)
+SELECT u.id, COALESCE(u.raw_user_meta_data->>'full_name', '')
+FROM auth.users u
+LEFT JOIN public.profiles p ON p.user_id = u.id
+WHERE p.id IS NULL;
+
+
+ALTER TABLE public.profiles
+  ADD COLUMN status text NOT NULL DEFAULT 'pending',
+  ADD COLUMN approved_at timestamptz,
+  ADD COLUMN approved_by uuid;
+
+-- Auto-approve all existing members so they keep access
+UPDATE public.profiles SET status = 'approved', approved_at = now() WHERE status = 'pending';
+
+-- Admins can view every profile
+CREATE POLICY "Admins can view all profiles"
+  ON public.profiles FOR SELECT
+  USING (public.has_role(auth.uid(), 'admin'));
+
+-- Admins can update every profile (e.g. change approval status)
+CREATE POLICY "Admins can update all profiles"
+  ON public.profiles FOR UPDATE
+  USING (public.has_role(auth.uid(), 'admin'))
+  WITH CHECK (public.has_role(auth.uid(), 'admin'));
+
+-- Prevent non-admins from changing their own approval status
+CREATE OR REPLACE FUNCTION public.protect_profile_status()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF NEW.status IS DISTINCT FROM OLD.status THEN
+    IF NOT public.has_role(auth.uid(), 'admin') THEN
+      RAISE EXCEPTION 'Only admins can change approval status';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER trg_protect_profile_status
+  BEFORE UPDATE ON public.profiles
+  FOR EACH ROW EXECUTE FUNCTION public.protect_profile_status();
+
+
+GRANT EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) TO authenticated;
+REVOKE EXECUTE ON FUNCTION public.has_role(uuid, public.app_role) FROM anon, public;
+
+-- Match the existing application and README scoring rules.
+ALTER TABLE public.assessments DROP CONSTRAINT assessments_tier_valid;
+ALTER TABLE public.assessments ADD CONSTRAINT assessments_tier_valid CHECK (talent_tier IN ('Undiscovered','Raw Talent','Emerging Talent','High Talent'));
+CREATE OR REPLACE FUNCTION public.compute_assessment_scores() RETURNS trigger LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+ NEW.tis_score := round(NEW.potential_score * 0.25 + NEW.skill_score * 0.30 + NEW.consistency_score * 0.20 + NEW.market_value_score * 0.25,2);
+ NEW.talent_tier := CASE WHEN NEW.tis_score >= 80 THEN 'High Talent' WHEN NEW.tis_score >= 60 THEN 'Emerging Talent' WHEN NEW.tis_score >= 40 THEN 'Raw Talent' ELSE 'Undiscovered' END;
+ RETURN NEW;
+END; $$;
+-- Internal role checker: not exposed through public RPC.
+CREATE SCHEMA IF NOT EXISTS braf_private;
+REVOKE ALL ON SCHEMA braf_private FROM PUBLIC, anon, authenticated;
+GRANT USAGE ON SCHEMA braf_private TO authenticated;
+ALTER FUNCTION public.has_role(uuid, public.app_role) SET SCHEMA braf_private;
+CREATE OR REPLACE FUNCTION braf_private.has_role(_user_id uuid, _role public.app_role) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+ SELECT _user_id = (SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = _user_id AND role = _role)
+$$;
+REVOKE ALL ON FUNCTION braf_private.has_role(uuid,public.app_role) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION braf_private.has_role(uuid,public.app_role) TO authenticated;
+ALTER POLICY "Admins can view all profiles" ON public.profiles TO authenticated;
+ALTER POLICY "Admins can update all profiles" ON public.profiles TO authenticated;
+ALTER POLICY "Users can view their own profile" ON public.profiles TO authenticated;
+ALTER POLICY "Users can create their own profile" ON public.profiles TO authenticated WITH CHECK (auth.uid() = user_id AND status = 'pending' AND approved_at IS NULL AND approved_by IS NULL);
+ALTER POLICY "Users can update their own profile" ON public.profiles TO authenticated USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+ALTER POLICY "Users can view their own assessments" ON public.assessments TO authenticated;
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_status_valid CHECK(status IN ('pending','approved','rejected'));
+CREATE OR REPLACE FUNCTION public.protect_profile_status() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+ IF NEW.user_id IS DISTINCT FROM OLD.user_id THEN RAISE EXCEPTION 'Profile owner cannot change'; END IF;
+ IF (NEW.status IS DISTINCT FROM OLD.status OR NEW.approved_at IS DISTINCT FROM OLD.approved_at OR NEW.approved_by IS DISTINCT FROM OLD.approved_by) AND NOT COALESCE(braf_private.has_role(auth.uid(), 'admin'),false) THEN
+  RAISE EXCEPTION 'Only admins can change approval details';
+ END IF;
+ RETURN NEW;
+END; $$;
+REVOKE EXECUTE ON FUNCTION public.protect_profile_status() FROM PUBLIC, anon, authenticated;
+-- Explicit minimum Data API permissions.
+REVOKE ALL ON public.profiles,public.assessments,public.user_roles,public.program_content FROM anon,authenticated;
+GRANT SELECT,INSERT,UPDATE ON public.profiles TO authenticated;
+GRANT SELECT,INSERT ON public.assessments TO authenticated;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.user_roles,public.program_content TO authenticated;
+GRANT SELECT ON public.program_content TO anon;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.profiles,public.assessments,public.user_roles,public.program_content TO service_role;
+CREATE INDEX assessments_user_created_idx ON public.assessments(user_id,created_at DESC);
+CREATE INDEX program_content_created_by_idx ON public.program_content(created_by);
+
+
+-- Migration 20261211085015: braf_optimize_access_policies
+REVOKE EXECUTE ON FUNCTION public.rls_auto_enable() FROM PUBLIC, anon, authenticated;
+
+-- Consolidate overlapping policies and evaluate identity/role once per statement.
+DROP POLICY "Admins can view all profiles" ON public.profiles;
+DROP POLICY "Admins can update all profiles" ON public.profiles;
+ALTER POLICY "Users can view their own profile" ON public.profiles USING (user_id = (SELECT auth.uid()) OR (SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Users can update their own profile" ON public.profiles USING (user_id = (SELECT auth.uid()) OR (SELECT braf_private.has_role(auth.uid(), 'admin'))) WITH CHECK (user_id = (SELECT auth.uid()) OR (SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Users can create their own profile" ON public.profiles WITH CHECK (user_id = (SELECT auth.uid()) AND status = 'pending' AND approved_at IS NULL AND approved_by IS NULL);
+ALTER POLICY "Users can create their own assessments" ON public.assessments WITH CHECK (user_id = (SELECT auth.uid()));
+ALTER POLICY "Users can view their own assessments" ON public.assessments USING (user_id = (SELECT auth.uid()));
+
+DROP POLICY "Admins can manage roles" ON public.user_roles;
+ALTER POLICY "Admins can view all roles" ON public.user_roles USING (user_id = (SELECT auth.uid()) OR (SELECT braf_private.has_role(auth.uid(), 'admin')));
+CREATE POLICY "Admins can insert roles" ON public.user_roles FOR INSERT TO authenticated WITH CHECK ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+CREATE POLICY "Admins can update roles" ON public.user_roles FOR UPDATE TO authenticated USING ((SELECT braf_private.has_role(auth.uid(), 'admin'))) WITH CHECK ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+CREATE POLICY "Admins can delete roles" ON public.user_roles FOR DELETE TO authenticated USING ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Block non-admin role writes (insert)" ON public.user_roles WITH CHECK ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Block non-admin role writes (update)" ON public.user_roles USING ((SELECT braf_private.has_role(auth.uid(), 'admin'))) WITH CHECK ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Block non-admin role writes (delete)" ON public.user_roles USING ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+
+ALTER POLICY "Anyone can view published content" ON public.program_content TO anon;
+ALTER POLICY "Admins can view all content" ON public.program_content USING (published = true OR (SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Admins can create content" ON public.program_content WITH CHECK ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Admins can update content" ON public.program_content USING ((SELECT braf_private.has_role(auth.uid(), 'admin'))) WITH CHECK ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Admins can delete content" ON public.program_content USING ((SELECT braf_private.has_role(auth.uid(), 'admin')));
+
+ALTER POLICY "Admins can upload media" ON storage.objects WITH CHECK (bucket_id = 'program-media' AND (SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Admins can update media" ON storage.objects USING (bucket_id = 'program-media' AND (SELECT braf_private.has_role(auth.uid(), 'admin'))) WITH CHECK (bucket_id = 'program-media' AND (SELECT braf_private.has_role(auth.uid(), 'admin')));
+ALTER POLICY "Admins can delete media" ON storage.objects USING (bucket_id = 'program-media' AND (SELECT braf_private.has_role(auth.uid(), 'admin')));
+
+
+-- Migration 20261211085043: braf_cache_admin_policy_checks
+CREATE FUNCTION braf_private.is_admin() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+ SELECT EXISTS (SELECT 1 FROM public.user_roles WHERE user_id = (SELECT auth.uid()) AND role = 'admin'::public.app_role)
+$$;
+REVOKE ALL ON FUNCTION braf_private.is_admin() FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION braf_private.is_admin() TO authenticated;
+ALTER POLICY "Users can view their own profile" ON public.profiles USING (user_id = (SELECT auth.uid()) OR (SELECT braf_private.is_admin()));
+ALTER POLICY "Users can update their own profile" ON public.profiles USING (user_id = (SELECT auth.uid()) OR (SELECT braf_private.is_admin())) WITH CHECK (user_id = (SELECT auth.uid()) OR (SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can view all roles" ON public.user_roles USING (user_id = (SELECT auth.uid()) OR (SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can insert roles" ON public.user_roles WITH CHECK ((SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can update roles" ON public.user_roles USING ((SELECT braf_private.is_admin())) WITH CHECK ((SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can delete roles" ON public.user_roles USING ((SELECT braf_private.is_admin()));
+ALTER POLICY "Block non-admin role writes (insert)" ON public.user_roles WITH CHECK ((SELECT braf_private.is_admin()));
+ALTER POLICY "Block non-admin role writes (update)" ON public.user_roles USING ((SELECT braf_private.is_admin())) WITH CHECK ((SELECT braf_private.is_admin()));
+ALTER POLICY "Block non-admin role writes (delete)" ON public.user_roles USING ((SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can view all content" ON public.program_content USING (published = true OR (SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can create content" ON public.program_content WITH CHECK ((SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can update content" ON public.program_content USING ((SELECT braf_private.is_admin())) WITH CHECK ((SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can delete content" ON public.program_content USING ((SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can upload media" ON storage.objects WITH CHECK (bucket_id = 'program-media' AND (SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can update media" ON storage.objects USING (bucket_id = 'program-media' AND (SELECT braf_private.is_admin())) WITH CHECK (bucket_id = 'program-media' AND (SELECT braf_private.is_admin()));
+ALTER POLICY "Admins can delete media" ON storage.objects USING (bucket_id = 'program-media' AND (SELECT braf_private.is_admin()));
+
