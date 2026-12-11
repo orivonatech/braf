@@ -7,7 +7,7 @@ export function studyPages(text:string,fallback:string):StudyPage[]{
   if(!body)return;
   const paragraphs=body.split(/\n\s*\n/);let group:string[]=[],words=0,part=0;
   function emit(){if(group.length){part++;pages.push({key:String(pages.length+1),title:title+(part>1?' (continued)':''),text:group.join('\n\n')});group=[];words=0;}}
-  for(const p of paragraphs){const n=p.trim().split(/\s+/).length;if(group.length&&words+n>220)emit();group.push(p);words+=n;}
+  for(const p of paragraphs){const n=p.trim().split(/\s+/).length;if(group.length&&words+n>150)emit();group.push(p);words+=n;}
   emit();lines=[];
  }
  for(const line of text.replace(/\r\n?/g,'\n').split('\n')){
@@ -20,3 +20,14 @@ export function validStep(value:string|null,count:number){const n=Number(value??
 export function readCursor(account:string,module:string):string|null{try{return localStorage.getItem('braf-study:'+account+':'+module);}catch{return null;}}
 export function saveCursor(account:string,module:string,step:string){try{localStorage.setItem('braf-study:'+account+':'+module,step);localStorage.setItem('braf-study-last:'+account,module);}catch{/* Browser storage is optional. */}}
 export function lastModule(account:string):string|null{try{return localStorage.getItem('braf-study-last:'+account);}catch{return null;}}
+
+export function topicKey(step:{id:string;title:string;text:string},revision=''){
+ // Include the text revision so changed topics are not credited automatically.
+ let hash=2166136261;
+ for(const char of step.title+'\n'+step.text+'\n'+revision){hash=Math.imul(hash^char.charCodeAt(0),16777619);}
+ return step.id+'-'+(hash>>>0).toString(16);
+}
+export function studyCompletion(keys:string[],completed:ReadonlySet<string>){
+ const total=keys.length,count=keys.filter(k=>completed.has(k)).length;
+ return {total,count,percent:total?Math.round(count/total*100):0};
+}

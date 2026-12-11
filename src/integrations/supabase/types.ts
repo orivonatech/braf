@@ -14,10 +14,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      training_topic_progress: {
+        Row: {user_id:string;module_id:string;topic_key:string;completed_at:string}
+        Insert: {user_id?:string;module_id:string;topic_key:string}
+        Update: never
+        Relationships: []
+      }
+      training_study_positions: {
+        Row: {user_id:string;module_id:string;topic_key:string;notes:string;updated_at:string}
+        Insert: {user_id?:string;module_id:string;topic_key:string;notes?:string}
+        Update: {topic_key?:string;notes?:string}
+        Relationships: []
+      }
+      training_certificates: {
+        Row: {id:string;user_id:string;category:string;recipient_name:string;program_name:string;module_count:number;average_score:number;issued_at:string;issued_by:string|null;revoked_at:string|null}
+        Insert: {user_id:string;category:string}
+        Update: {revoked_at:string}
+        Relationships: []
+      }
       training_submissions: {
-        Row: { id:string; user_id:string; module_id:string; response:string; work_url:string|null; status:'submitted'|'approved'|'revision_requested'; feedback:string|null; reviewed_at:string|null; reviewed_by:string|null; submitted_at:string }
+        Row: { id:string; user_id:string; module_id:string; response:string; work_url:string|null; status:'submitted'|'approved'|'revision_requested'; feedback:string|null; reviewed_at:string|null; reviewed_by:string|null; submitted_at:string; score:number|null }
         Insert: { module_id:string; response:string; work_url?:string|null }
-        Update: { status?:'approved'|'revision_requested'; feedback?:string|null }
+        Update: { status?:'approved'|'revision_requested'; feedback?:string|null; score?:number }
         Relationships: []
       }
       training_enrollments: {

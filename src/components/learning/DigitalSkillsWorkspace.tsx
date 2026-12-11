@@ -1,4 +1,5 @@
 import {useState,useRef} from 'react';
+import {useLatestStudyModule} from '@/hooks/useStudyRecord';
 import {lastModule} from '@/lib/studyPages';
 import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
 import {useLearningAccess} from '@/hooks/useLearningAccess';
@@ -52,16 +53,20 @@ function EnrolledWorkspace(){
   }
   return all;
  },retry:false,staleTime:0,gcTime:0});
+ const recent=useLatestStudyModule(user?.id??'');
+ const certificate=useQuery({queryKey:['braf-my-certificate',user?.id],enabled:!!user?.id,queryFn:async()=>{const {data,error}=await supabase.from('training_certificates').select('*').eq('user_id',user!.id).eq('category',DIGITAL_SKILLS).maybeSingle();if(error)throw error;return data;},staleTime:0,retry:false,gcTime:0});
  const [open,setOpen]=useState<string|null>(null);
  if(modules.isLoading||query.isLoading)return <p role="status" className="py-4 text-sm">Loading your learning workspace…</p>;
  if(modules.isError||query.isError)return <p role="alert" className="py-4 text-sm">Unable to load learning workspace. <button type="button" className="underline" onClick={()=>{modules.refetch();query.refetch();}}>Retry</button></p>;
  const list=modules.data??[],rows=query.data??[],latest=latestSubmissions(rows),progress=trainingProgress(list,rows);
- const last=list.find(m=>m.id===lastModule(user!.id));
+ const last=list.find(m=>m.id===(recent.data??lastModule(user!.id)));
  const resume=last??list.find(m=>latest.get(m.id)?.status!=='approved')??list[0];
  const onSaved=(row:Submission)=>{client.setQueryData<Submission[]>(key,old=>[row,...(old??[]).filter(s=>s.id!==row.id)]);void client.invalidateQueries({queryKey:key});};
  return <section className="space-y-3">
   <div className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="font-heading font-bold text-xl">My learning · Digital Skills</h1><p className="text-sm text-muted-foreground">Complete practical assignments and receive feedback from BRAF.</p></div><Link to="/programs?category=Digital+Skills" className="text-sm font-semibold text-primary">View curriculum</Link></div>
   <div className="rounded-lg border border-border bg-card p-4 space-y-2"><div className="flex justify-between gap-2"><span className="font-semibold">Course progress</span><strong className="tabular-nums">{progress.percent}%</strong></div><progress aria-label="Digital Skills progress" max={100} value={progress.percent} className="w-full h-2 accent-primary"/><p className="text-sm text-muted-foreground">{progress.completed} of {progress.total} published modules approved. Progress is based on reviewed assignments, not time spent.</p><button className="text-xs underline" type="button" onClick={()=>{modules.refetch();query.refetch();}}>Refresh progress</button></div>
+  {certificate.data&&!certificate.data.revoked_at?<div className="border rounded-lg p-4 flex flex-wrap justify-between items-center gap-2"><div><p className="font-semibold">Your BRAF completion certificate</p><p className="text-sm text-muted-foreground">Average practical grade: {certificate.data.average_score}%</p></div><Link to={"/learning/certificates/"+certificate.data.id} className="btn-accent">View certificate</Link></div>:progress.total>0&&progress.completed===progress.total?<p className="rounded-lg border p-4 text-sm">All module assignments have been approved. An administrator must issue your certificate.</p>:null}
+  {certificate.isError&&<p className="text-sm text-muted-foreground">Unable to check certificate status. <button className="underline" onClick={()=>certificate.refetch()}>Retry</button></p>}
   {resume&&<div className="flex flex-wrap items-center justify-between gap-3 border rounded-lg bg-card p-4"><div><p className="text-xs text-muted-foreground">{last?'Last studied module':'Start learning'}</p><p className="font-semibold">{resume.title}</p></div><Link to={studyPath(resume.id)} className="btn-accent inline-flex items-center gap-2"><BookOpen size={16}/>{last?'Continue learning':'Start learning'}</Link></div>}
   {!list.length&&<p className="text-sm">No training modules are currently published.</p>}
   {list.map(m=>{
@@ -70,9 +75,9 @@ function EnrolledWorkspace(){
    {expanded&&<div className="border-t border-border p-3 sm:p-4 space-y-4">
     <Link to={studyPath(m.id)} className="inline-flex gap-2 text-sm text-primary font-semibold"><BookOpen size={16}/>Study lessons</Link>
     <div><h2 className="font-semibold mb-1">Practical assignment</h2><p className="text-sm whitespace-pre-wrap break-words">{m.practical_task}</p></div>
-    {current&&<div className="rounded-md border border-border p-3 space-y-2"><p className="text-sm font-semibold">Latest submission · {statusLabel(current.status)}</p><p className="text-sm whitespace-pre-wrap break-words">{current.response}</p>{work&&<a href={work} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Open submitted work</a>}{current.feedback&&<div className="border-t pt-2"><p className="text-sm font-semibold">Reviewer feedback</p><p className="text-sm whitespace-pre-wrap break-words">{current.feedback}</p></div>}</div>}
+    {current&&<div className="rounded-md border border-border p-3 space-y-2"><p className="text-sm font-semibold">Latest submission · {statusLabel(current.status)}{current.score!==null&&" · "+current.score+"/100"}</p><p className="text-sm whitespace-pre-wrap break-words">{current.response}</p>{work&&<a href={work} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Open submitted work</a>}{current.feedback&&<div className="border-t pt-2"><p className="text-sm font-semibold">Reviewer feedback</p><p className="text-sm whitespace-pre-wrap break-words">{current.feedback}</p></div>}</div>}
     {(!current||current.status==='revision_requested')&&<AssignmentForm key={current?.id??m.id} module={m} previous={current} onSaved={onSaved}/>}
-    {history.length>1&&<details><summary className="text-sm font-semibold cursor-pointer">Previous attempts ({history.length-1})</summary><div className="space-y-2 mt-2">{history.filter(s=>s.id!==current?.id).map(s=><div key={s.id} className="rounded border border-border p-2 text-sm"><p className="font-medium">{statusLabel(s.status)} · {new Date(s.submitted_at).toLocaleDateString()}</p><p className="whitespace-pre-wrap break-words">{s.response}</p>{s.feedback&&<p className="whitespace-pre-wrap break-words text-muted-foreground">Feedback: {s.feedback}</p>}</div>)}</div></details>}
+    {history.length>1&&<details><summary className="text-sm font-semibold cursor-pointer">Previous attempts ({history.length-1})</summary><div className="space-y-2 mt-2">{history.filter(s=>s.id!==current?.id).map(s=><div key={s.id} className="rounded border border-border p-2 text-sm"><p className="font-medium">{statusLabel(s.status)}{s.score!==null&&" · "+s.score+"/100"} · {new Date(s.submitted_at).toLocaleDateString()}</p><p className="whitespace-pre-wrap break-words">{s.response}</p>{s.feedback&&<p className="whitespace-pre-wrap break-words text-muted-foreground">Feedback: {s.feedback}</p>}</div>)}</div></details>}
    </div>}</article>;
   })}
  </section>;

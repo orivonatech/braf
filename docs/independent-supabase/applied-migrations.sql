@@ -1301,3 +1301,83 @@ DROP POLICY "Approved members submit training assignments" ON public.training_su
 CREATE POLICY "Enrolled members submit training assignments" ON public.training_submissions FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND status='submitted' AND NOT (SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=training_submissions.module_id AND m.category='Digital Skills' AND m.status='published'));
 DROP POLICY "Members read own training submissions" ON public.training_submissions;
 CREATE POLICY "Enrolled members read own submissions" ON public.training_submissions FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()) AND EXISTS(SELECT 1 FROM public.training_enrollments e JOIN public.profiles p ON p.user_id=e.user_id WHERE e.user_id=(SELECT auth.uid()) AND e.category='Digital Skills' AND e.status='approved' AND p.status='approved'));
+
+-- braf_persistent_study_and_graded_completion
+CREATE TABLE public.training_topic_progress (
+ user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+ module_id uuid NOT NULL REFERENCES public.training_modules(id) ON DELETE RESTRICT,
+ topic_key text NOT NULL CHECK(length(topic_key) BETWEEN 1 AND 160),
+ completed_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(user_id,module_id,topic_key)
+);
+CREATE TABLE public.training_study_positions (
+ user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+ module_id uuid NOT NULL REFERENCES public.training_modules(id) ON DELETE RESTRICT,
+ topic_key text NOT NULL CHECK(length(topic_key) BETWEEN 1 AND 160),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(user_id,module_id)
+);
+ALTER TABLE public.training_topic_progress ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.training_study_positions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.training_topic_progress,public.training_study_positions FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.training_topic_progress,public.training_study_positions TO authenticated;
+GRANT INSERT(user_id,module_id,topic_key) ON public.training_topic_progress TO authenticated;
+GRANT INSERT(user_id,module_id,topic_key) ON public.training_study_positions TO authenticated;
+GRANT UPDATE(topic_key) ON public.training_study_positions TO authenticated;
+CREATE POLICY "Members read own topic progress" ON public.training_topic_progress FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.status='published'));
+CREATE POLICY "Members record own study activity" ON public.training_topic_progress FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND NOT (SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.status='published'));
+CREATE POLICY "Members read own study position" ON public.training_study_positions FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.status='published'));
+CREATE POLICY "Members create own study position" ON public.training_study_positions FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND NOT (SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.status='published'));
+CREATE POLICY "Members update own study position" ON public.training_study_positions FOR UPDATE TO authenticated USING(user_id=(SELECT auth.uid()) AND NOT (SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.status='published')) WITH CHECK(user_id=(SELECT auth.uid()) AND NOT (SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.status='published'));
+CREATE TRIGGER training_study_position_updated BEFORE UPDATE ON public.training_study_positions FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+ALTER TABLE public.training_submissions ADD COLUMN score integer CHECK(score BETWEEN 0 AND 100);
+ALTER TABLE public.training_submissions ADD CONSTRAINT training_submission_grade CHECK(
+ (status='submitted' AND score IS NULL)
+ OR (status='approved' AND score IS NOT NULL AND score>=70)
+ OR (status='revision_requested' AND score IS NOT NULL)
+);
+GRANT UPDATE(score) ON public.training_submissions TO authenticated;
+CREATE TABLE public.training_certificates (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+ category text NOT NULL REFERENCES public.program_settings(category) ON DELETE RESTRICT,
+ recipient_name text NOT NULL,
+ program_name text NOT NULL,
+ module_count integer NOT NULL CHECK(module_count>0),
+ average_score numeric(5,2) NOT NULL CHECK(average_score BETWEEN 70 AND 100),
+ issued_at timestamptz NOT NULL DEFAULT now(),
+ issued_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+ revoked_at timestamptz,
+ UNIQUE(user_id,category)
+);
+ALTER TABLE public.training_certificates ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.training_certificates FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.training_certificates TO authenticated;
+GRANT INSERT(user_id,category) ON public.training_certificates TO authenticated;
+GRANT UPDATE(revoked_at) ON public.training_certificates TO authenticated;
+CREATE POLICY "Members read own certificates" ON public.training_certificates FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "Admins read certificates" ON public.training_certificates FOR SELECT TO authenticated USING((SELECT braf_private.is_admin()));
+CREATE POLICY "Admins issue certificates" ON public.training_certificates FOR INSERT TO authenticated WITH CHECK((SELECT braf_private.is_admin()) AND issued_by=(SELECT auth.uid()) AND revoked_at IS NULL);
+CREATE POLICY "Admins revoke certificates" ON public.training_certificates FOR UPDATE TO authenticated USING((SELECT braf_private.is_admin()) AND revoked_at IS NULL) WITH CHECK((SELECT braf_private.is_admin()) AND revoked_at IS NOT NULL);
+CREATE FUNCTION braf_private.prepare_training_certificate() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+DECLARE total integer; passed integer; average numeric; learner text; program text;
+BEGIN
+ IF NOT braf_private.is_admin() OR auth.uid() IS NULL OR NEW.category<>'Digital Skills' THEN RAISE EXCEPTION 'Certificate issuance is restricted' USING ERRCODE='42501'; END IF;
+ SELECT p.full_name INTO learner FROM public.profiles p JOIN public.training_enrollments e ON e.user_id=p.user_id WHERE p.user_id=NEW.user_id AND p.status='approved' AND e.category=NEW.category AND e.status='approved';
+ IF learner IS NULL OR length(btrim(learner))=0 THEN RAISE EXCEPTION 'Learner must have active approved enrollment'; END IF;
+ SELECT name INTO program FROM public.program_settings WHERE category=NEW.category;
+ SELECT count(*) INTO total FROM public.training_modules WHERE category=NEW.category AND status='published';
+ SELECT count(*),avg(s.score) INTO passed,average FROM public.training_submissions s JOIN public.training_modules m ON m.id=s.module_id WHERE s.user_id=NEW.user_id AND s.status='approved' AND s.score>=70 AND m.category=NEW.category AND m.status='published';
+ IF total=0 OR passed<>total OR average IS NULL THEN RAISE EXCEPTION 'All published module assignments must be approved with passing grades'; END IF;
+ NEW.recipient_name:=learner;NEW.program_name:=program;NEW.module_count:=total;NEW.average_score:=round(average,2);NEW.issued_by:=auth.uid();NEW.issued_at:=now();NEW.revoked_at:=NULL;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION braf_private.prepare_training_certificate() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER prepare_training_certificate BEFORE INSERT ON public.training_certificates FOR EACH ROW EXECUTE FUNCTION braf_private.prepare_training_certificate();
+CREATE FUNCTION braf_private.stamp_certificate_revocation() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+BEGIN
+ IF NOT braf_private.is_admin() OR OLD.revoked_at IS NOT NULL OR NEW.revoked_at IS NULL THEN RAISE EXCEPTION 'Invalid certificate revocation' USING ERRCODE='42501'; END IF;
+ NEW.revoked_at:=now(); RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION braf_private.stamp_certificate_revocation() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER stamp_certificate_revocation BEFORE UPDATE ON public.training_certificates FOR EACH ROW EXECUTE FUNCTION braf_private.stamp_certificate_revocation();
