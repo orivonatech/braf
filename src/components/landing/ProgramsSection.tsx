@@ -136,7 +136,7 @@ export default function ProgramsSection() {
         <div className="flex flex-wrap justify-center gap-2 mb-5 lg:mb-6">
           {CATEGORIES.map(c => (
             <button
-              key={settings.name(c)}
+              key={c}
               onClick={() => setActiveCategory(c)}
               className={`px-4 py-2 rounded-full text-sm font-heading font-semibold transition-all ${
                 activeCategory === c

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useProgramSettings } from '@/hooks/useProgramSettings';
+import { resolveProgramCategory } from '@/lib/programLinks';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
@@ -7,6 +9,8 @@ const educationLevels = ['Primary', 'Secondary', 'Vocational/TVET', 'University'
 const talentCategories = ['Digital Skills', 'Website Development', 'Arts & Design', 'Sports & Athletics', 'Business & Entrepreneurship', 'Agriculture', 'STEM', 'Media'];
 
 export default function Register() {
+  const settings=useProgramSettings();
+  const interestLabel=(cat:string)=>{const key=resolveProgramCategory(cat);return key==='all'?cat:settings.name(key);};
   const navigate = useNavigate();
   const [form, setForm] = useState({
     full_name: '', age: '', gender: '', education_level: '', location: '',
@@ -173,7 +177,7 @@ export default function Register() {
                   onClick={() => toggleCategory(cat)}
                   className={`text-xs px-3 py-1.5 rounded-full border transition-colors font-body ${form.talent_categories.includes(cat) ? 'bg-accent text-accent-foreground border-accent' : 'border-border text-muted-foreground hover:border-accent'}`}
                 >
-                  {cat}
+                  {interestLabel(cat)}
                 </button>
               ))}
             </div>

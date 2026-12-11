@@ -19,9 +19,9 @@ interface ContentItem {
   file_url: string;
   file_type: string;
   thumbnail_url: string | null;
-  tags: string[];
-  publish_date: string;
-  published: boolean;
+  tags: string[] | null;
+  publish_date: string | null;
+  published: boolean | null;
   created_at: string;
 }
 
@@ -86,6 +86,7 @@ export default function ContentManager() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((!file && !editing) || !user || saveLock.current) return;
+    if(!title.trim()){toast.error('Enter a content title.');return;}
     if(editing && fileType!==editing.file_type && !file){toast.error('Select a new file when changing file type.');return;}
     saveLock.current=true;
 
@@ -103,7 +104,7 @@ export default function ContentManager() {
       const tagsArray = tags.split(',').map(t => t.trim()).filter(Boolean);
 
       const values={
-        title,
+        title:title.trim(),
         description: description || null,
         program_category: category,
         file_url: fileUrl,
@@ -122,6 +123,8 @@ export default function ContentManager() {
         setContent(prev=>editing?prev.map(item=>item.id===editing.id?data:item):[data,...prev]);
         resetForm();
       }
+    } catch {
+      toast.error('Unable to save content. Your changes have been kept.');
     } finally {
       saveLock.current=false;
       setUploading(false);
@@ -317,7 +320,7 @@ export default function ContentManager() {
                   )}
                   <div className="flex items-center gap-2 mt-2">
                     <button type="button" disabled={showForm||uploading} onClick={()=>startEdit(item)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground" aria-label="Edit content" title="Edit"><Pencil size={14}/></button>
-                    <button disabled={uploading||!!editing} onClick={() => togglePublish(item.id, item.published)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.published ? "Unpublish" : "Publish"} title={item.published ? 'Unpublish' : 'Publish'}>
+                    <button disabled={uploading||!!editing} onClick={() => togglePublish(item.id, !!item.published)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.published ? "Unpublish" : "Publish"} title={item.published ? 'Unpublish' : 'Publish'}>
                       {item.published ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
                     <button disabled={uploading||!!editing} onClick={() => deleteItem(item.id)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete" title="Delete">

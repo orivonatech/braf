@@ -164,7 +164,7 @@ export default function Programs() {
               All Programs
             </button>
             {CATEGORIES.map(c => (
-              <button key={settings.name(c)} onClick={() => setActiveCategory(c)}
+              <button key={c} onClick={() => setActiveCategory(c)}
                 className={`shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
                 {settings.name(c)}
               </button>
