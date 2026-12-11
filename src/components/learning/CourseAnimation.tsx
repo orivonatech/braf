@@ -14,7 +14,7 @@ export function findCourseDemo(module:string,topic:string,lesson=''){
   let best:Demo|undefined,score=0;
   for(const d of group[2])for(const term of d[1].split('|')){
    // Prefer specific multi-word concepts; avoid short matches inside unrelated words.
-   const pattern=new RegExp('(?:^|\\\\s)'+term+'[a-z]*(?:$|\\\\s)','i');
+   const pattern=new RegExp('(?:^| )'+term+(term.length<=3?'':'[a-z]*')+'(?:$| )','i');
    const strength=term.length+(term.includes(' ')?8:0);
    if(pattern.test(normalized)&&strength>score){best=d;score=strength;}
   }
