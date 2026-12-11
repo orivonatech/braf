@@ -129,24 +129,24 @@ export default function Register() {
           </div>
         )}
 
-        {serverError && <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{serverError}</div>}
+        {serverError && <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{serverError}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Full Name *</label>
-            <input className={inputClass('full_name')} value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} />
+            <label htmlFor="register-full_name" className="text-sm font-heading font-semibold text-foreground">Full Name *</label>
+            <input id="register-full_name" autoComplete="name" className={inputClass('full_name')} value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} />
             {errors.full_name && <p className="text-xs text-destructive mt-1">{errors.full_name}</p>}
           </div>
 
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
             <div>
-              <label className="text-sm font-heading font-semibold text-foreground">Age *</label>
-              <input type="number" min={15} max={35} className={inputClass('age')} value={form.age} onChange={e => setForm(p => ({ ...p, age: e.target.value }))} />
+              <label htmlFor="register-age" className="text-sm font-heading font-semibold text-foreground">Age *</label>
+              <input type="number" min={15} max={35} id="register-age" autoComplete="off" className={inputClass('age')} value={form.age} onChange={e => setForm(p => ({ ...p, age: e.target.value }))} />
               {errors.age && <p className="text-xs text-destructive mt-1">{errors.age}</p>}
             </div>
             <div>
-              <label className="text-sm font-heading font-semibold text-foreground">Gender</label>
-              <select className={inputClass('gender')} value={form.gender} onChange={e => setForm(p => ({ ...p, gender: e.target.value }))}>
+              <label htmlFor="register-gender" className="text-sm font-heading font-semibold text-foreground">Gender</label>
+              <select id="register-gender" className={inputClass('gender')} value={form.gender} onChange={e => setForm(p => ({ ...p, gender: e.target.value }))}>
                 <option value="">Select</option>
                 <option>Male</option>
                 <option>Female</option>
@@ -156,8 +156,8 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Education Level *</label>
-            <select className={inputClass('education_level')} value={form.education_level} onChange={e => setForm(p => ({ ...p, education_level: e.target.value }))}>
+            <label htmlFor="register-education_level" className="text-sm font-heading font-semibold text-foreground">Education Level *</label>
+            <select id="register-education_level" className={inputClass('education_level')} value={form.education_level} onChange={e => setForm(p => ({ ...p, education_level: e.target.value }))}>
               <option value="">Select</option>
               {educationLevels.map(l => <option key={l}>{l}</option>)}
             </select>
@@ -165,8 +165,8 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Location *</label>
-            <input className={inputClass('location')} value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))} />
+            <label htmlFor="register-location" className="text-sm font-heading font-semibold text-foreground">Location *</label>
+            <input id="register-location" autoComplete="address-level2" className={inputClass('location')} value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))} />
             {errors.location && <p className="text-xs text-destructive mt-1">{errors.location}</p>}
           </div>
 
@@ -188,19 +188,19 @@ export default function Register() {
           </div>
 
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Email *</label>
-            <input type="email" className={inputClass('email')} value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
+            <label htmlFor="register-email" className="text-sm font-heading font-semibold text-foreground">Email *</label>
+            <input type="email" id="register-email" autoComplete="email" className={inputClass('email')} value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
             {errors.email && <p className="text-xs text-destructive mt-1">{errors.email}</p>}
           </div>
 
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Phone</label>
-            <input className={inputClass('phone')} value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
+            <label htmlFor="register-phone" className="text-sm font-heading font-semibold text-foreground">Phone</label>
+            <input id="register-phone" autoComplete="tel" className={inputClass('phone')} value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
           </div>
 
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Password *</label>
-            <input type="password" className={inputClass('password')} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} />
+            <label htmlFor="register-password" className="text-sm font-heading font-semibold text-foreground">Password *</label>
+            <input type="password" id="register-password" autoComplete="new-password" className={inputClass('password')} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} />
             {errors.password && <p className="text-xs text-destructive mt-1">{errors.password}</p>}
           </div>
 

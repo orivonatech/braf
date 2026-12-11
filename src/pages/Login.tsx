@@ -43,16 +43,16 @@ export default function Login() {
             Account created! Check your email to confirm your address, then sign in.
           </div>
         )}
-        {error && <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{error}</div>}
+        {error && <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{error}</div>}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Email</label>
-            <input type="email" className={inputClass} value={email} onChange={e => setEmail(e.target.value)} required />
+            <label htmlFor="login-email" className="text-sm font-heading font-semibold text-foreground">Email</label>
+            <input id="login-email" autoComplete="email" type="email" className={inputClass} value={email} onChange={e => setEmail(e.target.value)} required />
           </div>
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Password</label>
-            <input type="password" className={inputClass} value={password} onChange={e => setPassword(e.target.value)} required />
+            <label htmlFor="login-password" className="text-sm font-heading font-semibold text-foreground">Password</label>
+            <input id="login-password" autoComplete="current-password" type="password" className={inputClass} value={password} onChange={e => setPassword(e.target.value)} required />
           </div>
           <button type="submit" disabled={loading} className="w-full btn-accent py-3 disabled:opacity-50">
             {loading ? 'Signing in...' : 'Sign In'}
