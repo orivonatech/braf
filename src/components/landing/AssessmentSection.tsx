@@ -53,7 +53,7 @@ export function AssessmentTool({onSave,showSaveCTA=true}:AssessmentToolProps){
     {dimensions.map(d=>{
      const Icon=d.icon,id=uid+'-'+d.key;
      return <div key={d.key} className="space-y-1.5">
-      <div className="flex justify-between items-center gap-2"><label htmlFor={id} className="inline-flex items-center gap-2 text-sm font-semibold"><Icon size={16} className="text-muted-foreground shrink-0" aria-hidden="true"/>{d.label}</label><output htmlFor={id} className="text-sm font-bold tabular-nums">{scores[d.key]}<span className="text-xs font-normal text-muted-foreground"> / 100</span></output></div>
+      <div className="flex justify-between items-center gap-2"><label htmlFor={id} className="inline-flex items-center gap-2 text-sm font-semibold"><Icon size={16} className="text-muted-foreground shrink-0" aria-hidden="true"/>{d.label}</label><span aria-hidden="true" className="text-sm font-bold tabular-nums">{scores[d.key]}<span className="text-xs font-normal text-muted-foreground"> / 100</span></span></div>
       <p id={id+'-help'} className="text-xs leading-snug text-muted-foreground">{d.help}</p>
       <input type="range" id={id} aria-describedby={id+'-help'} min={0} max={100} step={1} disabled={saving} value={scores[d.key]} onChange={e=>{setTouched(true);setScores(prev=>({...prev,[d.key]:Number(e.target.value)}));}} className="block w-full h-7 cursor-pointer accent-accent focus-visible:outline-primary"/>
      </div>;
