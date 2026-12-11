@@ -237,8 +237,8 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
 
 export default function AssessmentSection() {
   return (
-    <section id="assessment" className="py-12 md:py-16 bg-background">
-      <div className="container mx-auto px-4">
+    <section id="assessment" className="public-section bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="section-heading text-center">Assess Your Talent in 4 Dimensions</h2>
           <p className="section-subheading text-center mb-6 md:mb-8">

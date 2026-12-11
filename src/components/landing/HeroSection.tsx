@@ -20,7 +20,7 @@ export default function HeroSection() {
         <div className="absolute top-[60%] right-[10%] w-20 h-20 rounded-full border border-accent/30 animate-float" style={{ animationDelay: '2s' }} />
       </div>
 
-      <div className="container mx-auto px-4 pt-24 pb-10 md:pb-12 relative z-10">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-10 md:pb-12 relative z-10">
         <div className="grid lg:grid-cols-2 gap-6 lg:gap-10 items-center">
           <div>
             <motion.h1

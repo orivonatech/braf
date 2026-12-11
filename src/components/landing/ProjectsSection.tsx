@@ -14,8 +14,8 @@ export default function ProjectsSection() {
     retry: false,
   });
   if (!data?.length) return null;
-  return <section id="projects" className="py-16 bg-background">
-    <div className="container mx-auto px-4">
+  return <section id="projects" className="public-section bg-background">
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8">
       <h2 className="font-heading text-3xl font-bold mb-6 text-foreground">Our Projects</h2>
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {data.map(p => <article key={p.id} className="braf-card p-5 min-w-0">

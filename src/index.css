@@ -128,11 +128,11 @@
   }
 
   .section-heading {
-    @apply text-3xl md:text-4xl font-heading font-bold text-foreground mb-4;
+    @apply text-2xl sm:text-3xl lg:text-4xl font-heading font-bold text-foreground mb-3;
   }
 
   .section-subheading {
-    @apply text-lg font-body text-muted-foreground max-w-2xl mx-auto;
+    @apply text-base md:text-lg font-body text-muted-foreground max-w-2xl mx-auto;
   }
 }
 
@@ -188,3 +188,10 @@
   .animate-float, .animate-float-slow, .mesh-gradient { animation: none; }
   .braf-card, .btn-accent, .btn-ghost-white { transition: none; }
 }
+
+/* Shared public page rhythm and aligned page gutters. */
+@layer components {
+  .public-section { @apply py-10 sm:py-12 lg:py-14; }
+  .public-section .section-subheading { margin-bottom: 1.5rem; }
+}
+section[id], footer[id] { scroll-margin-top: 4.5rem; }

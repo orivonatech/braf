@@ -43,16 +43,16 @@ function Counter({ value, prefix, suffix }: { value: number; prefix?: string; su
 
 export default function ImpactSection() {
   return (
-    <section className="relative py-20 overflow-hidden">
+    <section className="relative public-section overflow-hidden">
       {/* Background image */}
       <div className="absolute inset-0">
         <img src={photoAward} alt="" className="w-full h-full object-cover" />
         <div className="absolute inset-0 bg-[hsl(224,76%,20%)/0.9]" />
       </div>
 
-      <div className="container mx-auto px-4 relative z-10">
-        <h2 className="text-3xl md:text-4xl font-heading font-bold text-primary-foreground text-center mb-12">Building Rwanda's Talent Economy</h2>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <h2 className="text-3xl md:text-4xl font-heading font-bold text-primary-foreground text-center mb-6 lg:mb-8">Building Rwanda's Talent Economy</h2>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-4">
           {impacts.map((item, i) => (
             <motion.div
               key={i}

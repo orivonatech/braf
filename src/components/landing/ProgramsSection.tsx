@@ -119,17 +119,17 @@ export default function ProgramsSection() {
   const activeTimeline = categoryTimelines[activeCategory];
 
   return (
-    <section id="programs" className="py-20 bg-background">
-      <div className="container mx-auto px-4">
+    <section id="programs" className="public-section bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="section-heading text-center">Our Programs</h2>
-          <p className="section-subheading text-center mb-12">
+          <p className="section-subheading text-center mb-6 lg:mb-8">
             Explore curated content across nine talent development tracks
           </p>
         </motion.div>
 
         {/* Category Tabs */}
-        <div className="flex flex-wrap justify-center gap-2 mb-10">
+        <div className="flex flex-wrap justify-center gap-2 mb-5 lg:mb-6">
           {CATEGORIES.map(c => (
             <button
               key={c}
@@ -156,7 +156,7 @@ export default function ProgramsSection() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="braf-card p-6 md:p-8 mb-10 border-l-4"
+            className="braf-card p-4 md:p-5 mb-5 lg:mb-6 border-l-4"
             style={{ borderLeftColor: categoryColors[activeCategory] }}
           >
             <h3 className="text-xl md:text-2xl font-heading font-bold text-foreground mb-3">
@@ -168,7 +168,7 @@ export default function ProgramsSection() {
 
             {/* Program Timeline */}
             {activeTimeline && (
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-3 flex flex-wrap gap-2">
                 <span
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-semibold"
                   style={{ backgroundColor: `${categoryColors[activeCategory]}15`, color: categoryColors[activeCategory] }}
@@ -205,11 +205,11 @@ export default function ProgramsSection() {
 
         {/* Content Preview */}
         {filtered.length === 0 ? (
-          <div className="text-center py-12">
+          <div className="text-center py-6 lg:py-8">
             <p className="text-muted-foreground font-body">Content coming soon for {activeCategory}.</p>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.slice(0, 6).map((item, i) => {
               const Icon = fileTypeIcons[item.file_type] || Image;
               return (
@@ -243,7 +243,7 @@ export default function ProgramsSection() {
           </div>
         )}
 
-        <div className="text-center mt-10">
+        <div className="text-center mt-5">
           <Link to="/programs" className="btn-accent inline-flex items-center gap-2">
             View All Programs <ArrowRight size={14} />
           </Link>

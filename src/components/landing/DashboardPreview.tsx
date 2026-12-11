@@ -12,8 +12,8 @@ const colors = ['#F59E0B', '#2563EB', '#22C55E', '#8B5CF6'];
 
 export default function DashboardPreview() {
   return (
-    <section className="py-20 bg-card">
-      <div className="container mx-auto px-4">
+    <section className="public-section bg-card">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="section-heading text-center">Your Personal Talent Dashboard</h2>
         <p className="section-subheading text-center mb-8">Preview — Log in to see your live data.</p>
 
@@ -21,9 +21,9 @@ export default function DashboardPreview() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="max-w-4xl mx-auto bg-foreground rounded-2xl p-6 text-primary-foreground"
+          className="max-w-4xl mx-auto bg-foreground rounded-2xl p-4 text-primary-foreground"
         >
-          <div className="grid md:grid-cols-[200px_1fr] gap-6">
+          <div className="grid md:grid-cols-[160px_minmax(0,1fr)] gap-4">
             {/* Sidebar */}
             <div className="flex flex-col items-center md:border-r border-primary-foreground/10 pr-4">
               <div className="w-16 h-16 rounded-full bg-accent/20 flex items-center justify-center font-heading font-bold text-accent text-xl">AK</div>
@@ -32,7 +32,7 @@ export default function DashboardPreview() {
             </div>
 
             {/* Main */}
-            <div className="space-y-6">
+            <div className="space-y-4 min-w-0">
               <div className="grid sm:grid-cols-2 gap-4">
                 {/* TIS Gauge */}
                 <div className="bg-primary-foreground/5 rounded-xl p-4 flex flex-col items-center">
@@ -75,7 +75,7 @@ export default function DashboardPreview() {
               </div>
 
               {/* Recommendations */}
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {['Suggested Course', 'Freelance Opportunity', 'Mentor Match'].map(r => (
                   <div key={r} className="bg-primary-foreground/5 rounded-xl p-3 text-center">
                     <p className="text-xs font-heading font-semibold text-accent">{r}</p>

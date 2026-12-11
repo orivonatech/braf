@@ -38,9 +38,9 @@ export default function Footer() {
   const { data = defaultSiteSettings } = useSiteSettings();
   const phone = data.contact_phone.replace(/[^+\d]/g, '');
   return (
-    <footer id="footer" className="bg-[#111827] text-white pt-9 pb-4">
-      <div className="container mx-auto px-4 sm:px-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1fr_1.15fr] gap-x-8 gap-y-6 pb-6">
+    <footer id="footer" className="bg-[#111827] text-white pt-7 pb-3">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.15fr)] gap-x-5 gap-y-4 pb-4">
           <div className="min-w-0">
             <Link to="/" className="inline-flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               <img src={brafLogo} alt="" className="h-11 w-11 shrink-0 rounded-md object-contain bg-white/95 p-0.5" />

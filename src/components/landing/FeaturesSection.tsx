@@ -12,12 +12,12 @@ const features = [
 
 export default function FeaturesSection() {
   return (
-    <section id="features" className="py-20 bg-background">
-      <div className="container mx-auto px-4">
+    <section id="features" className="public-section bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="section-heading text-center">Everything You Need to Grow</h2>
-        <p className="section-subheading text-center mb-12">Comprehensive tools for talent development at every stage.</p>
+        <p className="section-subheading text-center mb-6 lg:mb-8">Comprehensive tools for talent development at every stage.</p>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {features.map((f, i) => (
             <motion.div
               key={i}
@@ -25,7 +25,7 @@ export default function FeaturesSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
-              className="braf-card p-6 group hover:border-l-4 hover:border-l-accent border-l-4 border-l-transparent transition-all"
+              className="braf-card p-4 group hover:border-l-4 hover:border-l-accent border-l-4 border-l-transparent transition-all"
             >
               <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4">
                 <f.icon className="text-accent" size={24} />

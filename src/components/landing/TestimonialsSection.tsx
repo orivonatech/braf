@@ -22,12 +22,12 @@ const testimonials = [
 
 export default function TestimonialsSection() {
   return (
-    <section className="py-20 bg-background">
-      <div className="container mx-auto px-4">
+    <section className="public-section bg-background">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="section-heading text-center">Voices from Our Community</h2>
-        <p className="section-subheading text-center mb-12">Real stories from talent, coaches, and partners.</p>
+        <p className="section-subheading text-center mb-6 lg:mb-8">Real stories from talent, coaches, and partners.</p>
 
-        <div className="grid md:grid-cols-3 gap-6 overflow-x-auto">
+        <div className="grid md:grid-cols-3 gap-4 overflow-x-auto">
           {testimonials.map((t, i) => (
             <motion.div
               key={i}
@@ -42,8 +42,8 @@ export default function TestimonialsSection() {
                   <img src={t.image} alt={t.name} className="w-full h-full object-cover" />
                 </div>
               )}
-              <div className="p-6">
-                <div className="flex items-center gap-3 mb-4">
+              <div className="p-4">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
                   <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center font-heading font-bold text-accent text-sm">
                     {t.initials}
                   </div>
@@ -52,7 +52,7 @@ export default function TestimonialsSection() {
                     <p className="text-xs text-muted-foreground">{t.role}</p>
                   </div>
                   {t.tier && (
-                    <span className="ml-auto text-xs px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-heading">{t.tier}</span>
+                    <span className="sm:ml-auto text-xs px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-heading">{t.tier}</span>
                   )}
                 </div>
                 <p className="text-sm text-muted-foreground font-body italic">"{t.quote}"</p>

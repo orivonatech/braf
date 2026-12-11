@@ -130,20 +130,20 @@ export default function Programs() {
         <meta property="og:url" content="https://braf.lovable.app/programs" />
       </Helmet>
       <Navbar />
-      <div className="min-h-screen bg-background pt-20">
-        <div className="container mx-auto px-4 py-12">
+      <div className="min-h-[60vh] bg-background pt-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-6 transition-colors">
+            <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground mb-3 transition-colors">
               <ArrowLeft size={14} /> Back to Home
             </Link>
             <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">Programs</h1>
-            <p className="text-muted-foreground font-body max-w-xl mb-8">
+            <p className="text-muted-foreground font-body max-w-xl mb-4">
               Explore curated content across our nine talent development programs.
             </p>
           </motion.div>
 
           {/* Category Tabs */}
-          <div className="flex gap-2 mb-8 overflow-x-auto lg:flex-wrap lg:overflow-visible -mx-4 px-4 lg:mx-0 lg:px-0 scrollbar-hide snap-x snap-mandatory">
+          <div className="flex gap-2 mb-4 overflow-x-auto lg:flex-wrap lg:overflow-visible min-w-0 snap-x snap-mandatory">
             <button onClick={() => setActiveCategory('all')}
               className={`shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === 'all' ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
               All Programs
@@ -163,7 +163,7 @@ export default function Programs() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="braf-card p-6 md:p-8 mb-8"
+              className="braf-card p-4 md:p-5 mb-4"
             >
               <h2 className="text-xl md:text-2xl font-heading font-bold text-foreground mb-3">
                 {activeInfo.headline}
@@ -211,15 +211,15 @@ export default function Programs() {
 
           {/* Content Grid */}
           {loading ? (
-            <div className="flex justify-center py-16">
+            <div className="flex justify-center py-6 lg:py-8">
               <div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" />
             </div>
           ) : filtered.length === 0 ? (
-            <div className="text-center py-16">
+            <div className="text-center py-6 lg:py-8">
               <p className="text-muted-foreground font-body">No content available yet. Check back soon!</p>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filtered.map((item, i) => {
                 const Icon = fileTypeIcons[item.file_type] || Image;
                 return (
@@ -269,7 +269,7 @@ export default function Programs() {
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="bg-card rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto"
+            className="bg-card rounded-2xl max-w-4xl w-full max-h-[90dvh] overflow-y-auto"
             onClick={e => e.stopPropagation()}
           >
             <div className="relative">
@@ -279,7 +279,7 @@ export default function Programs() {
                 <img src={selectedItem.file_url} alt={selectedItem.title} className="w-full rounded-t-2xl max-h-[60vh] object-contain bg-black" />
               )}
             </div>
-            <div className="p-6">
+            <div className="p-4">
               <span className="text-xs text-accent font-heading font-semibold">{selectedItem.program_category}</span>
               <h2 className="text-xl font-heading font-bold text-foreground mt-1">{selectedItem.title}</h2>
               {selectedItem.description && (
