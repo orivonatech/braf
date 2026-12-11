@@ -41,12 +41,12 @@ export default function Navbar() {
 
         <div className="hidden lg:flex items-center gap-3 xl:gap-4">
           {navLinks.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.href)} className="text-sm font-body text-slate-200 hover:text-accent transition-colors">
+            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={l.href==='/programs'&&location.pathname.startsWith('/programs')?'page':undefined} className={'text-sm font-body hover:text-accent transition-colors '+(l.href==='/programs'&&location.pathname.startsWith('/programs')?'text-accent font-semibold':'text-slate-200')}>
               {l.label}
             </button>
           ))}
-          <Link to="/programs" className="btn-accent text-sm rounded-lg px-5 py-2">Explore Programs</Link>
-          <Link to={accountPath} className="text-sm font-body text-slate-200 hover:text-accent transition-colors border border-white/25 rounded-lg px-5 py-2">{accountLabel}</Link>
+
+          <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 rounded-md px-4 py-2">{accountLabel}</Link>
         </div>
 
         <button type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-white" onClick={() => setOpen(!open)}>
@@ -68,8 +68,8 @@ export default function Navbar() {
                   {l.label}
                 </button>
               ))}
-              <Link to="/programs" className="btn-accent text-sm text-center rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Explore Programs</Link>
-              <Link to={accountPath} className="text-sm font-body text-slate-200 hover:text-accent text-center border border-white/25 rounded-lg px-5 py-2" onClick={() => setOpen(false)}>{accountLabel}</Link>
+
+              <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 text-center rounded-md px-4 py-2.5" onClick={() => setOpen(false)}>{accountLabel}</Link>
             </div>
           </motion.div>
         )}

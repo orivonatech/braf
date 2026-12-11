@@ -22,7 +22,7 @@ function ProjectCards({projects}:{projects:Project[]}) {
   return <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
     {projects.map(p=>{
       const url=safeProjectUrl(p.website_url);
-      return <article key={p.id} className="braf-card border border-border p-4 min-w-0 flex flex-col">
+      return <article key={p.id} className="rounded-lg bg-card border border-border p-3 sm:p-4 min-w-0 flex flex-col">
         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Code2 size={16} className="shrink-0 text-accent"/><span className="break-words">{p.category}</span></div>
         <h3 className="font-heading text-lg font-semibold mt-2 break-words">{p.title}</h3>
         <p className="mt-2 mb-3 text-sm text-muted-foreground whitespace-pre-wrap break-words flex-1">{p.description}</p>
@@ -34,9 +34,9 @@ function ProjectCards({projects}:{projects:Project[]}) {
 export function ProgramProjects({category,name}:{category:string;name:string}) {
   const query=usePublishedProjects(category);
   if(!query.isError&&!query.data?.length)return null;
-  return <section aria-label={name+" projects"} className="mb-5 lg:mb-6">
-    <h3 className="font-heading font-bold text-xl text-foreground mb-1">Projects</h3>
-    <p className="text-sm text-muted-foreground mb-3">Explore projects developed through {name}.</p>
+  return <section aria-label={name+" projects"} className="space-y-2">
+    <h3 className="font-heading font-semibold text-lg text-foreground">Projects</h3>
+    <p className="text-sm text-muted-foreground">Explore projects developed through {name}.</p>
     {query.isError && !query.data ? <div role="alert" className="text-sm py-3">Unable to load projects. <button onClick={()=>query.refetch()} className="font-semibold underline">Retry</button></div> : <ProjectCards projects={query.data??[]}/>}
   </section>;
 }
