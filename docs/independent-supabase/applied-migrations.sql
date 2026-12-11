@@ -491,3 +491,64 @@ ALTER POLICY "Admins can upload media" ON storage.objects WITH CHECK (bucket_id 
 ALTER POLICY "Admins can update media" ON storage.objects USING (bucket_id = 'program-media' AND (SELECT braf_private.is_admin())) WITH CHECK (bucket_id = 'program-media' AND (SELECT braf_private.is_admin()));
 ALTER POLICY "Admins can delete media" ON storage.objects USING (bucket_id = 'program-media' AND (SELECT braf_private.is_admin()));
 
+
+-- Migration 20261211091337: braf_admin_platform_projects_assessments
+-- Administrator-managed public website content and projects.
+CREATE TABLE public.site_settings (
+ id integer PRIMARY KEY DEFAULT 1 CHECK(id=1),
+ hero_title text NOT NULL CHECK(length(btrim(hero_title)) BETWEEN 1 AND 160),
+ hero_description text NOT NULL CHECK(length(btrim(hero_description)) BETWEEN 1 AND 600),
+ contact_location text NOT NULL CHECK(length(btrim(contact_location)) BETWEEN 1 AND 160),
+ contact_email text NOT NULL CHECK(length(contact_email) BETWEEN 3 AND 254 AND contact_email ~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'),
+ contact_phone text NOT NULL CHECK(length(btrim(contact_phone)) BETWEEN 1 AND 40),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.site_settings ENABLE ROW LEVEL SECURITY;
+INSERT INTO public.site_settings(id,hero_title,hero_description,contact_location,contact_email,contact_phone) VALUES
+(1,'Discover and Develop Youth Talent Early','BRAF Ltd identifies, measures, and transforms raw potential into real-world skills and income opportunities.','Kigali, Rwanda','info@brafltd.rw','+250 787 390 252');
+CREATE POLICY "Public website settings" ON public.site_settings FOR SELECT TO anon,authenticated USING(true);
+CREATE POLICY "Admin updates website settings" ON public.site_settings FOR UPDATE TO authenticated USING((SELECT braf_private.is_admin())) WITH CHECK((SELECT braf_private.is_admin()));
+REVOKE ALL ON public.site_settings FROM anon,authenticated;
+GRANT SELECT ON public.site_settings TO anon,authenticated;
+GRANT UPDATE(hero_title,hero_description,contact_location,contact_email,contact_phone) ON public.site_settings TO authenticated;
+CREATE TRIGGER site_settings_updated BEFORE UPDATE ON public.site_settings FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+CREATE TABLE public.projects (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ title text NOT NULL CHECK(length(btrim(title)) BETWEEN 1 AND 160),
+ description text NOT NULL CHECK(length(btrim(description)) BETWEEN 1 AND 2000),
+ category text NOT NULL CHECK(length(btrim(category)) BETWEEN 1 AND 100),
+ status text NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ created_by uuid REFERENCES auth.users(id) ON DELETE SET NULL DEFAULT auth.uid()
+);
+ALTER TABLE public.projects ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public reads published projects" ON public.projects FOR SELECT TO anon USING(status='published');
+CREATE POLICY "Members read published projects admins read all" ON public.projects FOR SELECT TO authenticated USING(status='published' OR (SELECT braf_private.is_admin()));
+CREATE POLICY "Admins create projects" ON public.projects FOR INSERT TO authenticated WITH CHECK((SELECT braf_private.is_admin()) AND created_by=(SELECT auth.uid()));
+CREATE POLICY "Admins update projects" ON public.projects FOR UPDATE TO authenticated USING((SELECT braf_private.is_admin())) WITH CHECK((SELECT braf_private.is_admin()));
+REVOKE ALL ON public.projects FROM anon,authenticated;
+-- Creator identity is private; public queries must explicitly select public fields.
+GRANT SELECT(id,title,description,category,status,created_at,updated_at) ON public.projects TO anon,authenticated;
+GRANT INSERT(title,description,category,status),UPDATE(title,description,category,status) ON public.projects TO authenticated;
+CREATE TRIGGER projects_updated BEFORE UPDATE ON public.projects FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+
+-- Admin can record new assessments, but history is still immutable.
+ALTER TABLE public.assessments ADD COLUMN recorded_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public.assessments ADD COLUMN source text NOT NULL DEFAULT 'self' CHECK(source IN ('self','admin'));
+CREATE INDEX assessments_recorded_by_idx ON public.assessments(recorded_by);
+CREATE FUNCTION braf_private.set_assessment_actor() RETURNS trigger LANGUAGE plpgsql SET search_path='' AS $$
+BEGIN
+ NEW.recorded_by := auth.uid();
+ NEW.source := CASE WHEN NEW.user_id IS DISTINCT FROM auth.uid() AND auth.uid() IS NOT NULL THEN 'admin' ELSE 'self' END;
+ RETURN NEW;
+END; $$;
+REVOKE EXECUTE ON FUNCTION braf_private.set_assessment_actor() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER assessment_actor BEFORE INSERT ON public.assessments FOR EACH ROW EXECUTE FUNCTION braf_private.set_assessment_actor();
+ALTER POLICY "Users can view their own assessments" ON public.assessments USING(user_id=(SELECT auth.uid()) OR (SELECT braf_private.is_admin()));
+ALTER POLICY "Users can create their own assessments" ON public.assessments WITH CHECK(user_id=(SELECT auth.uid()) OR ((SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.profiles p WHERE p.user_id=assessments.user_id AND p.status='approved')));
+
+
+-- Migration 20261211091417: braf_projects_creator_index
+CREATE INDEX projects_created_by_idx ON public.projects(created_by);

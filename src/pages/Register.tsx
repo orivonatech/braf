@@ -24,7 +24,7 @@ export default function Register() {
     const e: Record<string, string> = {};
     if (!form.full_name.trim()) e.full_name = 'Full name is required';
     const age = Number(form.age);
-    if (!form.age || age < 15 || age > 35) e.age = 'Age must be between 15 and 35';
+    if (!form.age || !Number.isInteger(age) || age < 15 || age > 35) e.age = 'Age must be between 15 and 35';
     if (!form.education_level) e.education_level = 'Select education level';
     if (!form.location.trim()) e.location = 'Location is required';
     if (form.talent_categories.length === 0) e.talent_categories = 'Select at least one category';
@@ -68,17 +68,18 @@ export default function Register() {
       return;
     }
 
-    // If the user already has a session (email confirmation disabled), insert any pending assessment now.
-    // Otherwise it stays in localStorage and the Dashboard will flush it after first login.
-    if (authData.session && savedAssessment) {
-      await supabase.from('assessments').insert({
-        user_id: authData.session.user.id,
-        potential_score: savedAssessment.potential,
-        skill_score: savedAssessment.skill,
-        consistency_score: savedAssessment.consistency,
-        market_value_score: savedAssessment.marketValue,
-      });
-      localStorage.removeItem('braf_assessment');
+    // Bind the draft to this account. Dashboard is the single persistence path,
+    // including when email confirmation is required.
+    if (authData.user && authData.user.identities?.length !== 0 && savedAssessment && !savedAssessment.userId) {
+      try {
+        localStorage.setItem('braf_assessment', JSON.stringify({
+          ...savedAssessment,
+          id: savedAssessment.id || crypto.randomUUID(),
+          userId: authData.user.id,
+        }));
+      } catch {
+        // Signup succeeded; storage may be disabled. The user can retake the assessment.
+      }
     }
 
     setLoading(false);

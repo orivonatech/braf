@@ -10,7 +10,9 @@ import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
 import ContentManager from '@/components/admin/ContentManager';
 import UserManager from '@/components/admin/UserManager';
+import PlatformManager from '@/components/admin/PlatformManager';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { toast } from 'sonner';
 
 interface Profile {
   full_name: string;
@@ -32,9 +34,9 @@ interface Assessment {
 
 export default function Dashboard() {
   const { user, loading: authLoading, signOut } = useAuth();
-  const { isAdmin } = useAdmin();
+  const { isAdmin, loading: adminLoading } = useAdmin();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'overview' | 'content' | 'users'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'content' | 'users' | 'platform'>('overview');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -62,24 +64,38 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
+    setLoading(true);
+    setProfile(null);
+    setAssessments([]);
     const fetchData = async () => {
       // Flush any assessment captured pre-signup
       let justFlushed = false;
       try {
         const pending = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
-        if (pending) {
+        if (pending?.userId === user.id && pending.id) {
           const { error } = await supabase.from('assessments').insert({
+            id: pending.id,
             user_id: user.id,
             potential_score: pending.potential,
             skill_score: pending.skill,
             consistency_score: pending.consistency,
             market_value_score: pending.marketValue,
           });
-          if (error) {
+          // A repeated insert can happen after a refresh or a lost response.
+          // Only consider it successful if this exact record belongs to this user.
+          const alreadySaved = error?.code === '23505'
+            ? await supabase.from('assessments').select('id').eq('id', pending.id).eq('user_id', user.id).maybeSingle()
+            : null;
+          if (cancelled) return;
+          if (error && !alreadySaved?.data) {
             console.error('Flush assessment error:', error);
             setShowFlushError(true);
           } else {
-            localStorage.removeItem('braf_assessment');
+            const current = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
+            if (current?.id === pending.id && current?.userId === user.id) {
+              localStorage.removeItem('braf_assessment');
+            }
             setPendingAssessment(false);
             justFlushed = true;
           }
@@ -92,12 +108,14 @@ export default function Dashboard() {
         supabase.from('profiles').select('full_name, location, talent_category, status').eq('user_id', user.id).single(),
         supabase.from('assessments').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
       ]);
+      if (cancelled) return;
       if (profileRes.data) setProfile(profileRes.data);
       if (assessRes.data) setAssessments(assessRes.data);
       if (justFlushed) setShowSavedConfirmation(true);
       setLoading(false);
     };
     fetchData();
+    return () => { cancelled = true; };
   }, [user]);
 
   const handleRetake = async (scores: { potential: number; skill: number; consistency: number; marketValue: number; tis: number; tier: string }) => {
@@ -111,6 +129,7 @@ export default function Dashboard() {
     });
     if (error) {
       console.error('Assessment insert failed:', error);
+      toast.error('Unable to save your assessment. Please try again.');
       return;
     }
     const { data } = await supabase.from('assessments').select('*').eq('user_id', user.id).order('created_at', { ascending: false });
@@ -118,7 +137,7 @@ export default function Dashboard() {
     setShowModal(false);
   };
 
-  if (authLoading || loading) {
+  if (authLoading || adminLoading || loading) {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" /></div>;
   }
 
@@ -174,14 +193,15 @@ export default function Dashboard() {
     <div className="min-h-screen bg-background">
       {/* Top nav */}
       <nav className="sticky top-0 z-40 bg-card border-b border-border px-4 py-3">
-        <div className="container mx-auto flex items-center justify-between">
+        <div className="container mx-auto flex flex-wrap items-center justify-between gap-3">
           <span className="font-heading font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</span>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {isAdmin && (
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
                 <button onClick={() => setActiveTab('overview')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Overview</button>
                 <button onClick={() => setActiveTab('users')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Users size={12} /> Members</button>
                 <button onClick={() => setActiveTab('content')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Shield size={12} /> Content</button>
+                <button onClick={() => setActiveTab('platform')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Platform</button>
               </div>
             )}
             <span className="text-sm font-body text-foreground">{profile?.full_name}</span>
@@ -254,7 +274,9 @@ export default function Dashboard() {
           )}
         </AnimatePresence>
 
-        {activeTab === 'content' && isAdmin ? (
+        {activeTab === 'platform' && isAdmin ? (
+          <PlatformManager />
+        ) : activeTab === 'content' && isAdmin ? (
           <ContentManager />
         ) : activeTab === 'users' && isAdmin ? (
           <UserManager />

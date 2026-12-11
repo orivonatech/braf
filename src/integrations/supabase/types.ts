@@ -14,9 +14,23 @@ export type Database = {
   }
   public: {
     Tables: {
+      site_settings: {
+        Row: { id: number; hero_title: string; hero_description: string; contact_location: string; contact_email: string; contact_phone: string; updated_at: string }
+        Insert: { id?: number; hero_title: string; hero_description: string; contact_location: string; contact_email: string; contact_phone: string; updated_at?: string }
+        Update: { hero_title?: string; hero_description?: string; contact_location?: string; contact_email?: string; contact_phone?: string }
+        Relationships: []
+      }
+      projects: {
+        Row: { id: string; title: string; description: string; category: string; status: 'draft' | 'published' | 'archived'; created_at: string; updated_at: string; created_by: string | null }
+        Insert: { title: string; description: string; category: string; status?: 'draft' | 'published' | 'archived' }
+        Update: { title?: string; description?: string; category?: string; status?: 'draft' | 'published' | 'archived' }
+        Relationships: []
+      }
       assessments: {
         Row: {
           consistency_score: number
+          recorded_by: string | null
+          source: 'self' | 'admin'
           created_at: string
           id: string
           market_value_score: number

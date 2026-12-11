@@ -10,6 +10,7 @@ import ImpactSection from '@/components/landing/ImpactSection';
 import TestimonialsSection from '@/components/landing/TestimonialsSection';
 import CTASection from '@/components/landing/CTASection';
 import Footer from '@/components/landing/Footer';
+import ProjectsSection from '@/components/landing/ProjectsSection';
 
 const Index = () => (
   <>
@@ -18,6 +19,7 @@ const Index = () => (
     <ProblemSection />
     <SolutionSection />
     <ProgramsSection />
+    <ProjectsSection />
     <AssessmentSection />
     <DashboardPreview />
     <FeaturesSection />

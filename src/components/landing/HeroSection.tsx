@@ -1,7 +1,9 @@
 import { motion } from 'framer-motion';
 import heroBg from '@/assets/hero-bg.jpg';
+import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
 
 export default function HeroSection() {
+  const { data = defaultSiteSettings } = useSiteSettings();
   return (
     <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
       {/* Background image with overlay */}
@@ -27,7 +29,7 @@ export default function HeroSection() {
               transition={{ duration: 0.7 }}
               className="font-heading text-4xl md:text-5xl lg:text-[56px] font-bold text-primary-foreground leading-tight"
             >
-              Discover and Develop Youth Talent Early
+              {data.hero_title}
             </motion.h1>
             <motion.p
               initial={{ opacity: 0, y: 30 }}
@@ -35,7 +37,7 @@ export default function HeroSection() {
               transition={{ duration: 0.7, delay: 0.2 }}
               className="mt-6 text-lg font-body text-primary-foreground/70 max-w-lg"
             >
-              BRAF Ltd identifies, measures, and transforms raw potential into real-world skills and income opportunities.
+              {data.hero_description}
             </motion.p>
             <motion.div
               initial={{ opacity: 0, y: 30 }}
