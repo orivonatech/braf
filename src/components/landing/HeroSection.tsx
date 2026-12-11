@@ -16,7 +16,7 @@ export default function HeroSection(){
   {image:heroBg,kicker:'Youth talent development · Rwanda',title:data.hero_title,description:data.hero_description,action:'Explore programs',to:'/programs',position:'center'},
   {image:classroom,kicker:'Practical learning',title:'Build skills for work and business',description:'Build confidence with computers, office tools and digital business skills through structured lessons and practical assignments.',action:'Explore Digital Skills',to:'/programs?category=Digital+Skills',position:'center'},
   {image:presentation,kicker:'Creativity and innovation',title:'Turn ideas into practical projects',description:'Explore technology, science and creative arts. Discover how practical projects can turn curiosity into useful skills.',action:'Discover programs',to:'/programs',position:'center'},
-  {image:students,kicker:'Discover your potential',title:'Find your next step',description:'Discover your strengths and identify your next learning goals with BRAF's free preliminary talent assessment. No account is required.',action:'Try free assessment',to:'/#assessment',position:'center'}
+  {image:students,kicker:'Discover your potential',title:'Find your next step',description:'Discover your strengths and identify your next learning goals with the free BRAF preliminary talent assessment. No account is required.',action:'Try free assessment',to:'/#assessment',position:'center'}
  ];
  const [{active,previous},setSlideFrame]=useState<{active:number;previous:number|null}>({active:0,previous:null});
  const [loaded,setLoaded]=useState<number[]>([]);
