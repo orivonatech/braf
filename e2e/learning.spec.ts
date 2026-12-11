@@ -55,7 +55,7 @@ test('managed quiz, account progress and assignment draft survive refresh',async
  await expect(page.getByLabel('Assignment response')).toHaveValue('I used SUM to total the fictional workbook.');
  await page.getByRole('button',{name:'Submit assignment',exact:true}).click();
  await expect(page.getByText('I used SUM to total the fictional workbook.',{exact:true})).toBeVisible();
- expect(state.submissions.length).toBe(1);
+ await expect.poll(()=>state.submissions.length).toBe(1);
  await expect(page.getByRole('button',{name:'Submit assignment',exact:true})).toHaveCount(0);
 });
 test('administrator preview cannot submit; certificate revocation hides printing',async({page})=>{

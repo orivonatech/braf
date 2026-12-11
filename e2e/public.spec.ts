@@ -4,7 +4,7 @@ test.beforeEach(async({page})=>{
  // Ensure browser verification cannot write production data.
  await page.route('**/rest/v1/**',route=>['GET','HEAD','OPTIONS'].includes(route.request().method())?route.continue():route.abort());
 });
-test('homepage layout and compact footer',async({page},info)=>{
+test('homepage layout and grouped full mobile footer',async({page},info)=>{
  await page.goto('/');
  await expect(page.getByRole('heading',{name:'How BRAF works'})).toBeVisible();
  await expect(page.getByRole('heading',{name:'STEM projects'})).toBeVisible();
@@ -12,6 +12,27 @@ test('homepage layout and compact footer',async({page},info)=>{
  const mobile=info.project.name==='mobile';
  await expect(page.getByRole('navigation',{name:'Mobile footer navigation',includeHidden:true}))[mobile?'toBeVisible':'toBeHidden']();
  await expect(page.getByRole('navigation',{name:'Footer programs',includeHidden:true}))[mobile?'toBeHidden':'toBeVisible']();
+ const footer=page.locator('footer#footer');
+ await expect(footer.getByRole('navigation',{name:'Social media'})).toBeVisible();
+ await expect(footer.getByRole('heading',{name:'Contact',exact:true})).toBeVisible();
+ await expect(footer.getByRole('link',{name:'Privacy Policy'})).toBeVisible();
+ await expect(footer.getByRole('link',{name:'Terms of Service'})).toBeVisible();
+ await expect(footer.locator('a[href^="mailto:"]')).toBeVisible();
+ await expect(footer.locator('a[href^="tel:"]')).toBeVisible();
+ if(mobile){
+  const groups=footer.getByRole('navigation',{name:'Mobile footer navigation'});
+  const quick=groups.locator('details').filter({has:groups.locator('summary',{hasText:'Quick Links'})});
+  const programs=groups.locator('details').filter({has:groups.locator('summary',{hasText:'Programs'})});
+  await expect(quick).not.toHaveAttribute('open','');
+  await expect(programs).not.toHaveAttribute('open','');
+  await quick.locator('summary').click();
+  await expect(quick.getByRole('link',{name:'STEM projects',exact:true})).toBeVisible();
+  await quick.locator('summary').click();
+  await expect(quick.getByRole('link',{name:'STEM projects',exact:true,includeHidden:true})).toBeHidden();
+  await programs.locator('summary').click();
+  await expect(programs.getByRole('link',{name:'All programs',exact:true})).toBeVisible();
+  await programs.locator('summary').click();
+ }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
 test('program navigation excludes STEM and legacy URL redirects to projects',async({page})=>{

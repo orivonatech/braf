@@ -1,6 +1,6 @@
 import WebsiteVisitCounter from '@/components/landing/WebsiteVisitCounter';
 import { Link } from 'react-router-dom';
-import { Linkedin, Instagram, Youtube, MapPin, Mail, Phone, ArrowUpRight } from 'lucide-react';
+import { Linkedin, Instagram, Youtube, MapPin, Mail, Phone, ArrowUpRight, ChevronDown } from 'lucide-react';
 import brafLogo from '@/assets/braf-logo.png';
 import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
@@ -48,16 +48,7 @@ export default function Footer() {
   return (
     <footer id="footer" className="brand-chrome py-3 md:pt-6 md:pb-3 scroll-mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <nav aria-label="Mobile footer navigation" className="md:hidden">
-          <ul className="flex flex-wrap items-center justify-center gap-x-3 gap-y-0 text-sm font-body">
-            {quickLinks.filter(({label})=>['Home','Programs','Projects','About'].includes(label)).map(({label,href})=><li key={href}><Link to={href} className={linkClass+' min-h-10 px-0.5'}>{label}</Link></li>)}
-            <li><a href={'mailto:'+data.contact_email} className={linkClass+' min-h-10 px-0.5'}>Contact</a></li>
-          </ul>
-        </nav>
-        <div className="md:hidden border-t border-white/15 pt-2 text-center text-[11px] leading-relaxed text-white font-body">
-          <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p>
-        </div>
-        <div className="hidden md:grid md:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-4 gap-y-4 pb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-4 gap-y-3 md:gap-y-4 pb-4">
           <div className="min-w-0">
             <Link to="/" className="inline-flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               <img src={brafLogo} alt="" className="h-11 w-11 shrink-0 rounded-md object-contain bg-white/95 p-0.5" />
@@ -74,13 +65,32 @@ export default function Footer() {
               ))}
             </nav>
           </div>
-          <nav aria-label="Footer quick links" className="min-w-0">
+          <nav aria-label="Mobile footer navigation" className="md:hidden border-y border-white/15 divide-y divide-white/15">
+            <details className="group">
+              <summary className="flex items-center justify-between gap-2 min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-semibold text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm">
+                Quick Links <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180 motion-safe:transition-transform"/>
+              </summary>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-1 pb-3 text-sm font-body">
+                {quickLinks.map(({label,href})=><li key={href} className="min-w-0"><Link to={href} className={linkClass+' min-h-11 break-words'}>{label}</Link></li>)}
+              </ul>
+            </details>
+            <details className="group">
+              <summary className="flex items-center justify-between gap-2 min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-semibold text-sm text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm">
+                Programs <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180 motion-safe:transition-transform"/>
+              </summary>
+              <ul className="grid grid-cols-2 gap-x-3 gap-y-1 pb-3 text-sm font-body">
+                {programs.map(p=><li key={p.category} className="min-w-0"><Link to={programLink(p.category)} className={linkClass+' min-h-11 break-words'}>{settings.find(p.category)?.name??p.label}</Link></li>)}
+                <li><Link to="/programs" className={linkClass+' gap-1 min-h-11'}>All programs <ArrowUpRight size={13} aria-hidden="true"/></Link></li>
+              </ul>
+            </details>
+          </nav>
+          <nav aria-label="Footer quick links" className="hidden md:block min-w-0">
             <h2 className={headingClass}>Quick Links</h2>
             <ul className="text-sm font-body">
               {quickLinks.map(({ label, href }) => <li key={href}><Link to={href} className={linkClass}>{label}</Link></li>)}
             </ul>
           </nav>
-          <nav aria-label="Footer programs" className="min-w-0 break-words">
+          <nav aria-label="Footer programs" className="hidden md:block min-w-0 break-words">
             <h2 className={headingClass}>Programs</h2>
             <ul className="text-sm font-body">
               {programs.map(p => <li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{settings.find(p.category)?.name??p.label}</Link></li>)}
@@ -96,9 +106,9 @@ export default function Footer() {
             </address>
           </div>
         </div>
-        <div className="hidden md:flex border-t border-white/15 pt-3 flex-col sm:flex-row flex-wrap justify-between sm:items-center gap-2 text-xs text-white font-body">
+        <div className="flex border-t border-white/15 pt-3 flex-col sm:flex-row flex-wrap justify-between items-center gap-2 text-xs text-white font-body">
           <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p><WebsiteVisitCounter/>
-          <nav aria-label="Legal information" className="flex flex-wrap gap-4">
+          <nav aria-label="Legal information" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
             <Link to="/privacy" className={linkClass}>Privacy Policy</Link>
             <Link to="/terms" className={linkClass}>Terms of Service</Link>
           </nav>
