@@ -8,5 +8,5 @@ export const adminGroups=[
  {id:'assessments',label:'Talent assessment',sections:[{id:'assessments',label:'Assessments'}]},
 ] as const;
 export function adminSection(value:string|null){return adminGroups.flatMap(g=>[...g.sections] as {id:string;label:string}[]).some(s=>s.id===value)?value!:'overview';}
-export function adminPath(section:string='overview'){return section==='overview'?'/admin':'/admin?section='+encodeURIComponent(adminSection(section));}
+export function adminPath(section:string='overview'){const safe=adminSection(section);return safe==='overview'?'/admin':'/admin?section='+encodeURIComponent(safe);}
 export function legacyAdminPath(search:string){const p=new URLSearchParams(search);switch(p.get('tab')){case 'users':return adminPath('users');case 'content':return adminPath('articles');case 'platform':return adminPath(adminSection(p.get('section')??'website'));default:return adminPath();}}
