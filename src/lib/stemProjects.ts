@@ -2,8 +2,8 @@ import {articleExcerpt,parseArticle,safeArticleLink} from './articleFormatting';
 const aquaSmartId='933be5ff-3542-4766-93c5-647428c3bc38';
 const aquaSmartSummary='AquaSmart is an aquaculture management platform being developed for tilapia and catfish farmers. It combines AI-assisted guidance with digital tools for feeding, pond management, production and financial records. IoT water-quality monitoring and automated feeding integration are still in development. The project plans an initial pilot in Kenya before expanding to Rwanda and other African countries.';
 export function shortProjectSummary(text:string,title='',max=420){
- const paragraphs=parseArticle(text,title).filter(b=>b.kind==='paragraph');
- const plain=articleExcerpt(paragraphs.length?paragraphs.map(b=>b.text).join(' '):text,title);
+ const paragraphs=parseArticle(text,title).flatMap(b=>b.kind==='paragraph'?[b.text]:[]);
+ const plain=articleExcerpt(paragraphs.length?paragraphs.join(' '):text,title);
  if(plain.length<=max)return plain;
  const prefix=plain.slice(0,max-1);
  const boundary=Math.max(prefix.lastIndexOf('. '),prefix.lastIndexOf('! '),prefix.lastIndexOf('? '));

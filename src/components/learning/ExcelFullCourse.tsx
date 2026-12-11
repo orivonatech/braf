@@ -36,7 +36,7 @@ function calculate(raw:string,cells:Record<string,string>,seen:string[]=[]):stri
  const fn=/^(SUM|AVERAGE|MIN|MAX|COUNT)\((.*)\)$/.exec(expr);
  if(fn){const vals:number[]=[];for(const arg of fn[2].split(',')){const range=/^([A-E])([1-8]):([A-E])([1-8])$/.exec(arg);if(range){for(let c=cols.indexOf(range[1]);c<=cols.indexOf(range[3]);c++)for(let r=Number(range[2]);r<=Number(range[4]);r++){const k=cols[c]+r;if((cells[k]??'').trim()!==''&&Number.isFinite(read(k)))vals.push(read(k));}}else if(/^[A-E][1-8]$/.test(arg)){if((cells[arg]??'').trim()!==''&&Number.isFinite(read(arg)))vals.push(read(arg));}else if(arg!==''&&Number.isFinite(Number(arg)))vals.push(Number(arg));else throw Error();}
  const n=fn[1]==='SUM'?vals.reduce((a,b)=>a+b,0):fn[1]==='COUNT'?vals.length:fn[1]==='AVERAGE'?vals.reduce((a,b)=>a+b,0)/vals.length:fn[1]==='MIN'?Math.min(...vals):Math.max(...vals);return Number.isFinite(n)?String(n):'#DIV/0!';}
- const tokens=expr.match(/[A-E][1-8]|(?:\d+\.?\d*|\.\d+)|[()+*/^\-]/g)??[];if(tokens.join('')!==expr)throw Error();let i=0;
+ const tokens=expr.match(/[A-E][1-8]|(?:\d+\.?\d*|\.\d+)|[()+*/^-]/g)??[];if(tokens.join('')!==expr)throw Error();let i=0;
  function atom():number{const t=tokens[i++];if(t==='('){const n=add();if(tokens[i++]!==')')throw Error();return n;}if(t==='-')return -atom();if(t==='+')return atom();if(t&&/^[A-E][1-8]$/.test(t))return read(t);if(!t||!Number.isFinite(Number(t)))throw Error();return Number(t);}
  function power():number{let n=atom();while(tokens[i]==='^'){i++;n=n**atom();}return n;}
  function mult():number{let n=power();while(tokens[i]==='*'||tokens[i]==='/'){const op=tokens[i++],b=power();n=op==='*'?n*b:n/b;}return n;}
