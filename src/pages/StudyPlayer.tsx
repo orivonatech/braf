@@ -9,6 +9,9 @@ import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
 import {modulesKey,modulePath,studyPath,useTrainingModules,type TrainingModule} from '@/hooks/useTrainingModules';
 import {useTrainingLessons} from '@/hooks/useTrainingLessons';
 import {isProgramArticleId} from '@/lib/programLinks';
+import WordDiagram from '@/components/learning/WordDiagram';
+import WordPracticeResources from '@/components/learning/WordPracticeResources';
+import {wordModuleId,wordDiagramFor} from '@/lib/wordPractice';
 import LessonText from '@/components/learning/LessonText';
 import PracticeQuiz from '@/components/learning/PracticeQuiz';
 import {worksheetText} from '@/lib/lessonContent';
@@ -34,6 +37,7 @@ function Reader({module,account,admin}:{module:TrainingModule;account:string;adm
   {id:l.id+'-review',lesson:l.id,title:'Knowledge review',text:l.check_question,kind:'review'}
  ]);
  if(quiz.data)steps.push({id:'quiz',lesson:'',title:'Practice quiz',text:'',kind:'quiz'});
+ if(module.id===wordModuleId)steps.push({id:'word-practice-resources',lesson:'',title:'Word practice templates',text:'',kind:'word-resources'});
  if(resource)steps.push({id:'resource',lesson:'',title:'Learning resource',text:'',kind:'resource'});
  steps.push({id:'assignment',lesson:'',title:'Module assignment',text:module.practical_task,kind:'assignment'});
  const ready=lessons.isSuccess&&quiz.isSuccess&&(admin||(record.position.isSuccess&&record.progress.isSuccess));
@@ -42,6 +46,7 @@ function Reader({module,account,admin}:{module:TrainingModule;account:string;adm
  const remote=keys.indexOf(record.position.data?.topic_key??'');
  const index=requested?validStep(requested,steps.length):remote>=0?remote:validStep(resume,steps.length),step=steps[index],key=keys[index];
  const current=rows.find(l=>l.id===step?.lesson);
+ const diagram=module.id===wordModuleId&&step?.kind==='study'?wordDiagramFor(step.title):null;
  const completed=new Set((record.progress.data??[]).map(p=>p.topic_key));
  const completion=studyCompletion(keys.filter((_,i)=>!!steps[i].lesson),completed);
  const isComplete=completed.has(key);
@@ -63,7 +68,7 @@ function Reader({module,account,admin}:{module:TrainingModule;account:string;adm
  <header className="space-y-3"><div className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground"><span>{current?.title??module.title}</span><span>Topic {index+1} of {steps.length}</span></div><progress max={steps.length} value={index+1} aria-label="Current topic position" className="w-full h-1.5 accent-primary"/><div className="flex items-start justify-between gap-2"><h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">{step.title}</h1><button type="button" aria-label={focus?"Show course contents":"Focus mode"} title={focus?"Show course contents":"Focus mode"} onClick={()=>setFocus(!focus)} className="rounded-md border p-2 shrink-0">{focus?<Minimize size={18}/>:<Maximize size={18}/>}</button></div>{!admin&&<div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><span>{record.saving?"Saving study position…":record.saveError?"Study position not saved":"Study position saved across devices"}</span>{record.saveError&&<button className="underline" onClick={()=>record.writePosition(key)}>Retry save</button>}<button className="inline-flex items-center gap-1 font-medium text-primary" onClick={()=>setNotesOpen(!notesOpen)}><NotebookPen size={15}/>{notesOpen?"Hide notes":"My notes"}</button></div>}</header>
  {notesOpen&&!admin&&<section className="rounded-lg border bg-card p-3 space-y-2"><label className="block text-sm font-semibold">Private module notes<textarea rows={4} maxLength={10000} value={note??record.position.data?.notes??""} onChange={e=>setNote(e.target.value)} className="w-full rounded-md border bg-background p-3 mt-1 text-base"/></label><button type="button" disabled={record.saving||note===null} onClick={async()=>{if(note!==null&&await record.writePosition(key,note)){setNote(null);toast.success("Notes saved.");}else toast.error("Unable to save notes.");}} className="border rounded-md px-3 py-2 text-sm font-semibold disabled:opacity-40">Save notes</button></section>}
  <div className="flex-1 min-w-0 space-y-4" key={step.id}>
- {step.kind==='quiz'?<PracticeQuiz moduleId={module.id}/>:step.kind==='resource'?resource&&<a href={resource} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-primary">Open learning resource</a>:<><LessonText text={step.text}/>
+ {step.kind==='word-resources'?<WordPracticeResources/>:step.kind==='quiz'?<PracticeQuiz moduleId={module.id}/>:step.kind==='resource'?resource&&<a href={resource} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-primary">Open learning resource</a>:<>{diagram&&<WordDiagram kind={diagram}/>}<LessonText text={step.text}/>
  {step.kind==='review'&&current&&<details className="border rounded-lg p-4"><summary className="cursor-pointer font-semibold">Reveal answers</summary><div className="mt-3"><LessonText text={current.check_answer}/></div></details>}
  {step.kind==='practice'&&current&&<a href={"data:text/plain;charset=utf-8,"+encodeURIComponent(worksheetText(current))} download={"BRAF-Lesson-"+current.position+"-worksheet.txt"} className="inline-flex gap-2 items-center border rounded-lg px-3 py-2 text-sm font-semibold"><Download size={16}/>Download worksheet</a>}
  {step.kind==='assignment'&&<><p className="text-sm text-muted-foreground">Completion is based on administrator approval of your practical assignment.</p><Link to={admin?'/dashboard?tab=platform&section=modules':'/dashboard?tab=learning'} className="btn-accent inline-flex">{admin?'Manage module':'Submit assignment in My learning'}</Link></>}</>}
