@@ -63,7 +63,7 @@ export default function ProgramArticle(){
           </div>
           {item.file_type==='video'?<video src={item.file_url} controls playsInline preload="metadata" className="w-full max-h-[70dvh] rounded-lg object-contain bg-black"/>
             :<img src={item.file_url} alt={item.title} className="block w-full h-auto rounded-lg object-contain"/>}
-          {item.description&&<div className="max-w-prose mx-auto mt-6 sm:mt-8 text-base sm:text-lg leading-relaxed whitespace-pre-wrap break-words text-foreground">{item.description}</div>}
+          {item.description&&<div className="max-w-prose mx-auto mt-6 sm:mt-8 text-base sm:text-lg leading-relaxed whitespace-pre-wrap break-words text-foreground text-justify [text-justify:inter-word] hyphens-auto">{item.description}</div>}
           {!!item.tags?.length&&<div className="max-w-prose mx-auto mt-6 flex flex-wrap gap-2">{item.tags.map((tag,i)=><span key={i} className="rounded-md bg-card border border-border px-2 py-1 text-xs">{tag}</span>)}</div>}
           <div className="mt-8 border-t border-border pt-4"><Link to={back} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11"><ArrowLeft size={16}/>Back to {category==='all'?'programs':categoryName}</Link></div>
         </article>}
