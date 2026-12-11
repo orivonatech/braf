@@ -1,3 +1,4 @@
+import {CourseIllustration} from './CourseVisualArt';
 import {useEffect,useState,useId} from 'react';
 import {Play,Pause,RotateCcw,ChevronLeft,ChevronRight,ArrowRight,Monitor,FileText,Table2,Presentation,Cloud,Globe,Brain,BarChart3,ShieldCheck,Briefcase,CheckCircle2} from 'lucide-react';
 type Stage=readonly [label:string,example:string,explanation:string];
@@ -7,7 +8,18 @@ export const animationCatalog:readonly ModuleDemos[]=[["Computer Fundamentals","
 export function findCourseDemo(module:string,topic:string,lesson=''){
  const group=animationCatalog.find(([name])=>name.toLowerCase()===module.trim().toLowerCase());
  if(!group)return null;
- const matches=(text:string)=>group[2].find(d=>new RegExp(d[1],'i').test(text));
+ const matches=(text:string)=>{
+  const normalized=text.toLowerCase().replace(/[^a-z0-9 ]/g,' ');
+  const exact=group[2].find(d=>d[0].toLowerCase()===text.toLowerCase().trim());if(exact)return exact;
+  let best:Demo|undefined,score=0;
+  for(const d of group[2])for(const term of d[1].split('|')){
+   // Prefer specific multi-word concepts; avoid short matches inside unrelated words.
+   const pattern=new RegExp('(?:^|\\\\s)'+term+'[a-z]*(?:$|\\\\s)','i');
+   const strength=term.length+(term.includes(' ')?8:0);
+   if(pattern.test(normalized)&&strength>score){best=d;score=strength;}
+  }
+  return best;
+ };
  return {visual:group[1],demo:matches(topic)||matches(lesson)||group[2][0]};
 }
 const visuals={computer:Monitor,document:FileText,sheet:Table2,slides:Presentation,cloud:Cloud,network:Globe,ai:Brain,marketing:BarChart3,security:ShieldCheck,business:Briefcase};
@@ -20,6 +32,16 @@ function Illustration({visual,index,demo,example}:{visual:string;index:number;de
  if(visual==='slides')return <div className="relative aspect-video max-w-[230px] w-full mx-auto bg-white text-slate-900 border rounded overflow-hidden p-3 flex flex-col items-center justify-center gap-2"><strong className="text-sm text-center">{demo[0]==='Object animation sequence'?'Travel destinations':demo[0]==='Slide transitions'?(index===0?'Travel':'Agenda'):example}</strong>{demo[0]==='Object animation sequence'?<div className={'rounded border-2 motion-safe:transition-all motion-safe:duration-500 '+(index===1?'scale-110 border-amber-500': 'border-transparent')+(index===2?' opacity-0':' opacity-100')}><svg viewBox="0 0 100 52" width="100" aria-hidden="true"><rect width="100" height="52" fill="#dbeafe"/><circle cx="80" cy="12" r="7" fill="#fbbf24"/><path d="M0 48L30 10L56 38L76 22L100 48Z" fill="#527e65"/></svg></div>:<><div className="w-10 h-1 bg-amber-500"/><span className="text-[11px]">{demo[0]==='Slide transitions'?(index===0?'Slide 1':'Slide 2'): 'Practice slide'}</span></>}</div>;
  if(visual==='document'&&demo[0]==='Paragraph alignment')return <div className="max-w-xs w-full mx-auto p-3 bg-white text-slate-900 rounded space-y-2"><strong className="text-xs">{example}</strong><div className={'flex flex-col gap-1.5 '+(index===1?'items-center':'items-start')}>{[95,72,86,45].map((w,i)=><div key={i} className="h-1.5 rounded bg-[#185abd] motion-safe:transition-all motion-safe:duration-500" style={{width:(index===2&&i<3?100:w)+'%'}}/>)}</div></div>;
  return <div className="flex items-center gap-3 bg-white text-slate-900 border rounded-md p-3 max-w-md mx-auto w-full min-w-0"><div className="rounded-md bg-[#102440] text-white p-2 shrink-0"><Icon size={25} aria-hidden="true"/></div><div className="min-w-0"><p className="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Practice example</p><p className="text-[13px] font-semibold break-words">{example}</p></div></div>;
+}
+function VisualGuide({demo}:{demo:Demo}){
+ return <figure aria-label={demo[0]+' illustrated diagram'} className="rounded-lg border bg-card p-3 space-y-2">
+ <figcaption className="font-semibold text-[14px]">{demo[0]} <span className="text-[11px] font-normal text-muted-foreground">· visual guide</span></figcaption>
+ <div className="grid sm:grid-cols-3 gap-2">{demo[2].map((stage,i)=><div key={i} className="min-w-0 rounded-md border bg-muted/20 p-2 grid grid-cols-[104px_minmax(0,1fr)] sm:grid-cols-1 items-center gap-2">
+ <CourseIllustration demo={demo[0]} stage={i} label={stage[0]}/>
+ <div className="min-w-0 text-[12px] leading-relaxed"><p className="font-semibold text-primary">{i+1}. {stage[0]}</p><p className="break-words">{stage[1]}</p></div>
+ </div>)}</div>
+ <p className="text-[11px] text-muted-foreground">Original instructional illustrations · simplified examples, not application screenshots.</p>
+ </figure>;
 }
 function Player({demo,visual}:{demo:Demo;visual:string}){
  const [index,setIndex]=useState(0),[playing,setPlaying]=useState(false);
@@ -34,11 +56,13 @@ function Player({demo,visual}:{demo:Demo;visual:string}){
  <style>{'@keyframes braf-course-stage{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:no-preference){.braf-course-stage{animation:braf-course-stage 280ms ease-out both}}'}</style>
  <header className="px-3 py-2 flex flex-wrap items-center justify-between gap-1"><h3 id={uid} className="font-semibold text-[14px]">{demo[0]}</h3><span className="text-[11px] text-muted-foreground">Interactive demonstration</span></header>
  <div className="bg-[#102440] text-white p-3 space-y-3"><div role="group" aria-label="Demonstration stages" className="flex items-stretch gap-1">{stages.map((s,i)=><div key={s[0]} className="flex items-center gap-1 flex-1 min-w-0">{i>0&&<ArrowRight size={13} className="shrink-0" aria-hidden="true"/>}<button type="button" aria-pressed={i===index} onClick={()=>seek(i)} className={'flex-1 min-w-0 min-h-11 rounded-md border text-[11px] sm:text-xs leading-tight px-1.5 py-2 motion-safe:transition-colors focus-visible:ring-2 focus-visible:ring-white '+(i===index?'bg-amber-300 border-amber-300 text-slate-900 font-semibold':'border-white/30 bg-white/10 hover:bg-white/20')}><span className="block">{i+1}. {s[0]}</span></button></div>)}</div>
- <div key={index} className="braf-course-stage"><Illustration visual={visual} index={index} demo={demo} example={stage[1]}/></div>
+ <div key={index} className="braf-course-stage space-y-2"><div className="max-w-[230px] mx-auto"><CourseIllustration demo={demo[0]} stage={index} label={stage[0]}/></div><Illustration visual={visual} index={index} demo={demo} example={stage[1]}/></div>
  </div>
  <div className="p-3 space-y-2"><div aria-live={playing?'off':'polite'} className="space-y-1"><p className="font-semibold text-primary">{stage[0]}</p><p>{stage[2]}</p></div><progress max={stages.length} value={index+1} aria-label="Demonstration progress" className="w-full h-1.5 accent-primary"/><div className="flex flex-wrap gap-1.5 items-center"><button className={button} type="button" disabled={index===0} onClick={()=>seek(index-1)}><ChevronLeft size={15}/>Previous</button>{!reduced&&<button className={button} type="button" onClick={toggle}>{playing?<Pause size={15}/>:<Play size={15}/>} {playing?'Pause':'Play'}</button>}<button className={button} type="button" disabled={index===stages.length-1} onClick={()=>seek(index+1)}>Next<ChevronRight size={15}/></button><button type="button" aria-label="Restart demonstration" className={button} onClick={()=>seek(0)}><RotateCcw size={15}/></button><span className="ml-auto text-xs text-muted-foreground tabular-nums">{index+1}/{stages.length}</span></div>{reduced&&<p className="text-[11px] text-muted-foreground">Reduced motion: choose each step manually.</p>}<p className="text-[11px] text-muted-foreground">Illustrative training example · use the actual application for independent practice.</p></div></section>;
 }
-export default function CourseAnimation({module,topic,lesson=''}:{module:string;topic:string;lesson?:string}){
+export default function CourseAnimation({module,topic,lesson='',compact=false}:{module:string;topic:string;lesson?:string;compact?:boolean}){
  const selected=findCourseDemo(module,topic,lesson);
- return selected?<Player key={module+':'+topic+':'+selected.demo[0]} demo={selected.demo} visual={selected.visual}/>:null;
+ if(!selected)return null;
+ const key=module+':'+topic+':'+selected.demo[0];
+ return <div className="space-y-2" key={key}><VisualGuide demo={selected.demo}/>{compact?<details className="rounded-lg border bg-card p-2"><summary className="cursor-pointer text-[13px] font-semibold min-h-9 flex items-center gap-2"><Play size={14}/>Explore animated demonstration</summary><div className="mt-2"><Player key={key} demo={selected.demo} visual={selected.visual}/></div></details>:<Player key={key} demo={selected.demo} visual={selected.visual}/>}</div>;
 }

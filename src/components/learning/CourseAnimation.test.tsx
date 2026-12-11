@@ -2,6 +2,7 @@
 import {describe,it,expect} from 'vitest';
 import {render,fireEvent,screen,cleanup} from '@testing-library/react';
 import CourseAnimation,{animationCatalog,findCourseDemo} from './CourseAnimation';
+import {sceneCatalog,CourseIllustration} from './CourseVisualArt';
 describe('course animations',()=>{
  it('covers all ten published digital skills modules with distinct demonstrations',()=>{
   expect(animationCatalog).toHaveLength(10);
@@ -9,6 +10,13 @@ describe('course animations',()=>{
   expect(demos).toHaveLength(41);
   for(const [module,,items] of animationCatalog){expect(items.length).toBeGreaterThanOrEqual(4);expect(findCourseDemo(module,'unknown topic')).not.toBeNull();for(const demo of items){expect(demo[2]).toHaveLength(3);expect(new Set(demo[2].map(s=>s[0])).size).toBe(3);}}
   expect(findCourseDemo('Unrelated program','test')).toBeNull();
+ });
+ it('provides a three-scene illustrated guide for every demo',()=>{
+  const demos=animationCatalog.flatMap(x=>x[2]);
+  expect(Object.keys(sceneCatalog)).toHaveLength(demos.length);
+  for(const demo of demos)expect(sceneCatalog[demo[0]]).toHaveLength(3);
+  const view=render(<CourseIllustration demo="Calculate with a formula" stage={2} label="Check result"/>);
+  try{expect(screen.getByRole('img',{name:'Check result — original instructional illustration'})).toBeTruthy();}finally{view.unmount();cleanup();}
  });
  it('chooses relevant topic examples',()=>{
   expect(findCourseDemo('Microsoft PowerPoint','Slide transitions')?.demo[0]).toBe('Slide transitions');
