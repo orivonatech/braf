@@ -20,3 +20,5 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run test
       - run: bun run build
+      - name: Verify independent production build and public API
+        run: node scripts/build-independent.mjs
