@@ -1,4 +1,5 @@
 import { parseArticle,safeArticleLink } from '@/lib/articleFormatting';
+import ArticleImage from '@/components/landing/ArticleImage';
 import type { ReactNode } from 'react';
 
 function inline(text:string):ReactNode[]{
@@ -19,7 +20,7 @@ export default function ArticleBody({text,title='',images=[]}:{text:string;title
       if(b.kind==='heading')return <h2 key={i} className="font-heading text-xl leading-snug font-bold pt-3">{inline(b.text)}</h2>;
       if(b.kind==='subheading')return <h3 key={i} className="font-heading text-lg leading-snug font-semibold pt-2">{inline(b.text)}</h3>;
       if(b.kind==='list'){const items=b.items.map((v,j)=><li key={j} className="pl-1">{inline(v)}</li>);return b.ordered?<ol key={i} start={b.start} className="list-decimal pl-6 space-y-1">{items}</ol>:<ul key={i} className="list-disc pl-6 space-y-1">{items}</ul>;}
-      if(b.kind==='image')return approvedImages.has(b.url)?<figure key={i} className="py-2"><img src={b.url} alt={b.alt} loading="lazy" className="block w-full max-w-lg max-h-64 h-auto object-contain rounded-md mx-auto"/>{b.alt&&<figcaption className="text-center text-sm text-muted-foreground mt-2">{b.alt}</figcaption>}</figure>:null;
+      if(b.kind==='image')return approvedImages.has(b.url)?<figure key={i} className="py-2"><ArticleImage src={b.url} alt={b.alt||title||"Article image"} loading="lazy" wrapperClassName="max-w-lg mx-auto" className="block w-full max-h-64 h-auto object-contain rounded-md"/>{b.alt&&<figcaption className="text-center text-sm text-muted-foreground mt-2">{b.alt}</figcaption>}</figure>:null;
       return <p key={i} className="text-justify [text-justify:inter-word] hyphens-none">{inline(b.text)}</p>;
     })}
   </div>;
