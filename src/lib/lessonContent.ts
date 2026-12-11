@@ -4,7 +4,7 @@ export function lessonParts(text:string):LessonPart[]{
  return text.split(/(\[diagram:(?:computer-flow|keyboard|folder-tree|troubleshoot)\])/g).flatMap((part):LessonPart[]=>{
   if(!part.trim())return [];
   const marker=/^\[diagram:([a-z-]+)\]$/.exec(part);
-  return marker?[{kind:'diagram',key:marker[1]}]:[{kind:'text',text:part.trim()}];
+  return marker&&diagramKeys.some(key=>key===marker[1])?[{kind:'diagram',key:marker[1]}]:[{kind:'text',text:part.trim()}];
  });
 }
 export function worksheetText(lesson:{title:string;objective:string;practice:string;check_question:string}){
