@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
-import { Linkedin, Instagram, Youtube } from 'lucide-react';
+import { Linkedin, Instagram, Youtube, MapPin, Mail, Phone, ArrowUpRight } from 'lucide-react';
 import brafLogo from '@/assets/braf-logo.png';
 import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
+import { programLink } from '@/lib/programLinks';
 
 function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
@@ -11,63 +12,79 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
   );
 }
 
+const socialLinks = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/emilecyiza/', icon: Linkedin, brand: 'bg-[#0A66C2]' },
+  { label: 'Instagram', href: 'https://www.instagram.com/cyizaemile/', icon: Instagram, brand: 'bg-[linear-gradient(135deg,#FEDA75_0%,#FA7E1E_25%,#D62976_55%,#962FBF_80%,#4F5BD5_100%)]' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@BRAF25', icon: Youtube, brand: 'bg-[#FF0033]' },
+  { label: 'WhatsApp', href: 'https://wa.me/250787390252', icon: WhatsAppIcon, brand: 'bg-[#25D366]' },
+] as const;
+
+const quickLinks = [
+  { label: 'Home', href: '/#home' },
+  { label: 'How It Works', href: '/#solution' },
+  { label: 'Assessment', href: '/#assessment' },
+  { label: 'Features', href: '/#features' },
+];
+const programs = [
+  { label: 'Digital Skills', category: 'Digital Skills' },
+  { label: 'Arts & Design', category: 'Arts' },
+  { label: 'Sports & Athletics', category: 'Sports (Volleyball & Basketball)' },
+  { label: 'Business', category: 'Business / Financial Literacy' },
+] as const;
+const linkClass = 'inline-flex min-h-7 items-center rounded-sm text-slate-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors';
+const headingClass = 'font-heading font-semibold mb-2 text-sm text-white';
+
 export default function Footer() {
   const { data = defaultSiteSettings } = useSiteSettings();
+  const phone = data.contact_phone.replace(/[^+\d]/g, '');
   return (
-    <footer id="footer" className="bg-foreground text-primary-foreground pt-16 pb-8">
-      <div className="container mx-auto px-4">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-          <div>
-            <Link to="/" className="flex items-center gap-2">
-              <img src={brafLogo} alt="BRAF Ltd" className="h-10 w-10 rounded-md object-contain" />
-              <span className="font-heading text-xl font-bold"><span className="text-accent">B</span>RAF Ltd</span>
+    <footer id="footer" className="bg-[#111827] text-white pt-9 pb-4">
+      <div className="container mx-auto px-4 sm:px-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.3fr_0.8fr_1fr_1.15fr] gap-x-8 gap-y-6 pb-6">
+          <div className="min-w-0">
+            <Link to="/" className="inline-flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <img src={brafLogo} alt="" className="h-11 w-11 shrink-0 rounded-md object-contain bg-white/95 p-0.5" />
+              <span className="font-heading text-lg font-bold"><span className="text-accent">B</span>RAF Ltd</span>
             </Link>
-            <p className="mt-3 text-sm text-primary-foreground/60 font-body">Detecting, developing, and deploying youth talent across Rwanda.</p>
-            <nav aria-label="Social media" className="flex flex-wrap gap-2 mt-4">
-              {[
-                { label: 'LinkedIn', href: 'https://www.linkedin.com/in/emilecyiza/', icon: Linkedin },
-                { label: 'Instagram', href: 'https://www.instagram.com/cyizaemile/', icon: Instagram },
-                { label: 'YouTube', href: 'https://www.youtube.com/@BRAF25', icon: Youtube },
-                { label: 'WhatsApp', href: 'https://wa.me/250787390252', icon: WhatsAppIcon },
-              ].map(({ label, href, icon: Icon }) => (
-                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label + ' (opens in a new tab)'} title={label} className="h-11 w-11 rounded-full bg-primary-foreground/10 inline-flex items-center justify-center text-primary-foreground hover:bg-accent/20 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-foreground transition-colors">
-                  <Icon size={20} aria-hidden="true" />
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-300 font-body">Detecting, developing, and deploying youth talent across Rwanda.</p>
+            <nav aria-label="Social media" className="flex flex-wrap gap-1 mt-2 -ml-1">
+              {socialLinks.map(({ label, href, icon: Icon, brand }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label + ' (opens in a new tab)'} title={label} className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827] group">
+                  <span className={brand + ' h-9 w-9 inline-flex items-center justify-center rounded-full text-white group-hover:brightness-110 transition-all'}>
+                    <Icon size={19} aria-hidden="true" />
+                  </span>
                 </a>
               ))}
             </nav>
           </div>
-          <div>
-            <h4 className="font-heading font-semibold mb-3 text-sm">Quick Links</h4>
-            <ul className="space-y-2 text-sm text-primary-foreground/60 font-body">
-              <li><a href="#home">Home</a></li>
-              <li><a href="#solution">How It Works</a></li>
-              <li><a href="#assessment">Assessment</a></li>
-              <li><a href="#features">Features</a></li>
+          <nav aria-label="Footer quick links">
+            <h2 className={headingClass}>Quick Links</h2>
+            <ul className="text-sm font-body">
+              {quickLinks.map(({ label, href }) => <li key={href}><a href={href} className={linkClass}>{label}</a></li>)}
             </ul>
-          </div>
-          <div>
-            <h4 className="font-heading font-semibold mb-3 text-sm">Programs</h4>
-            <ul className="space-y-2 text-sm text-primary-foreground/60 font-body">
-              {['Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM'].map(p => (
-                <li key={p}>{p}</li>
-              ))}
+          </nav>
+          <nav aria-label="Footer programs">
+            <h2 className={headingClass}>Programs</h2>
+            <ul className="text-sm font-body">
+              {programs.map(p => <li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{p.label}</Link></li>)}
+              <li><Link to="/programs" className={linkClass+' gap-1'}>All programs <ArrowUpRight size={13} aria-hidden="true"/></Link></li>
             </ul>
-          </div>
-          <div>
-            <h4 className="font-heading font-semibold mb-3 text-sm">Contact</h4>
-            <ul className="space-y-2 text-sm text-primary-foreground/60 font-body">
-              <li>{data.contact_location}</li>
-              <li>{data.contact_email}</li>
-              <li>{data.contact_phone}</li>
-            </ul>
+          </nav>
+          <div className="min-w-0">
+            <h2 className={headingClass}>Contact</h2>
+            <address className="not-italic space-y-1 text-sm text-slate-300 font-body">
+              <div className="flex items-start gap-2 min-h-7 py-1"><MapPin size={16} className="shrink-0 text-accent mt-0.5" aria-hidden="true"/><span className="break-words min-w-0">{data.contact_location}</span></div>
+              <a href={'mailto:'+data.contact_email} className={linkClass+' gap-2 !items-start py-1 max-w-full'}><Mail size={16} className="shrink-0 text-accent mt-0.5" aria-hidden="true"/><span className="break-all">{data.contact_email}</span></a>
+              <div><a href={'tel:'+phone} className={linkClass+' gap-2 !items-start py-1'}><Phone size={16} className="shrink-0 text-accent mt-0.5" aria-hidden="true"/><span className="break-words">{data.contact_phone}</span></a></div>
+            </address>
           </div>
         </div>
-        <div className="border-t border-primary-foreground/10 pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-primary-foreground/40 font-body">
+        <div className="border-t border-white/15 pt-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs text-slate-300 font-body">
           <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p>
-          <div className="flex gap-4 mt-2 sm:mt-0">
-            <span className="cursor-pointer hover:text-primary-foreground/60">Privacy Policy</span>
-            <span className="cursor-pointer hover:text-primary-foreground/60">Terms of Service</span>
-          </div>
+          <nav aria-label="Legal information" className="flex flex-wrap gap-4">
+            <Link to="/privacy" className={linkClass}>Privacy Policy</Link>
+            <Link to="/terms" className={linkClass}>Terms of Service</Link>
+          </nav>
         </div>
       </div>
     </footer>

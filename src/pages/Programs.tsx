@@ -3,21 +3,10 @@ import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowLeft, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
+import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
-
-const CATEGORIES = [
-  'Digital Skills',
-  'Arts',
-  'Languages',
-  'Photography',
-  'Videography',
-  'Sports (Volleyball & Basketball)',
-  'Martial Arts (KungFu & Karate)',
-  'Business / Financial Literacy',
-  'Coaching & Refereeing',
-] as const;
 
 interface ContentItem {
   id: string;
@@ -104,7 +93,13 @@ const categoryTimelines: Record<string, { duration: string; frequency: string; t
 export default function Programs() {
   const [content, setContent] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeCategory, setActiveCategory] = useState<string>('all');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeCategory = resolveProgramCategory(searchParams.get('category'));
+  const setActiveCategory = (category: string) => {
+    const next = new URLSearchParams(searchParams);
+    if (category === 'all') next.delete('category'); else next.set('category', category);
+    setSearchParams(next);
+  };
   const [selectedItem, setSelectedItem] = useState<ContentItem | null>(null);
 
   useEffect(() => {
