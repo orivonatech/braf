@@ -127,6 +127,7 @@ export type Database = {
           description: string | null
           file_type: string
           file_url: string
+          additional_images: string[]
           id: string
           program_category: string
           publish_date: string | null
@@ -138,6 +139,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          additional_images?: string[]
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -153,6 +155,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          additional_images?: string[]
           created_at?: string
           created_by?: string | null
           description?: string | null

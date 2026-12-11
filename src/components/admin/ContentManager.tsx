@@ -17,6 +17,7 @@ interface ContentItem {
   description: string | null;
   program_category: string;
   file_url: string;
+  additional_images: string[];
   file_type: string;
   thumbnail_url: string | null;
   tags: string[] | null;
@@ -53,6 +54,19 @@ export default function ContentManager() {
   const [published, setPublished] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [thumbnail, setThumbnail] = useState<File | null>(null);
+  const [savedImages,setSavedImages]=useState<string[]>([]);
+  const [newImages,setNewImages]=useState<File[]>([]);
+  const [progress,setProgress]=useState('');
+  const uploadedImages=useRef(new Map<File,string>());
+  const galleryLimit=19;
+  const addImages=(files:File[])=>{
+    const allowed=['image/jpeg','image/png','image/webp','image/gif','image/avif'];
+    if(files.some(f=>!allowed.includes(f.type)||f.size>100*1024*1024)){toast.error('Choose JPG, PNG, WebP, GIF or AVIF images, up to 100 MB each.');return;}
+    const next=[...newImages];
+    for(const file of files){if(!next.some(f=>f.name===file.name&&f.size===file.size&&f.lastModified===file.lastModified))next.push(file);}
+    if(savedImages.length+next.length>galleryLimit){toast.error('Choose up to 19 additional images per article.');return;}
+    setNewImages(next);
+  };
 
   const fetchContent = async () => {
     const { data, error } = await supabase
@@ -101,6 +115,14 @@ export default function ContentManager() {
         if(!thumbnailUrl)return;
       }
 
+      const additional_images=[...savedImages];
+      for(let i=0;i<newImages.length;i++){
+        setProgress('Uploading image '+(i+1)+' of '+newImages.length);
+        const image=newImages[i];
+        let url=uploadedImages.current.get(image);
+        if(!url){url=(await uploadFile(image,'images'))??undefined;if(!url)return;uploadedImages.current.set(image,url);}
+        additional_images.push(url);
+      }
       const tagsArray = tags.split(',').map(t => t.trim()).filter(Boolean);
 
       const values={
@@ -108,6 +130,7 @@ export default function ContentManager() {
         description: description || null,
         program_category: category,
         file_url: fileUrl,
+        additional_images,
         file_type: fileType,
         thumbnail_url: thumbnailUrl,
         tags: tagsArray,
@@ -127,12 +150,14 @@ export default function ContentManager() {
       toast.error('Unable to save content. Your changes have been kept.');
     } finally {
       saveLock.current=false;
+      setProgress('');
       setUploading(false);
     }
   };
 
   const resetForm = () => {
     setEditing(null);
+    setSavedImages([]);setNewImages([]);uploadedImages.current.clear();
     setTitle('');
     setDescription('');
     setCategory('Digital Skills');
@@ -167,7 +192,7 @@ export default function ContentManager() {
   };
 
   const startEdit=(item:ContentItem)=>{
-    setEditing(item);setTitle(item.title);setDescription(item.description??'');
+    setEditing(item);setSavedImages(item.additional_images??[]);setNewImages([]);uploadedImages.current.clear();setTitle(item.title);setDescription(item.description??'');
     const cat=resolveProgramCategory(item.program_category);
     setCategory(cat==='all'?'Digital Skills':cat);
     setFileType(item.file_type as FileType);setTags((item.tags??[]).join(', '));
@@ -244,6 +269,13 @@ export default function ContentManager() {
             </div>
           </div>
 
+          <section className="rounded-lg border border-border p-3 space-y-3">
+            <div><h4 className="font-heading font-semibold text-sm">Additional images ({savedImages.length+newImages.length}/{galleryLimit})</h4>
+            <p className="text-xs text-muted-foreground mt-1">Add several images at once. Your main file remains the article cover. Images appear in the order shown.</p></div>
+            <input type="file" multiple aria-label="Add multiple article images" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={e=>{addImages(Array.from(e.target.files??[]));e.target.value='';}} className="w-full min-w-0 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-2 file:font-semibold"/>
+            {!!savedImages.length&&<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">{savedImages.map((url,i)=><div key={url+i} className="relative rounded-md border border-border overflow-hidden"><img src={url} alt={'Saved image '+(i+1)} className="aspect-video w-full object-cover"/><button type="button" aria-label={'Remove saved image '+(i+1)} title="Remove image" onClick={()=>setSavedImages(prev=>prev.filter((_,j)=>j!==i))} className="absolute top-1 right-1 rounded bg-background p-2"><X size={14}/></button></div>)}</div>}
+            {!!newImages.length&&<ul className="space-y-1">{newImages.map((image,i)=><li key={image.name+i} className="flex items-center gap-2 rounded border border-border px-2 py-1"><Image size={16} className="shrink-0"/><span className="text-xs flex-1 min-w-0 break-all">{image.name}</span><button type="button" aria-label={'Remove '+image.name} onClick={()=>setNewImages(prev=>prev.filter((_,j)=>j!==i))} className="p-2"><X size={14}/></button></li>)}</ul>}
+          </section>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Publish Date</label>
@@ -259,7 +291,7 @@ export default function ContentManager() {
 
           <button type="submit" disabled={uploading || (!file && !editing)} className="btn-accent flex items-center gap-2">
             <Upload size={14} />
-            {uploading ? 'Saving...' : editing?'Save changes':'Upload & Save'}
+            {uploading ? (progress||'Saving...') : editing?'Save changes':'Upload & Save'}
           </button>
           </fieldset>
         </form>
@@ -301,7 +333,7 @@ export default function ContentManager() {
                   )}
                   <div className="absolute top-2 left-2 flex gap-1">
                     <span className="bg-card/80 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-heading text-foreground flex items-center gap-1">
-                      <Icon size={12} /> {item.file_type}
+                      <Icon size={12} /> {item.file_type}{item.additional_images?.length ? ' + '+item.additional_images.length+' images':''}
                     </span>
                   </div>
                   {!item.published && (

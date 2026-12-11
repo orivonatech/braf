@@ -21,7 +21,7 @@ export default function ProgramArticle(){
     retry:false,
     queryFn:async()=>{
       const {data,error}=await supabase.from('program_content')
-        .select('id,title,description,program_category,file_url,file_type,tags,publish_date')
+        .select('id,title,description,program_category,file_url,file_type,tags,publish_date,additional_images')
         .eq('id',id!).eq('published',true).maybeSingle();
       if(error)throw error;
       return data;
@@ -64,6 +64,7 @@ export default function ProgramArticle(){
           {item.file_type==='video'?<video src={item.file_url} controls playsInline preload="metadata" className="w-full max-h-[70dvh] rounded-lg object-contain bg-black"/>
             :<img src={item.file_url} alt={item.title} className="block w-full h-auto rounded-lg object-contain"/>}
           {item.description&&<div className="max-w-prose mx-auto mt-6 sm:mt-8 text-base sm:text-lg leading-relaxed whitespace-pre-wrap break-words text-foreground text-justify [text-justify:inter-word] hyphens-auto">{item.description}</div>}
+          {!!item.additional_images?.length&&<section aria-label="Article image gallery" className="mt-8 sm:mt-10 space-y-4"><h2 className="font-heading text-xl font-semibold border-b border-border pb-3">Gallery</h2><div className="space-y-4">{item.additional_images.map((url,i)=><figure key={url+i}><img src={url} loading="lazy" alt={item.title+' — image '+(i+2)} className="block w-full h-auto rounded-lg object-contain"/><figcaption className="sr-only">Image {i+2} of {item.additional_images.length+1}</figcaption></figure>)}</div></section>}
           {!!item.tags?.length&&<div className="max-w-prose mx-auto mt-6 flex flex-wrap gap-2">{item.tags.map((tag,i)=><span key={i} className="rounded-md bg-card border border-border px-2 py-1 text-xs">{tag}</span>)}</div>}
           <div className="mt-8 border-t border-border pt-4"><Link to={back} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11"><ArrowLeft size={16}/>Back to {category==='all'?'programs':categoryName}</Link></div>
         </article>}
