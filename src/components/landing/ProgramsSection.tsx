@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
+import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
-import { Film, Image, Sparkles, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
+import { ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
+import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory, programLink, type ProgramCategory } from '@/lib/programLinks';
 
 interface ContentItem {
   id: string;
@@ -16,14 +17,9 @@ interface ContentItem {
   file_url: string;
   file_type: string;
   thumbnail_url: string | null;
+  tags?: string[] | null;
 }
 
-const fileTypeIcons: Record<string, React.ElementType> = {
-  video: Film,
-  image: Image,
-  gif: Sparkles,
-  sticker: Sparkles,
-};
 
 const categoryColors: Record<string, string> = {
   'Digital Skills': '#3B82F6',
@@ -107,7 +103,7 @@ export default function ProgramsSection() {
     const fetchContent = async () => {
       const { data } = await supabase
         .from('program_content')
-        .select('id, title, description, program_category, file_url, file_type, thumbnail_url')
+        .select('id, title, description, program_category, file_url, file_type, thumbnail_url,tags')
         .eq('published', true)
         .order('publish_date', { ascending: false })
         .limit(1000);
@@ -216,43 +212,15 @@ export default function ProgramsSection() {
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filtered.slice(0, 6).map((item, i) => {
-              const Icon = fileTypeIcons[item.file_type] || Image;
-              return (
-                <motion.div
-                  key={item.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.05 }}
-                  className="braf-card overflow-hidden group"
-                >
-                  <div className="aspect-video bg-muted/20 relative overflow-hidden">
-                    {item.file_type === 'video' ? (
-                      <video src={item.file_url} className="w-full h-full object-cover" muted />
-                    ) : (
-                      <img src={item.thumbnail_url || item.file_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                    )}
-                    <span className="absolute top-2 left-2 bg-card/80 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-heading text-foreground flex items-center gap-1">
-                      <Icon size={12} /> {item.file_type}
-                    </span>
-                  </div>
-                  <div className="p-4">
-                    <h3 className="font-heading font-semibold text-foreground text-sm">{item.title}</h3>
-                    {item.description && (
-                      <p className="text-xs text-muted-foreground mt-1 line-clamp-2">{item.description}</p>
-                    )}
-                  </div>
-                </motion.div>
-              );
-            })}
+            {filtered.slice(0,6).map(item=><ProgramContentCard key={item.id} item={item} categoryName={settings.name(activeCategory)}/>)}
           </div>
         )}
 
-        <div className="text-center mt-5">
-          <Link to="/programs" className="btn-accent inline-flex items-center gap-2">
-            View All Programs <ArrowRight size={14} />
+        <div className="flex flex-wrap justify-center items-center gap-3 mt-5">
+          <Link to={programLink(activeCategory as ProgramCategory)} className="btn-accent inline-flex items-center gap-2">
+            Read more about {settings.name(activeCategory)} <ArrowRight size={14} />
           </Link>
+          <Link to="/programs" className="text-sm font-semibold text-primary hover:underline">View All Programs</Link>
         </div>
       </div>
     </section>

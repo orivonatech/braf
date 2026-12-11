@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
+import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
-import { Film, Image, Sparkles, ArrowLeft, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Calendar, Clock } from 'lucide-react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
@@ -22,12 +23,6 @@ interface ContentItem {
   publish_date: string;
 }
 
-const fileTypeIcons: Record<string, React.ElementType> = {
-  video: Film,
-  image: Image,
-  gif: Sparkles,
-  sticker: Sparkles,
-};
 
 const categoryDescriptions: Record<string, { headline: string; body: string }> = {
   'STEM': {
@@ -114,7 +109,6 @@ export default function Programs() {
     if (category === 'all') next.delete('category'); else next.set('category', category);
     setSearchParams(next);
   };
-  const [selectedItem, setSelectedItem] = useState<ContentItem | null>(null);
 
   useEffect(() => {
     const fetchContent = async () => {
@@ -237,83 +231,11 @@ export default function Programs() {
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filtered.map((item, i) => {
-                const Icon = fileTypeIcons[item.file_type] || Image;
-                return (
-                  <motion.div
-                    key={item.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.05 }}
-                    className="braf-card overflow-hidden cursor-pointer hover:border-accent transition-all group"
-                    onClick={() => setSelectedItem(item)}
-                  >
-                    <div className="aspect-video bg-muted/20 relative overflow-hidden">
-                      {item.file_type === 'video' ? (
-                        <video src={item.file_url} className="w-full h-full object-cover" muted />
-                      ) : (
-                        <img src={item.thumbnail_url || item.file_url} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                      )}
-                      <span className="absolute top-2 left-2 bg-card/80 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-heading text-foreground flex items-center gap-1">
-                        <Icon size={12} /> {item.file_type}
-                      </span>
-                    </div>
-                    <div className="p-4">
-                      <span className="text-xs text-accent font-heading font-semibold">{item.program_category}</span>
-                      <h3 className="font-heading font-semibold text-foreground mt-1">{item.title}</h3>
-                      {item.description && (
-                        <p className="text-sm text-muted-foreground mt-1 line-clamp-2">{item.description}</p>
-                      )}
-                      {item.tags && item.tags.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-3">
-                          {item.tags.map(tag => (
-                            <span key={tag} className="text-[10px] bg-accent/10 text-accent px-1.5 py-0.5 rounded">{tag}</span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                );
-              })}
+              {filtered.map(item=><ProgramContentCard key={item.id} item={item} categoryName={settings.name(resolveProgramCategory(item.program_category)==='all'?item.program_category:resolveProgramCategory(item.program_category))}/>)}
             </div>
           )}
         </div>
       </div>
-
-      {/* Lightbox Modal */}
-      {selectedItem && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 backdrop-blur-sm p-4" onClick={() => setSelectedItem(null)}>
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="bg-card rounded-2xl max-w-4xl w-full max-h-[90dvh] overflow-y-auto"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="relative">
-              {selectedItem.file_type === 'video' ? (
-                <video src={selectedItem.file_url} controls autoPlay className="w-full rounded-t-2xl max-h-[60vh] object-contain bg-black" />
-              ) : (
-                <img src={selectedItem.file_url} alt={selectedItem.title} className="w-full rounded-t-2xl max-h-[60vh] object-contain bg-black" />
-              )}
-            </div>
-            <div className="p-4">
-              <span className="text-xs text-accent font-heading font-semibold">{selectedItem.program_category}</span>
-              <h2 className="text-xl font-heading font-bold text-foreground mt-1">{selectedItem.title}</h2>
-              {selectedItem.description && (
-                <p className="text-muted-foreground font-body mt-2">{selectedItem.description}</p>
-              )}
-              {selectedItem.tags && selectedItem.tags.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-4">
-                  {selectedItem.tags.map(tag => (
-                    <span key={tag} className="text-xs bg-accent/10 text-accent px-2 py-0.5 rounded">{tag}</span>
-                  ))}
-                </div>
-              )}
-              <button onClick={() => setSelectedItem(null)} className="mt-6 btn-accent text-sm">Close</button>
-            </div>
-          </motion.div>
-        </div>
-      )}
 
       <Footer />
     </>
