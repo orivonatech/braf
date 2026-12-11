@@ -53,7 +53,7 @@ export default function Footer() {
               <img src={brafLogo} alt="" className="h-11 w-11 shrink-0 rounded-md object-contain bg-white/95 p-0.5" />
               <span className="font-heading text-lg font-bold"><span className="text-accent">B</span>RAF Ltd</span>
             </Link>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-white font-body">Helping young people in Rwanda discover their abilities, build practical skills and prepare for future opportunities.</p>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-white font-body public-prose">Helping young people in Rwanda discover their abilities, build practical skills and prepare for future opportunities.</p>
             <nav aria-label="Social media" className="flex flex-wrap gap-1 mt-2 -ml-1">
               {socialLinks.map(({ label, href, icon: Icon, brand }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label + ' (opens in a new tab)'} title={label} className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827] group">

@@ -61,7 +61,7 @@ export default function HeroSection(){
       <div role={current?'group':undefined} aria-roledescription={current?'slide':undefined} aria-label={current?(index+1)+' of '+slides.length:undefined} aria-live={current?(playing?'off':'polite'):undefined} onFocusCapture={current?()=>setContentFocused(true):undefined} onBlurCapture={current?e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setContentFocused(false);}:undefined} className={'space-y-3 '+(current?'motion-safe:animate-[hero-reveal_450ms_ease-out]':'')}>
        <p className="text-sm font-semibold text-amber-300">{item.kicker}</p>
        {current?<h1 className={headingClass}>{item.title}</h1>:<div className={headingClass}>{item.title}</div>}
-       <p className="text-base sm:text-lg leading-relaxed text-white max-w-2xl break-words">{item.description}</p>
+       <p className="text-base sm:text-lg leading-relaxed text-white max-w-2xl break-words public-prose">{item.description}</p>
        <div className="flex flex-wrap gap-2 pt-1">
         {current?<Link to={item.to} className={actionClass+' hover:opacity-90'}>{item.action}<ArrowRight size={17}/></Link>:<span className={actionClass}>{item.action}<ArrowRight size={17}/></span>}
         {index===0&&(current?<Link to="/#assessment" className={secondaryClass+' hover:bg-white/10'}>Try free assessment</Link>:<span className={secondaryClass}>Try free assessment</span>)}

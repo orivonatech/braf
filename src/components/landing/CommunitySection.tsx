@@ -28,7 +28,7 @@ export default function CommunitySection(){
      <div className="aspect-[16/9] max-h-44 overflow-hidden"><img src={item.image} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-[1.025]"/></div>
      <div className="p-4 flex flex-col flex-1 gap-2">
       <div className="flex items-center gap-3"><span className="shrink-0 w-9 h-9 rounded-full bg-accent/15 text-foreground grid place-items-center"><item.icon size={20} aria-hidden="true"/></span><div className="min-w-0"><h3 className="font-heading font-semibold text-base text-foreground">{item.title}</h3><p className="text-xs text-muted-foreground">{item.role}</p></div></div>
-      <p className="text-sm text-muted-foreground leading-relaxed flex-1">{item.description}</p>
+      <p className="text-sm text-muted-foreground leading-relaxed flex-1 public-prose">{item.description}</p>
       <Link to={item.to} className="border-t border-border pt-2 inline-flex items-center gap-2 text-sm text-primary font-semibold hover:underline">{item.label}<ArrowRight size={15} aria-hidden="true"/></Link>
      </div>
     </motion.article>)}

@@ -289,3 +289,12 @@ html.braf-public-scroll .brand-chrome .container { width: 100%; max-width: 1280p
 .braf-assessment-range::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: hsl(var(--accent)); border: 1px solid hsl(var(--accent-foreground) / .2); }
 .braf-assessment-range:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 4px; }
 .braf-assessment-range:disabled { opacity: .6; cursor: not-allowed; }
+
+/* Justified reading copy, without changing headings, labels, or navigation. */
+.public-prose, .public-prose > p {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}

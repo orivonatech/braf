@@ -7,6 +7,8 @@ describe('BRAF mission and vision',()=>{
   render(<FeaturesSection/>);
   const section=screen.getByRole('region',{name:'About BRAF Ltd'});
   expect(section).toHaveAttribute('id','features');
+  expect(section.querySelectorAll('.public-prose')).toHaveLength(5);
+  expect(within(section).getByRole('heading',{name:'About BRAF Ltd'})).not.toHaveClass('public-prose');
   expect(within(section).getByRole('region',{name:'Our Mission'})).toHaveTextContent('discover, develop and apply their talents');
   expect(within(section).getByRole('region',{name:'Our Vision'})).toHaveTextContent("Rwanda's social and economic development");
  });

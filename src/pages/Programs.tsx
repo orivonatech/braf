@@ -54,7 +54,7 @@ export default function Programs() {
       <Navbar />
       <main className="public-motion public-page-entry bg-background public-inner-page program-catalog">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1">Explore our {CATEGORIES.length} talent development programs. Compare their objectives, practical learning areas and potential future pathways to find a direction that matches your interests.</p></header>
+          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1 public-prose">Explore our {CATEGORIES.length} talent development programs. Compare their objectives, practical learning areas and potential future pathways to find a direction that matches your interests.</p></header>
           <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
             <ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>
             <div className="min-w-0 space-y-3">

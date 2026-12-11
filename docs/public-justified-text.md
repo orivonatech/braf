@@ -1,0 +1,3 @@
+# Public text alignment
+
+The public-prose class justifies long descriptive paragraphs with a natural final line, optional browser hyphenation and long-word wrapping. Applied to About, Mission and Vision, program information and descriptions, articles, development journey, community cards, partnerships, project descriptions, module summaries, enrollment introduction, legal paragraphs, slideshow descriptions and footer introduction. Short centered subtitles, headings, statistics, navigation, labels and actions retain their existing alignment. Private learning and admin workspaces are unchanged. No copy or database changes. Browser typography review at narrow widths remains necessary.
