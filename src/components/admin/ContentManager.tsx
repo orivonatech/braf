@@ -160,8 +160,8 @@ export default function ContentManager() {
     : 'image/jpeg,image/png,image/gif,image/webp,image/bmp,image/tiff,image/avif,image/heic,image/heif';
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading font-bold text-foreground text-lg">Program Content</h3>
         <button onClick={() => setShowForm(!showForm)} className="btn-accent text-sm flex items-center gap-2">
           {showForm ? <X size={14} /> : <Plus size={14} />}
@@ -171,8 +171,8 @@ export default function ContentManager() {
 
       {/* Add Form */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="braf-card p-6 space-y-4">
-          <div className="grid sm:grid-cols-2 gap-4">
+        <form onSubmit={handleSubmit} className="braf-card p-3 sm:p-4 space-y-3">
+          <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Title *</label>
               <input type="text" required value={title} onChange={e => setTitle(e.target.value)}
@@ -193,7 +193,7 @@ export default function ContentManager() {
               className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">File Type *</label>
               <select value={fileType} onChange={e => setFileType(e.target.value as FileType)}
@@ -208,20 +208,20 @@ export default function ContentManager() {
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">File *</label>
               <input type="file" required accept={acceptTypes} onChange={e => setFile(e.target.files?.[0] || null)}
-                className="w-full text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-1.5 file:text-sm file:text-accent file:font-semibold" />
+                className="w-full min-w-0 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-1.5 file:text-sm file:text-accent file:font-semibold" />
             </div>
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Thumbnail</label>
               <input type="file" accept="image/*" onChange={e => setThumbnail(e.target.files?.[0] || null)}
-                className="w-full text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-1.5 file:text-sm file:text-accent file:font-semibold" />
+                className="w-full min-w-0 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-1.5 file:text-sm file:text-accent file:font-semibold" />
             </div>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
+          <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Publish Date</label>
               <input type="datetime-local" value={publishDate} onChange={e => setPublishDate(e.target.value)}
@@ -263,7 +263,7 @@ export default function ContentManager() {
       ) : filtered.length === 0 ? (
         <p className="text-center text-muted-foreground text-sm py-8">No content yet. Click "Add Content" to get started.</p>
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
           {filtered.map(item => {
             const Icon = fileTypeIcons[item.file_type as FileType] || Image;
             return (
@@ -284,7 +284,7 @@ export default function ContentManager() {
                     <span className="absolute top-2 right-2 bg-secondary text-secondary-foreground px-2 py-0.5 rounded text-xs font-heading font-semibold">Draft</span>
                   )}
                 </div>
-                <div className="p-4">
+                <div className="p-3">
                   <h4 className="font-heading font-semibold text-foreground text-sm truncate">{item.title}</h4>
                   <p className="text-xs text-muted-foreground mt-1">{item.program_category}</p>
                   {item.tags && item.tags.length > 0 && (
@@ -294,11 +294,11 @@ export default function ContentManager() {
                       ))}
                     </div>
                   )}
-                  <div className="flex items-center gap-2 mt-3">
-                    <button onClick={() => togglePublish(item.id, item.published)} className="text-muted-foreground hover:text-foreground transition-colors" title={item.published ? 'Unpublish' : 'Publish'}>
+                  <div className="flex items-center gap-2 mt-2">
+                    <button onClick={() => togglePublish(item.id, item.published)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.published ? "Unpublish" : "Publish"} title={item.published ? 'Unpublish' : 'Publish'}>
                       {item.published ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
-                    <button onClick={() => deleteItem(item.id)} className="text-muted-foreground hover:text-destructive transition-colors" title="Delete">
+                    <button onClick={() => deleteItem(item.id)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete" title="Delete">
                       <Trash2 size={14} />
                     </button>
                   </div>

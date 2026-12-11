@@ -70,43 +70,43 @@ export default function UserManager() {
   const rejected = profiles.filter(p => p.status === 'rejected');
 
   const Row = ({ p, actions }: { p: ProfileRow; actions: React.ReactNode }) => (
-    <div className="flex items-center justify-between gap-3 bg-background border border-border rounded-xl p-4">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-background border border-border rounded-lg px-3 py-2">
       <div className="min-w-0">
         <p className="font-heading font-semibold text-foreground truncate">{p.full_name || 'Unnamed'}</p>
-        <p className="text-xs text-muted-foreground truncate">
+        <p className="text-xs text-muted-foreground break-words">
           {[p.talent_category, p.location, p.phone].filter(Boolean).join(' · ') || '—'}
         </p>
         <p className="text-[11px] text-muted-foreground mt-0.5">Joined {new Date(p.created_at).toLocaleDateString()}</p>
       </div>
-      <div className="flex items-center gap-2 shrink-0">{actions}</div>
+      <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>
     </div>
   );
 
   const ActionBtn = ({ onClick, disabled, className, children }: { onClick: () => void; disabled: boolean; className: string; children: React.ReactNode }) => (
-    <button onClick={onClick} disabled={disabled} className={`text-xs px-3 py-1.5 rounded-full font-heading font-semibold flex items-center gap-1 disabled:opacity-50 transition-colors ${className}`}>
+    <button onClick={onClick} disabled={disabled} className={`text-xs px-3 min-h-10 sm:min-h-9 rounded-md font-heading font-semibold flex items-center gap-1 disabled:opacity-50 transition-colors ${className}`}>
       {disabled ? <Loader2 size={12} className="animate-spin" /> : children}
     </button>
   );
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-3">
       <div>
-        <h2 className="font-heading font-bold text-xl text-foreground">Member Management</h2>
+        <h2 className="font-heading font-bold text-lg text-foreground">Member Management</h2>
         <p className="text-sm text-muted-foreground">Approve pending registrations and manage approved members.</p>
       </div>
 
       {error && <div className="bg-destructive/10 text-destructive text-sm rounded-lg p-3">{error}</div>}
 
       {/* Pending */}
-      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-6">
-        <h3 className="font-heading font-semibold text-foreground mb-4 flex items-center gap-2">
+      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-3 sm:p-4">
+        <h3 className="font-heading font-semibold text-foreground mb-2 flex items-center gap-2">
           <Clock size={16} className="text-yellow-500" /> Pending Approval
           <span className="text-xs px-2 py-0.5 rounded-full bg-yellow-500/15 text-yellow-600 dark:text-yellow-400">{pending.length}</span>
         </h3>
         {pending.length === 0 ? (
           <p className="text-sm text-muted-foreground">No pending registrations.</p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {pending.map(p => (
               <Row key={p.id} p={p} actions={
                 <>
@@ -124,15 +124,15 @@ export default function UserManager() {
       </motion.section>
 
       {/* Approved */}
-      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="braf-card p-6">
-        <h3 className="font-heading font-semibold text-foreground mb-4 flex items-center gap-2">
+      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="braf-card p-3 sm:p-4">
+        <h3 className="font-heading font-semibold text-foreground mb-2 flex items-center gap-2">
           <UserCheck size={16} className="text-green-500" /> Approved Members
           <span className="text-xs px-2 py-0.5 rounded-full bg-green-500/15 text-green-600 dark:text-green-400">{approved.length}</span>
         </h3>
         {approved.length === 0 ? (
           <p className="text-sm text-muted-foreground">No approved members yet.</p>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {approved.map(p => (
               <Row key={p.id} p={p} actions={
                 <ActionBtn onClick={() => setStatus(p, 'pending')} disabled={busyId === p.id} className="bg-muted text-muted-foreground hover:text-foreground">
@@ -146,12 +146,12 @@ export default function UserManager() {
 
       {/* Rejected */}
       {rejected.length > 0 && (
-        <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="braf-card p-6">
-          <h3 className="font-heading font-semibold text-foreground mb-4 flex items-center gap-2">
+        <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="braf-card p-3 sm:p-4">
+          <h3 className="font-heading font-semibold text-foreground mb-2 flex items-center gap-2">
             <X size={16} className="text-destructive" /> Rejected
             <span className="text-xs px-2 py-0.5 rounded-full bg-destructive/10 text-destructive">{rejected.length}</span>
           </h3>
-          <div className="space-y-3">
+          <div className="space-y-2">
             {rejected.map(p => (
               <Row key={p.id} p={p} actions={
                 <ActionBtn onClick={() => setStatus(p, 'approved')} disabled={busyId === p.id} className="bg-green-500/15 text-green-600 dark:text-green-400 hover:bg-green-500/25">

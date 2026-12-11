@@ -173,3 +173,18 @@
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
 }
+
+/* Workspaces prioritize stable, dense controls rather than decorative card motion. */
+.workspace-compact .braf-card { border: 1px solid hsl(var(--border)); border-radius: .75rem; box-shadow: 0 1px 3px rgb(0 0 0 / .04); transition: none; }
+.workspace-compact .braf-card:hover { transform: none; box-shadow: 0 1px 3px rgb(0 0 0 / .04); }
+.workspace-compact .btn-accent { padding: .55rem 1rem; min-height: 2.5rem; font-size: .875rem; }
+.workspace-compact .btn-accent:hover { transform: none; }
+.workspace-compact input:not([type=checkbox]):not([type=radio]):not([type=range]), .workspace-compact select, .workspace-compact textarea { max-width: 100%; }
+@media (max-width: 639px) {
+  .workspace-compact input:not([type=checkbox]):not([type=radio]):not([type=range]), .workspace-compact select, .workspace-compact textarea { font-size: 16px; }
+  .workspace-compact .btn-accent { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-float, .animate-float-slow, .mesh-gradient { animation: none; }
+  .braf-card, .btn-accent, .btn-ghost-white { transition: none; }
+}

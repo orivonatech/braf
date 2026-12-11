@@ -9,8 +9,8 @@ import { projectQueryKey } from '@/components/landing/ProjectsSection';
 import { calculateTIS, getTier } from '@/lib/tis';
 
 const fieldClass = 'w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
-const panelClass = 'braf-card p-4 sm:p-6 space-y-4';
-const secondaryButton = 'rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-muted disabled:opacity-50';
+const panelClass = 'braf-card p-3 sm:p-4 space-y-3';
+const secondaryButton = 'rounded-lg border border-border px-3 py-2 min-h-10 sm:min-h-9 text-sm font-semibold hover:bg-muted/10 disabled:opacity-50';
 type Project = Pick<Tables<'projects'>,'id'|'title'|'description'|'category'|'status'|'created_at'|'updated_at'>;
 const projectFields = 'id,title,description,category,status,created_at,updated_at' as const;
 const emptyProject = { title: '', description: '', category: '', status: 'draft' as Project['status'] };
@@ -43,8 +43,8 @@ function WebsiteEditor() {
     <h3 className="font-heading font-semibold text-lg">Website settings</h3>
     <p className="text-sm text-muted-foreground">Saved changes appear on the public homepage and contact footer.</p>
     <label className="block text-sm font-medium">Homepage headline<input className={fieldClass} value={current.hero_title} onChange={e=>update('hero_title',e.target.value)} required maxLength={160}/></label>
-    <label className="block text-sm font-medium">Homepage description<textarea className={fieldClass} rows={4} value={current.hero_description} onChange={e=>update('hero_description',e.target.value)} required maxLength={600}/></label>
-    <div className="grid sm:grid-cols-2 gap-3">
+    <label className="block text-sm font-medium">Homepage description<textarea className={fieldClass} rows={3} value={current.hero_description} onChange={e=>update('hero_description',e.target.value)} required maxLength={600}/></label>
+    <div className="grid sm:grid-cols-2 gap-2 sm:gap-3">
       <label className="block text-sm font-medium">Contact location<input className={fieldClass} value={current.contact_location} onChange={e=>update('contact_location',e.target.value)} required maxLength={160}/></label>
       <label className="block text-sm font-medium">Email<input type="email" className={fieldClass} value={current.contact_email} onChange={e=>update('contact_email',e.target.value)} required maxLength={254}/></label>
       <label className="block text-sm font-medium">Phone<input className={fieldClass} value={current.contact_phone} onChange={e=>update('contact_phone',e.target.value)} required maxLength={40}/></label>
@@ -81,14 +81,14 @@ function ProjectManager() {
     } catch {toast.error('Unable to save project. Please try again.');}
     finally{lock.current=false;setSaving(false);}
   }
-  return <div className="space-y-4">
+  return <div className="space-y-3">
     <form className={panelClass} onSubmit={save}>
       <h3 className="font-heading font-semibold text-lg">{editing?'Edit project':'Create project'}</h3>
-      <div className="grid sm:grid-cols-2 gap-3">
+      <div className="grid sm:grid-cols-2 gap-2 sm:gap-3">
         <label className="block text-sm font-medium">Project name<input required maxLength={160} className={fieldClass} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
         <label className="block text-sm font-medium">Category<input required maxLength={100} className={fieldClass} value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/></label>
       </div>
-      <label className="block text-sm font-medium">Description<textarea required maxLength={2000} rows={4} className={fieldClass} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+      <label className="block text-sm font-medium">Description<textarea required maxLength={2000} rows={3} className={fieldClass} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
       <label className="block text-sm font-medium">Status<select className={fieldClass} value={form.status} onChange={e=>setForm({...form,status:e.target.value as Project['status']})}><option value="draft">Draft — private</option><option value="published">Published — public</option><option value="archived">Archived — private</option></select></label>
       <div className="flex flex-wrap gap-2"><button type="submit" className="btn-accent inline-flex gap-2 items-center disabled:opacity-50" disabled={saving}><Plus size={16}/>{saving?'Saving…':editing?'Save project':'Create project'}</button>{editing && <button type="button" className={secondaryButton} onClick={reset} disabled={saving}>Cancel</button>}</div>
     </form>
@@ -131,13 +131,13 @@ function AssessmentManager() {
     }catch{toast.error('Unable to record assessment. Please try again.');}
     finally{lock.current=false;setSaving(false);}
   }
-  return <div className="space-y-4"><form className={panelClass} onSubmit={save}>
+  return <div className="space-y-3"><form className={panelClass} onSubmit={save}>
     <h3 className="font-heading font-semibold text-lg">Record member assessment</h3>
     <p className="text-sm text-muted-foreground">Select an approved member and enter the four assessed scores. The final score and tier are calculated by the database.</p>
     {members.isError?<p role="alert">Unable to load members. <button type="button" className={secondaryButton} onClick={()=>members.refetch()}>Retry</button></p>:null}
     <label className="block text-sm font-medium">Approved member<select required disabled={saving||members.isLoading} className={fieldClass} value={member} onChange={e=>changeMember(e.target.value)}><option value="">{members.isLoading?'Loading members…':'Select member'}</option>{members.data?.map(m=><option key={m.user_id} value={m.user_id}>{m.full_name || 'Unnamed member'}{m.location?' — '+m.location:''} ({m.user_id.slice(0,8)})</option>)}</select></label>
     {!members.isLoading&&!members.isError&&!members.data?.length&&<p className="text-sm text-muted-foreground">Approve a member before recording an assessment.</p>}
-    <div className="grid sm:grid-cols-2 gap-3">{scoreLabels.map((label,i)=><label key={label} className="block text-sm font-medium">{label} (0–100)<input className={fieldClass} type="number" min={0} max={100} step={1} required disabled={saving} value={Number.isFinite(scores[i])?scores[i]:''} onChange={e=>changeScore(i,e.target.valueAsNumber)}/></label>)}</div>
+    <div className="grid sm:grid-cols-2 gap-2 sm:gap-3">{scoreLabels.map((label,i)=><label key={label} className="block text-sm font-medium">{label} (0–100)<input className={fieldClass} type="number" min={0} max={100} step={1} required disabled={saving} value={Number.isFinite(scores[i])?scores[i]:''} onChange={e=>changeScore(i,e.target.valueAsNumber)}/></label>)}</div>
     <p className="text-sm font-medium">Calculated score: {Number.isFinite(score)?score.toFixed(2):'—'} · {Number.isFinite(score)?getTier(score).label:'—'}</p>
     <button className="btn-accent inline-flex items-center gap-2 disabled:opacity-50" disabled={saving||!member||scores.some(v=>!Number.isInteger(v)||v<0||v>100)}><ClipboardCheck size={16}/>{saving?'Recording…':'Record assessment'}</button>
   </form>{member&&<section className={panelClass}><h3 className="font-heading font-semibold">Assessment history</h3>
@@ -147,9 +147,9 @@ function AssessmentManager() {
 export default function PlatformManager() {
   const [section,setSection]=useState<'website'|'projects'|'assessments'>('website');
   const tabs=[{id:'website',label:'Website',icon:Globe},{id:'projects',label:'Projects',icon:FolderKanban},{id:'assessments',label:'Assessments',icon:ClipboardCheck}] as const;
-  return <section className="space-y-4 max-w-4xl mx-auto">
-    <div><h2 className="font-heading font-bold text-2xl">Platform management</h2><p className="text-sm text-muted-foreground">Manage public content, projects and member assessments.</p></div>
-    <nav className="flex flex-wrap gap-2" aria-label="Platform management">{tabs.map(t=><button key={t.id} type="button" aria-pressed={section===t.id} onClick={()=>setSection(t.id)} className={secondaryButton+' inline-flex gap-2 items-center '+(section===t.id?'bg-accent text-accent-foreground':'')}><t.icon size={16}/>{t.label}</button>)}</nav>
+  return <section className="space-y-3 min-w-0">
+    <div><h2 className="font-heading font-bold text-lg">Platform management</h2><p className="text-sm text-muted-foreground">Manage public content, projects and member assessments.</p></div>
+    <nav className="flex flex-wrap gap-1.5" aria-label="Platform management">{tabs.map(t=><button key={t.id} type="button" aria-pressed={section===t.id} onClick={()=>setSection(t.id)} className={secondaryButton+' inline-flex gap-2 items-center '+(section===t.id?'bg-accent text-accent-foreground':'')}><t.icon size={16}/>{t.label}</button>)}</nav>
     {section==='website'?<WebsiteEditor/>:section==='projects'?<ProjectManager/>:<AssessmentManager/>}
   </section>;
 }

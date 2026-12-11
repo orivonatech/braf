@@ -5,7 +5,7 @@ import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
 export default function HeroSection() {
   const { data = defaultSiteSettings } = useSiteSettings();
   return (
-    <section id="home" className="relative min-h-screen flex items-center overflow-hidden">
+    <section id="home" className="relative min-h-[min(44rem,100svh)] flex items-center overflow-hidden">
       {/* Background image with overlay */}
       <div className="absolute inset-0">
         <img src={heroBg} alt="" className="w-full h-full object-cover" />
@@ -20,14 +20,14 @@ export default function HeroSection() {
         <div className="absolute top-[60%] right-[10%] w-20 h-20 rounded-full border border-accent/30 animate-float" style={{ animationDelay: '2s' }} />
       </div>
 
-      <div className="container mx-auto px-4 pt-24 pb-16 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <div className="container mx-auto px-4 pt-24 pb-10 md:pb-12 relative z-10">
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-10 items-center">
           <div>
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="font-heading text-4xl md:text-5xl lg:text-[56px] font-bold text-primary-foreground leading-tight"
+              className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-[52px] font-bold text-primary-foreground leading-tight"
             >
               {data.hero_title}
             </motion.h1>
@@ -35,7 +35,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
-              className="mt-6 text-lg font-body text-primary-foreground/70 max-w-lg"
+              className="mt-4 text-base md:text-lg font-body text-primary-foreground/70 max-w-lg"
             >
               {data.hero_description}
             </motion.p>
@@ -43,7 +43,7 @@ export default function HeroSection() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.4 }}
-              className="mt-8 flex flex-wrap gap-4"
+              className="mt-6 flex flex-wrap gap-3"
             >
               <a href="#assessment" className="btn-accent">Start Talent Assessment</a>
               <a href="#solution" className="btn-ghost-white">Learn How It Works</a>

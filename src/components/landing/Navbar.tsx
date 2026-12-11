@@ -29,7 +29,7 @@ export default function Navbar() {
           <span className="font-heading text-xl font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</span>
         </Link>
 
-        <div className="hidden md:flex items-center gap-6">
+        <div className="hidden lg:flex items-center gap-4 xl:gap-6">
           {navLinks.map(l => (
             <button key={l.label} onClick={() => scrollTo(l.href)} className="text-sm font-body text-muted-foreground hover:text-foreground transition-colors">
               {l.label}
@@ -39,7 +39,7 @@ export default function Navbar() {
           <Link to="/dashboard" className="text-sm font-body text-muted-foreground hover:text-foreground transition-colors border border-border rounded-lg px-5 py-2">Admin Dashboard</Link>
         </div>
 
-        <button className="md:hidden text-foreground" onClick={() => setOpen(!open)}>
+        <button type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-foreground" onClick={() => setOpen(!open)}>
           {open ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
@@ -50,11 +50,11 @@ export default function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="md:hidden overflow-hidden bg-background border-b border-border"
+            className="lg:hidden overflow-hidden bg-background border-b border-border"
           >
-            <div className="flex flex-col gap-3 px-4 py-4">
+            <div className="flex flex-col gap-2 px-4 py-3">
               {navLinks.map(l => (
-                <button key={l.label} onClick={() => scrollTo(l.href)} className="text-sm font-body text-muted-foreground text-left">
+                <button key={l.label} onClick={() => scrollTo(l.href)} className="min-h-10 text-sm font-body text-muted-foreground text-left">
                   {l.label}
                 </button>
               ))}

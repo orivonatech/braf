@@ -148,19 +148,19 @@ export default function Dashboard() {
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-8 max-w-md w-full text-center">
-          <div className={`w-14 h-14 rounded-full flex items-center justify-center mx-auto ${rejected ? 'bg-destructive/10' : 'bg-yellow-500/15'}`}>
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-5 sm:p-6 max-w-sm w-full text-center">
+          <div className={`w-11 h-11 rounded-full flex items-center justify-center mx-auto ${rejected ? 'bg-destructive/10' : 'bg-yellow-500/15'}`}>
             {rejected ? <AlertCircle className="text-destructive" /> : <Clock className="text-yellow-500" />}
           </div>
-          <h1 className="font-heading font-bold text-xl text-foreground mt-4">
+          <h1 className="font-heading font-bold text-lg text-foreground mt-3">
             {rejected ? 'Registration Not Approved' : 'Awaiting Approval'}
           </h1>
           <p className="text-sm text-muted-foreground mt-2">
             {rejected
               ? 'Your registration was not approved. Please contact the BRAF team if you believe this is a mistake.'
-              : `Thanks for registering${profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. You'll be able to sign in once approved.`}
+              : `Thanks for registering${profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. Your dashboard will be available once approved.`}
           </p>
-          <button onClick={signOut} className="btn-accent mt-6 w-full flex items-center justify-center gap-2">
+          <button onClick={signOut} className="btn-accent mt-4 w-full flex items-center justify-center gap-2">
             <LogOut size={16} /> Sign Out
           </button>
         </motion.div>
@@ -190,28 +190,28 @@ export default function Dashboard() {
     : ['Beginner Foundations Course', 'Practice Challenges', 'Find a Mentor'];
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background workspace-compact">
       {/* Top nav */}
-      <nav className="sticky top-0 z-40 bg-card border-b border-border px-4 py-3">
-        <div className="container mx-auto flex flex-wrap items-center justify-between gap-3">
+      <nav className="sticky top-0 z-40 bg-card border-b border-border px-3 sm:px-4 py-2">
+        <div className="w-full max-w-screen-2xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <span className="font-heading font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</span>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="contents">
             {isAdmin && (
-              <div className="flex flex-wrap gap-1">
-                <button onClick={() => setActiveTab('overview')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Overview</button>
-                <button onClick={() => setActiveTab('users')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Users size={12} /> Members</button>
-                <button onClick={() => setActiveTab('content')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Shield size={12} /> Content</button>
-                <button onClick={() => setActiveTab('platform')} className={`text-xs px-3 py-1 rounded-full font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Platform</button>
+              <div className="flex order-last w-full md:order-none md:w-auto min-w-0 overflow-x-auto gap-1 pb-0.5" role="group" aria-label="Administrator sections">
+                <button onClick={() => setActiveTab('overview')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Overview</button>
+                <button onClick={() => setActiveTab('users')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Users size={12} /> Members</button>
+                <button onClick={() => setActiveTab('content')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Shield size={12} /> Content</button>
+                <button onClick={() => setActiveTab('platform')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Platform</button>
               </div>
             )}
-            <span className="text-sm font-body text-foreground">{profile?.full_name}</span>
+            <span className="text-xs sm:text-sm font-body text-foreground truncate max-w-[35vw] sm:max-w-[13rem] ml-auto md:ml-0">{isAdmin ? "Administrator" : profile?.full_name}</span>
             {tier && <span className="text-xs px-2 py-0.5 rounded-full font-heading" style={{ backgroundColor: `${tier.color}20`, color: tier.color }}>{tier.label}</span>}
-            <button onClick={signOut} className="text-muted-foreground hover:text-foreground transition-colors"><LogOut size={18} /></button>
+            <button onClick={signOut} aria-label="Sign out" title="Sign out" className="inline-flex items-center justify-center min-w-10 min-h-10 text-muted-foreground hover:text-foreground transition-colors"><LogOut size={18} /></button>
           </div>
         </div>
       </nav>
 
-      <div className="container mx-auto px-4 py-8 space-y-4">
+      <div className="w-full max-w-screen-2xl mx-auto px-3 sm:px-4 py-4 space-y-3">
         <AnimatePresence>
           {pendingAssessment && !user && (
             <motion.div
@@ -281,13 +281,13 @@ export default function Dashboard() {
         ) : activeTab === 'users' && isAdmin ? (
           <UserManager />
         ) : (
-        <div className="grid lg:grid-cols-[280px_1fr] gap-8">
+        <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 sm:gap-4">
           {/* Sidebar */}
-          <motion.aside initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="braf-card p-6 h-fit">
+          <motion.aside initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="braf-card p-4 h-fit min-w-0">
             <div className="flex flex-col items-center text-center">
-              <div className="w-20 h-20 rounded-full bg-accent/20 flex items-center justify-center font-heading font-bold text-accent text-2xl">{initials}</div>
+              <div className="w-14 h-14 rounded-full bg-accent/20 flex items-center justify-center font-heading font-bold text-accent text-2xl">{initials}</div>
               <h2 className="mt-3 font-heading font-bold text-foreground">{profile?.full_name}</h2>
-              {tier && <span className="mt-1 text-xs px-3 py-1 rounded-full font-heading" style={{ backgroundColor: `${tier.color}20`, color: tier.color }}>{tier.label}</span>}
+              {tier && <span className="mt-1 shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading" style={{ backgroundColor: `${tier.color}20`, color: tier.color }}>{tier.label}</span>}
               {profile?.location && <p className="text-xs text-muted-foreground mt-2">{profile.location}</p>}
               {profile?.talent_category && <p className="text-xs text-muted-foreground">{profile.talent_category}</p>}
               <button onClick={() => setShowModal(true)} className="btn-accent text-sm mt-4 w-full flex items-center justify-center gap-2">
@@ -297,18 +297,18 @@ export default function Dashboard() {
           </motion.aside>
 
           {/* Main content */}
-          <div className="space-y-6">
+          <div className="space-y-3 min-w-0">
             {!latest ? (
-              <div className="braf-card p-8 text-center">
+              <div className="braf-card p-4 sm:p-5 text-center">
                 <p className="text-muted-foreground font-body">No assessment taken yet.</p>
                 <button onClick={() => setShowModal(true)} className="btn-accent mt-4">Take Your First Assessment</button>
               </div>
             ) : (
               <>
-                <div className="grid sm:grid-cols-2 gap-6">
+                <div className="grid sm:grid-cols-2 gap-3">
                   {/* TIS Score */}
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-6 flex flex-col items-center">
-                    <div className="w-40 h-40 relative">
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="braf-card p-3 sm:p-4 min-w-0 flex flex-col items-center">
+                    <div className="w-32 h-32 relative">
                       <ResponsiveContainer width="100%" height="100%">
                         <RadialBarChart cx="50%" cy="50%" innerRadius="70%" outerRadius="100%" data={[{ value: latest.tis_score, fill: tier!.color }]} startAngle={90} endAngle={-270}>
                           <RadialBar dataKey="value" cornerRadius={10} background={{ fill: 'hsl(var(--border))' }} />
@@ -323,8 +323,8 @@ export default function Dashboard() {
                   </motion.div>
 
                   {/* Dimension Breakdown */}
-                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="braf-card p-6">
-                    <h3 className="font-heading font-semibold text-foreground mb-4">Dimension Breakdown</h3>
+                  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="braf-card p-3 sm:p-4 min-w-0">
+                    <h3 className="font-heading font-semibold text-foreground mb-3">Dimension Breakdown</h3>
                     <ResponsiveContainer width="100%" height={180}>
                       <BarChart data={dimData}>
                         <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }} axisLine={false} tickLine={false} />
@@ -337,8 +337,8 @@ export default function Dashboard() {
                 </div>
 
                 {/* Roadmap */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="braf-card p-6">
-                  <h3 className="font-heading font-semibold text-foreground mb-4">Progress Roadmap</h3>
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="braf-card p-3 sm:p-4 min-w-0">
+                  <h3 className="font-heading font-semibold text-foreground mb-3">Progress Roadmap</h3>
                   <div className="flex items-center gap-4">
                     {['Onboarded', 'In Training', 'Deployed'].map((s, i) => (
                       <div key={s} className="flex-1 flex flex-col items-center">
@@ -352,11 +352,11 @@ export default function Dashboard() {
                 </motion.div>
 
                 {/* Recommendations */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="braf-card p-6">
-                  <h3 className="font-heading font-semibold text-foreground mb-4">Recommendations</h3>
-                  <div className="grid sm:grid-cols-3 gap-4">
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="braf-card p-3 sm:p-4 min-w-0">
+                  <h3 className="font-heading font-semibold text-foreground mb-3">Recommendations</h3>
+                  <div className="grid sm:grid-cols-3 gap-2">
                     {recommendations.map(r => (
-                      <div key={r} className="bg-background rounded-xl p-4 text-center border border-border">
+                      <div key={r} className="bg-background rounded-lg p-3 text-center border border-border">
                         <p className="text-sm font-heading font-semibold text-accent">{r}</p>
                       </div>
                     ))}
@@ -364,8 +364,8 @@ export default function Dashboard() {
                 </motion.div>
 
                 {/* Assessment History */}
-                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="braf-card p-6 overflow-x-auto">
-                  <h3 className="font-heading font-semibold text-foreground mb-4">Assessment History</h3>
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="braf-card p-3 sm:p-4 min-w-0 overflow-x-auto">
+                  <h3 className="font-heading font-semibold text-foreground mb-3">Assessment History</h3>
                   <table className="w-full text-sm">
                     <thead>
                       <tr className="border-b border-border text-left text-muted-foreground">
@@ -398,10 +398,10 @@ export default function Dashboard() {
       {/* Re-take modal */}
       {showModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/50 backdrop-blur-sm p-4">
-          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-card rounded-2xl p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+          <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="bg-card rounded-xl p-3 sm:p-4 max-w-xl w-full max-h-[90dvh] overflow-y-auto">
             <div className="flex justify-between items-center mb-4">
               <h2 className="font-heading font-bold text-lg text-foreground">Re-take Assessment</h2>
-              <button onClick={() => setShowModal(false)} className="text-muted-foreground hover:text-foreground">✕</button>
+              <button onClick={() => setShowModal(false)} aria-label="Close assessment" className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground">✕</button>
             </div>
             <AssessmentTool showSaveCTA={true} onSave={handleRetake} />
           </motion.div>

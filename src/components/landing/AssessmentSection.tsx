@@ -88,7 +88,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-card border border-border rounded-xl p-4 mb-8 flex items-start gap-3"
+          className="bg-card border border-border rounded-lg p-3 mb-4 flex items-start gap-3"
         >
           <Info className="w-5 h-5 text-secondary mt-0.5 shrink-0" />
           <div>
@@ -100,7 +100,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
         </motion.div>
 
         {/* Sliders */}
-        <div className="space-y-6 mb-8">
+        <div className="space-y-4 mb-4">
           {dimensions.map(d => {
             const Icon = d.icon;
             return (
@@ -137,7 +137,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
         </div>
 
         {/* TIS explanation */}
-        <div className="bg-muted/10 border border-border rounded-xl p-4 mb-8">
+        <div className="bg-muted/10 border border-border rounded-lg p-3 mb-4">
           <p className="text-xs text-muted-foreground font-body leading-relaxed">
             <strong className="text-foreground">TIS Formula:</strong> Potential (25%) + Skill (30%) + Consistency (20%) + Market Value (25%). Scores range 0–100 and map to four tiers that unlock different career pathways.
           </p>
@@ -145,7 +145,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
 
         {/* Results */}
         <div className="flex flex-col items-center">
-          <div className="w-48 h-48 relative">
+          <div className="w-36 h-36 sm:w-44 sm:h-44 relative">
             <ResponsiveContainer width="100%" height="100%">
               <RadialBarChart cx="50%" cy="50%" innerRadius="70%" outerRadius="100%" data={chartData} startAngle={90} endAngle={-270}>
                 <RadialBar dataKey="value" cornerRadius={10} background={{ fill: 'hsl(var(--border))' }} />
@@ -173,7 +173,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="mt-8 w-full"
+              className="mt-5 w-full"
             >
               <h3 className="text-center font-heading font-semibold text-foreground text-sm mb-4">
                 Opportunities for {tier.label}
@@ -201,7 +201,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: hasInteracted ? 1 : 0.6 }}
-              className="mt-10 w-full"
+              className="mt-6 w-full"
             >
               <h3 className="text-center font-heading font-semibold text-foreground text-sm mb-4">
                 Ready to take the next step?
@@ -237,11 +237,11 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
 
 export default function AssessmentSection() {
   return (
-    <section id="assessment" className="py-20 bg-background">
+    <section id="assessment" className="py-12 md:py-16 bg-background">
       <div className="container mx-auto px-4">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="section-heading text-center">Assess Your Talent in 4 Dimensions</h2>
-          <p className="section-subheading text-center mb-12">
+          <p className="section-subheading text-center mb-6 md:mb-8">
             <a href="https://bit.ly/49iV9Uf" target="_blank" rel="noopener noreferrer" className="text-secondary underline underline-offset-4 hover:text-accent transition-colors font-semibold">
               Register your interest here
             </a>
