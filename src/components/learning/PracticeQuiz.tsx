@@ -1,0 +1,32 @@
+import {useState} from 'react';
+import {useQuery} from '@tanstack/react-query';
+import {supabase} from '@/integrations/supabase/client';
+import {quizResults} from '@/lib/practiceQuiz';
+import {ClipboardCheck,ChevronLeft,ChevronRight,RotateCcw} from 'lucide-react';
+export const practiceQuestionsKey=['braf-practice-questions'] as const;
+export default function PracticeQuiz({moduleId}:{moduleId:string}){
+ const query=useQuery({queryKey:[...practiceQuestionsKey,moduleId],queryFn:async()=>{const {data,error}=await supabase.from('training_practice_questions').select('*').eq('module_id',moduleId).eq('status','published').order('position');if(error)throw error;return data??[];},staleTime:0,retry:false});
+ const [started,setStarted]=useState(false),[index,setIndex]=useState(0),[answers,setAnswers]=useState<Record<string,number>>({}),[finished,setFinished]=useState(false);
+ if(query.isLoading)return <p role="status" className="text-sm text-muted-foreground">Loading practice quiz…</p>;
+ if(query.isError)return <p role="alert" className="text-sm">Unable to load practice quiz. <button onClick={()=>query.refetch()} className="underline">Retry</button></p>;
+ const questions=query.data??[];
+ if(!questions.length)return null;
+ const result=quizResults(questions,answers),i=Math.min(index,questions.length-1),q=questions[i];
+ function reset(){setAnswers({});setIndex(0);setFinished(false);setStarted(true);}
+ return <section id="practice-quiz" className="rounded-lg border border-border bg-card p-4 sm:p-5 space-y-4 scroll-mt-24" aria-label="Module practice quiz">
+  <div className="flex items-center gap-2"><ClipboardCheck size={20}/><h2 className="font-heading font-bold text-xl">Practice quiz</h2></div>
+  <p className="text-sm text-muted-foreground">{questions.length} multiple-choice questions. Each has one correct answer. This is a self-study quiz: results are not saved as official grades and do not change module completion.</p>
+  {!started?<button type="button" className="btn-accent" onClick={reset}>Start practice quiz</button>:finished?<div className="space-y-4">
+   <div role="status" className="border rounded-lg p-4"><p className="text-sm text-muted-foreground">Practice result</p><p className="font-heading font-bold text-3xl tabular-nums">{result.percent}%</p><p className="text-sm">{result.correct} of {result.total} correct · {result.total-result.answered} unanswered</p></div>
+   <div><h3 className="font-semibold mb-2">Results by topic</h3><div className="grid sm:grid-cols-2 gap-2">{Object.entries(result.topics).map(([topic,r])=><div className="border rounded p-2 text-sm flex justify-between gap-2" key={topic}><span>{topic}</span><strong>{r.correct}/{r.total}</strong></div>)}</div></div>
+   <h3 className="font-semibold">Review answers</h3><div className="space-y-2">{questions.map((row,n)=><details key={row.id} className="border rounded-lg p-3"><summary className="cursor-pointer text-sm font-medium">{n+1}. {row.question} · {answers[row.id]===row.correct_index?'Correct':answers[row.id]===undefined?'Unanswered':'Incorrect'}</summary><div className="mt-3 space-y-2 text-sm"><p>Your answer: {row.options[answers[row.id]]??'Not answered'}</p><p className="font-semibold">Correct answer: {row.options[row.correct_index]}</p><p>{row.explanation}</p></div></details>)}</div>
+   <button onClick={reset} className="btn-accent inline-flex gap-2 items-center"><RotateCcw size={16}/>Try again</button>
+  </div>:<>
+   <div className="space-y-1"><div className="flex justify-between text-sm gap-2"><span>Question {i+1} of {questions.length}</span><span>{result.answered} answered</span></div><progress max={questions.length} value={result.answered} aria-label="Questions answered" className="w-full h-2 accent-primary"/></div>
+   <fieldset key={q.id} className="space-y-2 min-w-0"><legend className="text-base font-semibold mb-3 break-words">{q.question}</legend><p className="text-xs text-muted-foreground">{q.topic}</p>{q.options.map((option,n)=><label key={n} className={'flex items-start gap-3 border rounded-lg p-3 text-sm cursor-pointer '+(answers[q.id]===n?'border-primary bg-muted/40':'border-border')}><input type="radio" name={'question-'+q.id} checked={answers[q.id]===n} onChange={()=>setAnswers(old=>({...old,[q.id]:n}))} className="mt-1 accent-primary"/><span className="min-w-0 break-words">{String.fromCharCode(65+n)}. {option}</span></label>)}</fieldset>
+   <div className="flex flex-wrap items-center justify-between gap-2"><button type="button" onClick={()=>setIndex(i-1)} disabled={i===0} className="border rounded-lg px-3 min-h-10 flex items-center gap-1 text-sm disabled:opacity-40"><ChevronLeft size={16}/>Previous</button><button type="button" onClick={()=>setIndex(i+1)} disabled={i===questions.length-1} className="border rounded-lg px-3 min-h-10 flex items-center gap-1 text-sm disabled:opacity-40">Next<ChevronRight size={16}/></button></div>
+   <div aria-label="Jump to question" className="grid grid-cols-5 sm:grid-cols-10 gap-1.5">{questions.map((row,n)=><button key={row.id} type="button" title={'Question '+(n+1)+(answers[row.id]!==undefined?' answered':' unanswered')} aria-current={i===n?'step':undefined} aria-label={'Question '+(n+1)+(answers[row.id]!==undefined?' answered':' unanswered')} onClick={()=>setIndex(n)} className={'rounded border min-h-9 text-xs tabular-nums '+(i===n?'border-primary ring-1 ring-primary font-bold':'border-border')+(answers[row.id]!==undefined?' bg-muted':' bg-background')}>{n+1}</button>)}</div>
+   <button className="btn-accent" type="button" onClick={()=>{if(result.answered===questions.length||window.confirm('Finish with '+(questions.length-result.answered)+' unanswered questions?'))setFinished(true);}}>Finish and review answers</button>
+  </>}
+ </section>;
+}

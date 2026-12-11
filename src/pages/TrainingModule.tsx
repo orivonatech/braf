@@ -1,4 +1,5 @@
 import {useEffect} from 'react';
+import PracticeQuiz from '@/components/learning/PracticeQuiz';
 import LessonReader from '@/components/learning/LessonReader';
 import {useAuth} from '@/hooks/useAuth';
 import {useParams,Link} from 'react-router-dom';
@@ -31,6 +32,7 @@ export default function TrainingModule(){
    <div className="border-b border-border pb-4"><p className="text-sm font-semibold text-primary mb-2">{module.category} · Module {module.position}</p><h1 className="text-2xl sm:text-3xl font-heading font-bold">{module.title}</h1><p className="mt-2 text-sm text-muted-foreground">{module.sessions} training {module.sessions===1?'session':'sessions'}</p></div>
    {[{title:'Learning topics',icon:BookOpen,text:module.topics},{title:'Learning outcomes',icon:Target,text:module.outcomes},{title:'Practical assignment',icon:ClipboardCheck,text:module.practical_task}].map(section=><section key={section.title} className="space-y-2"><h2 className="font-heading text-lg font-semibold flex items-center gap-2"><section.icon size={18}/>{section.title}</h2><p className="text-base leading-[1.6] text-justify whitespace-pre-wrap break-words">{section.text}</p></section>)}
    <LessonReader key={module.id} moduleId={module.id}/>
+   <PracticeQuiz key={module.id} moduleId={module.id}/>
    {resource&&<section><h2 className="font-heading text-lg font-semibold mb-2">Learning resource</h2><a className="inline-flex items-center gap-2 font-semibold text-primary underline" href={resource} target="_blank" rel="noopener noreferrer">Open resource <ExternalLink size={16}/></a></section>}
    {module.category==='Digital Skills'&&<Link to={user?'/dashboard?tab=learning':'/login'} className="btn-accent inline-flex items-center gap-2"><ClipboardCheck size={16}/>{user?'Go to my learning':'Sign in to submit assignments'}</Link>}
   </article>}

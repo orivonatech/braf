@@ -1092,3 +1092,151 @@ WHERE m.id=l.module_id AND m.category='Digital Skills' AND m.title='Computer Fun
 DO $$ BEGIN
  IF (SELECT count(*) FROM public.training_lessons l JOIN public.training_modules m ON m.id=l.module_id WHERE m.category='Digital Skills' AND m.title='Computer Fundamentals' AND length(l.lesson_body)>2000 AND length(l.practice)>700)<>4 THEN RAISE EXCEPTION 'Computer Fundamentals lesson expansion incomplete'; END IF;
 END $$;
+-- braf_computer_basics_reference_and_mcqs
+DO $$ BEGIN
+ IF (SELECT count(*) FROM public.training_lessons l JOIN public.training_modules m ON m.id=l.module_id WHERE m.category='Digital Skills' AND m.title='Computer Fundamentals' AND l.position IN (1,3) AND l.updated_at='2026-12-11 13:10:01.367191+00'::timestamptz)<>2 THEN RAISE EXCEPTION 'Lessons changed since review'; END IF;
+END $$;
+UPDATE public.training_lessons l SET lesson_body=replace(l.lesson_body,E'\n## Summary',E'\n\n'||'## 8. Historical evolution of computers
+The uploaded reference organizes computing history around several milestones. The abacus is an ancient manual counting aid. Blaise Pascal developed the Pascaline, a mechanical calculator, in 1642. Charles Babbage described the Analytical Engine in the nineteenth century (1830s); its programmable design anticipated general-purpose computing, although the machine was never completed. ENIAC, publicly unveiled in 1946, was a pioneering general-purpose electronic computer.
+
+The stored-program principle means that instructions and data can be stored in memory. John von Neumann''s 1945 EDVAC draft described ideas developed with the ENIAC group; it was a collaborative development, not a single-person invention.
+
+## 9. Generations of computers
+[diagram:computer-generations]
+
+The following five-generation model is the conventional teaching framework used in the reference. Its dates are approximate and overlap; they are not strict historical boundaries.
+- First (approximately 1940–1956): vacuum tubes; large equipment, high power consumption and low-level programming. Example: ENIAC.
+- Second (approximately 1956–1963): transistors replaced vacuum tubes in many systems, improving size and reliability. Example: IBM 1401.
+- Third (approximately 1964–1971): integrated-circuit era; increasingly capable software and operating systems. IBM System/360 is associated with this era, although its original machines used IBM Solid Logic Technology modules rather than conventional monolithic ICs.
+- Fourth (1971 onward): microprocessors enabled increasingly affordable personal computers. The Intel 4004 is a landmark 1971 microprocessor.
+- Fifth (a teaching category for present and future developments): AI, machine learning, robotics and emerging quantum computing. These are overlapping fields; modern AI also runs on microprocessor-based systems.
+
+## 10. Classification of computers
+### By size and workload
+Supercomputers perform large scientific calculations, weather modelling and research. Mainframes handle large transaction workloads and reliable multiuser operations, including banking. Minicomputers were historically midrange multiuser machines used in business and control systems. Microcomputers include desktops and laptops built around microprocessors. A smartphone is also a personal computing device.
+
+### By processor and purpose
+A single-processor system has one physical processor; a multiprocessor system has more than one. A modern processor can contain multiple cores, so the number of cores is not necessarily the number of physical CPUs. General-purpose computers run many different applications. Special-purpose systems are designed for a defined function, such as a calculator or embedded controller. An ATM uses computing equipment for a dedicated banking function.
+
+### By how data is represented
+Analog computers operate on continuously varying quantities. Digital computers represent information using discrete values (usually binary digits). Hybrid systems combine analog and digital computation. This additional explanation prepares learners for the reference''s questions about analog and hybrid computers.
+
+## 11. Applications of computers
+In education, computers support e-learning and classroom presentation. In healthcare, they manage electronic health records and support clinical tools; access requires proper authorization. Banking uses computer systems to process transactions, including ATM services. Businesses use spreadsheets, billing, inventory and communication tools. Engineering uses computer-aided design (CAD), for example AutoCAD. Scientific and defense applications may use computer simulation; simulations are also used in other sectors. Entertainment uses digital audio, games and video editing.
+
+## 12. CPU, communication and specialized devices
+The CPU''s Arithmetic Logic Unit (ALU) performs arithmetic and logical operations. Its Control Unit (CU) coordinates instruction execution and data movement. Registers hold small quantities of data within the CPU. Main memory stores working instructions and data. In the stored-program model, the CPU retrieves instructions, interprets them and executes them. Input and output units exchange information with the user and external equipment. Communication devices enable exchange over networks, such as Ethernet, Wi-Fi or Bluetooth.
+
+A webcam captures images; a scanner converts a physical document into a digital image; a microphone captures sound. Optical character recognition (OCR) converts images of text into editable or searchable text and is a software process, often used after scanning. A joystick is a directional input controller often used in games. A light pen is a historical pointing input device for compatible displays. Magnetic ink character recognition (MICR) reads specially printed characters, historically on bank cheques. A projector displays enlarged visual output, and a printer produces a physical hard copy. A modem both sends and receives communication data.
+
+## Reference and scope
+Adapted from the supplied Computer Basics with MCQS.pdf, pages 1–5 and related MCQs on pages 6–16. Historical dates and generation boundaries are presented as a simplified model, with supplementary clarification from the Computer History Museum computing timeline and the Stanford Encyclopedia of Philosophy''s Modern History of Computing. The practical examples and safe-operation tutorials are BRAF learning activities.'||E'\n\n## Summary'), objective='Explain computer history and generations, classifications and applications; identify CPU, memory, input, output and communication components; operate a computer safely.'
+FROM public.training_modules m WHERE m.id=l.module_id AND m.category='Digital Skills' AND m.title='Computer Fundamentals' AND l.position=1;
+UPDATE public.training_lessons l SET lesson_body=replace(l.lesson_body,E'\n## Summary',E'\n\n'||'## 8. Primary and secondary storage
+The reference distinguishes working memory from longer-term storage. Primary memory and CPU-local memory support processing; they are generally faster and smaller than secondary storage. Not all primary memory is volatile. Volatile memory requires power to retain its contents; non-volatile memory keeps its contents without continuous power.
+
+[diagram:memory-hierarchy]
+
+- Registers: very small, fast storage within a CPU used for current instructions, operands and results.
+- Cache: fast memory holding frequently or recently used data and instructions close to the CPU. L1 and L2 are common cache levels.
+- RAM (Random Access Memory): working memory used by active programs; ordinary system RAM is volatile.
+- ROM (Read-Only Memory): non-volatile memory used for fixed instructions or firmware. Modern firmware, including BIOS/UEFI implementations, is commonly stored in rewritable non-volatile flash rather than literal unchangeable ROM.
+- Secondary storage: non-volatile devices that retain files and programs, such as HDDs, SSDs, USB drives, SD cards and optical discs (CD/DVD). Persistent storage does not mean indestructible or guaranteed permanent.
+
+## 9. Types of ROM
+Traditional mask ROM is manufactured with fixed content. PROM (Programmable Read-Only Memory) can be programmed once. EPROM (Erasable Programmable Read-Only Memory) can be erased using ultraviolet light and programmed again. EEPROM (Electrically Erasable Programmable Read-Only Memory) can be erased and programmed electrically. Flash memory is a related non-volatile technology generally erased in blocks.
+
+Learners do not need to open a computer or handle memory chips to complete this lesson. These concepts explain why computers need both working memory and persistent storage.
+
+## 10. Worked memory example
+When a learner opens an inventory workbook, its saved file is read from storage into working memory. The CPU uses registers and cache during calculations; RAM holds active information. Saving writes the updated workbook back to storage. After a normal shutdown the saved file remains available, but ordinary RAM loses its contents. A backup provides another recoverable copy if the working storage fails.
+
+### Guided theory exercise
+Compare registers, cache, RAM, ROM/firmware and SSD using three headings: role, typical speed relative to the others, and whether information is retained without power. Explain which component holds your saved document and which holds its active working copy.
+
+## Reference
+Adapted from Computer Basics with MCQS.pdf, pages 3–5 and memory questions on pages 10–16. Supplementary clarification distinguishes volatile RAM from non-volatile ROM, firmware flash and secondary storage.'||E'\n\n## Summary'),objective='Compare primary memory and secondary storage, RAM, ROM, cache, registers and ROM variants; organize files and demonstrate verified backup recovery.'
+FROM public.training_modules m WHERE m.id=l.module_id AND m.category='Digital Skills' AND m.title='Computer Fundamentals' AND l.position=3;
+UPDATE public.training_modules SET topics='Computer history and generations; classification and applications; CPU architecture and communication; hardware, operating systems, input/output devices; memory and storage; typing, file management, backups and safe troubleshooting.' WHERE category='Digital Skills' AND title='Computer Fundamentals';
+CREATE TABLE public.training_practice_questions (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ module_id uuid NOT NULL REFERENCES public.training_modules(id) ON DELETE RESTRICT,
+ position integer NOT NULL CHECK(position BETWEEN 1 AND 500),
+ topic text NOT NULL CHECK(length(btrim(topic)) BETWEEN 1 AND 100),
+ question text NOT NULL CHECK(length(btrim(question)) BETWEEN 1 AND 1500),
+ options text[] NOT NULL CHECK(array_ndims(options)=1 AND array_lower(options,1)=1 AND cardinality(options)=4 AND array_position(options,NULL) IS NULL AND length(btrim(options[1])) BETWEEN 1 AND 500 AND length(btrim(options[2])) BETWEEN 1 AND 500 AND length(btrim(options[3])) BETWEEN 1 AND 500 AND length(btrim(options[4])) BETWEEN 1 AND 500 AND options[1]<>options[2] AND options[1]<>options[3] AND options[1]<>options[4] AND options[2]<>options[3] AND options[2]<>options[4] AND options[3]<>options[4]),
+ correct_index integer NOT NULL CHECK(correct_index BETWEEN 0 AND 3),
+ explanation text NOT NULL CHECK(length(btrim(explanation)) BETWEEN 1 AND 3000),
+ status text NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(module_id,position)
+);
+ALTER TABLE public.training_practice_questions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.training_practice_questions FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.training_practice_questions TO anon,authenticated;
+GRANT INSERT(module_id,position,topic,question,options,correct_index,explanation,status) ON public.training_practice_questions TO authenticated;
+GRANT UPDATE(position,topic,question,options,correct_index,explanation,status) ON public.training_practice_questions TO authenticated;
+CREATE POLICY "Public published practice questions" ON public.training_practice_questions FOR SELECT TO anon,authenticated USING (status='published' AND EXISTS (SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.status='published'));
+CREATE POLICY "Admin read practice questions" ON public.training_practice_questions FOR SELECT TO authenticated USING ((SELECT braf_private.is_admin()));
+CREATE POLICY "Admin create practice questions" ON public.training_practice_questions FOR INSERT TO authenticated WITH CHECK ((SELECT braf_private.is_admin()));
+CREATE POLICY "Admin edit practice questions" ON public.training_practice_questions FOR UPDATE TO authenticated USING ((SELECT braf_private.is_admin())) WITH CHECK ((SELECT braf_private.is_admin()));
+CREATE TRIGGER training_practice_questions_updated BEFORE UPDATE ON public.training_practice_questions FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+INSERT INTO public.training_practice_questions(module_id,position,topic,question,options,correct_index,explanation,status)
+SELECT m.id,v.position,v.topic,v.question,v.options,v.correct_index,v.explanation,'published'
+FROM (VALUES
+(1,'History','Which ancient manual counting aid is mentioned in the reference?',ARRAY['ENIAC','Abacus','Pascaline','Analytical Engine'],1,'The abacus is a manual counting aid, not an electronic computer.'),
+(2,'History','Who designed the Analytical Engine?',ARRAY['Alan Turing','Charles Babbage','Bill Gates','Steve Jobs'],1,'Babbage described a programmable mechanical computing design in the 1830s.'),
+(3,'History','Which device did Blaise Pascal develop in 1642?',ARRAY['ENIAC','Abacus','Pascaline','IBM 1401'],2,'The Pascaline was an early mechanical calculator.'),
+(4,'Generations','Which technology characterizes the first generation in the five-generation model?',ARRAY['Vacuum tubes','Transistors','Integrated circuits','Microprocessors'],0,'First-generation electronic machines used vacuum tubes.'),
+(5,'Generations','Which generation is associated with the introduction of microprocessors?',ARRAY['First','Second','Third','Fourth'],3,'The fourth generation is associated with microprocessors from the 1970s.'),
+(6,'Architecture','Whose 1945 EDVAC draft described stored-program computing ideas developed with the ENIAC group?',ARRAY['Alan Turing','John von Neumann','Steve Jobs','Charles Babbage'],1,'Von Neumann''s draft described the collaborative stored-program design ideas.'),
+(7,'Generations','Which generation is conventionally associated with transistor-based computers?',ARRAY['First','Second','Third','Fourth'],1,'Transistors became characteristic of second-generation computers.'),
+(8,'Generations','Which generation is conventionally associated with integrated-circuit technology?',ARRAY['Second','Third','Fourth','Fifth'],1,'The integrated-circuit era is described as the third generation in the reference.'),
+(9,'Generations','In the reference''s teaching framework, which category emphasizes AI and emerging technologies?',ARRAY['Second','Third','Fourth','Fifth'],3,'The fifth generation is a conventional teaching category, not a strict modern hardware classification.'),
+(10,'Generations','Which component placed central processing functions on a chip?',ARRAY['Magnetic core memory','Vacuum tube','Microprocessor','Mechanical gear'],2,'A microprocessor implements a CPU on an integrated circuit.'),
+(11,'Classification','Which name belongs to a family of supercomputers?',ARRAY['Apple Mac','Raspberry Pi','PARAM','Desktop calculator'],2,'PARAM is a family of high-performance computing systems.'),
+(12,'Classification','Historically, minicomputers were best described as what?',ARRAY['Only handheld devices','Personal-only calculators','Large-scale mainframes','Midrange multiuser systems'],3,'Minicomputers served intermediate multiuser and control workloads.'),
+(13,'Classification','Which category includes ordinary personal desktop and laptop computers?',ARRAY['Mainframe','Minicomputer','Microcomputer','Supercomputer'],2,'Personal desktops and laptops are examples of microcomputers.'),
+(14,'Classification','Which type operates on continuously varying quantities?',ARRAY['Digital','Analog','Hybrid only','None'],1,'Analog computing uses continuous physical quantities.'),
+(15,'Classification','Which term describes a system combining analog and digital computation?',ARRAY['Hybrid','Mini','Mainframe','Super'],0,'Hybrid computing combines analog and digital approaches.'),
+(16,'Applications','Which of these sectors uses computers?',ARRAY['Education','Banking','Healthcare','All three'],3,'Computers support learning, transactions and health information systems.'),
+(17,'Applications','Which named application is commonly used for computer-aided engineering drawings?',ARRAY['Word','Photoshop','AutoCAD','Excel'],2,'AutoCAD is computer-aided design software.'),
+(18,'Applications','Which task is an example of computer simulation?',ARRAY['Typing a greeting','Printing a blank page','Modelling a system''s behaviour','Renaming a folder'],2,'Simulation models the behaviour of a real or proposed system in many sectors.'),
+(19,'Applications','Which task is central to computerized banking?',ARRAY['Printing novels','Changing wallpaper','Processing transactions','Organizing music'],2,'Banking systems process and record financial transactions.'),
+(20,'Applications','A manufacturer tracking quantities of materials is using computers for what?',ARRAY['Entertainment','Inventory control','Word prediction','Screen projection'],1,'Inventory control tracks stock quantities, movements and availability.'),
+(21,'Architecture','Which is software rather than a main functional hardware unit in the basic block diagram?',ARRAY['Input unit','Output unit','Compiler','Memory unit'],2,'A compiler translates source code; it is software.'),
+(22,'Architecture','Where is the Arithmetic Logic Unit located?',ARRAY['Secondary storage','CPU','Printer','Keyboard'],1,'The ALU is a functional component of the CPU.'),
+(23,'Architecture','Which CPU component coordinates instruction execution?',ARRAY['ALU','Control Unit','External hard drive','Scanner'],1,'The Control Unit directs and coordinates CPU operations.'),
+(24,'Memory','Which component normally holds active programs and working data in system memory?',ARRAY['ALU','Control Unit','RAM','Optical disc'],2,'Ordinary system RAM provides volatile working memory.'),
+(25,'Architecture','What does CPU stand for?',ARRAY['Central Processing Unit','Control Program Unit','Computer Printing Unit','Central Program Unit'],0,'CPU stands for Central Processing Unit.'),
+(26,'Memory','Which example is ordinary main working memory?',ARRAY['RAM','DVD','CD','Hard disk'],0,'RAM is main working memory; the other choices are secondary storage.'),
+(27,'Memory','Which named type retains firmware or fixed instructions without power?',ARRAY['Ordinary RAM','ROM','Volatile cache','Volatile registers'],1,'ROM is non-volatile; modern firmware often uses flash memory.'),
+(28,'Memory','Which is generally faster to access than ordinary system RAM among these options?',ARRAY['Hard disk','DVD','CPU cache','CD'],2,'CPU cache is fast memory close to processor execution units.'),
+(29,'Memory','What does RAM stand for?',ARRAY['Random Access Memory','Read Access Memory','Read Available Memory','Real Access Memory'],0,'RAM stands for Random Access Memory.'),
+(30,'Memory','Where is modern BIOS/UEFI firmware commonly stored?',ARRAY['Volatile RAM only','Non-volatile flash memory','Printer','CPU cache only'],1,'Modern firmware is commonly stored in rewritable non-volatile flash.'),
+(31,'Devices','Which device is used primarily to enter typed text?',ARRAY['Monitor','Printer','Keyboard','Speaker'],2,'A keyboard is an input device.'),
+(32,'Devices','Which device produces enlarged visual output?',ARRAY['Mouse','Scanner','Keyboard','Projector'],3,'A projector displays visual information on a larger surface.'),
+(33,'Devices','Which device is specifically designed for directional control in many games?',ARRAY['Printer','Monitor','Joystick','Speaker'],2,'A joystick is a directional input controller.'),
+(34,'Devices','What does optical character recognition (OCR) do?',ARRAY['Print text','Play sound','Recognize text in images','Capture sound'],2,'OCR converts images of text into searchable or editable text.'),
+(35,'Devices','Which device produces a physical hard copy?',ARRAY['Monitor','Printer','Speaker','Scanner'],1,'Printers produce physical copies on paper or other media.'),
+(36,'Devices','Where has MICR traditionally been used to read cheque characters?',ARRAY['Music studios','Banks','Classroom projectors','Game controllers'],1,'Magnetic ink character recognition has been used to process bank cheques.'),
+(37,'Devices','What was a light pen used for on compatible displays?',ARRAY['Typing documents','Pointing or drawing on the screen','Printing','Playing sound'],1,'A light pen is a historical input device for pointing on compatible screens.'),
+(38,'Devices','Which device can both transmit and receive communication data?',ARRAY['Modem','Basic printer','Keyboard','Mouse'],0,'A modem exchanges information in both directions.'),
+(39,'Devices','What is the main function of a document scanner?',ARRAY['Display images','Print documents','Convert physical documents to digital images','Store programs permanently'],2,'A scanner digitizes physical documents.'),
+(40,'Devices','Which device records sound as input?',ARRAY['Microphone','Speaker','Printer','Projector'],0,'A microphone captures sound as an input signal.'),
+(41,'Classification','Which category is designed for very large scientific computations?',ARRAY['Mainframe','Supercomputer','Microcomputer','Notebook'],1,'Supercomputers are designed for high-performance computational workloads.'),
+(42,'Memory','Which memory normally loses its contents when power is removed?',ARRAY['ROM','Ordinary RAM','Flash','HDD'],1,'Ordinary system RAM is volatile.'),
+(43,'Generations','Which development helped operating systems and application software become increasingly capable in the integrated-circuit era?',ARRAY['Manual abacus','Mechanical calculator','Third-generation computer systems','Only fifth-generation AI'],2,'The third-generation era saw advances in system software; operating systems existed before it.'),
+(44,'Memory','What does EPROM stand for?',ARRAY['Erasable Programmable Read-Only Memory','Electronic Program Read Memory','Enhanced Program Memory','External Primary Read Memory'],0,'EPROM can be erased using ultraviolet light and programmed again.'),
+(45,'Memory','Which is secondary storage?',ARRAY['CPU register','RAM','Hard disk','CPU cache'],2,'Hard disks retain data as persistent secondary storage.'),
+(46,'Generations','Which emerging field is mentioned alongside AI in the fifth-generation teaching category?',ARRAY['Mechanical gear design','Vacuum tube construction','Quantum computing','Magnetic ink printing'],2,'The reference includes quantum computing as an emerging direction, not a universal fifth-generation feature.'),
+(47,'Architecture','Which CPU unit carries out logical comparisons and arithmetic?',ARRAY['Control Unit','ALU','RAM','ROM'],1,'The ALU performs arithmetic and logic.'),
+(48,'Devices','Which device is used for pointing and clicking?',ARRAY['Printer','Mouse','Monitor','Scanner'],1,'A mouse controls pointer movement and selection.'),
+(49,'Memory','Which memory type can be electrically erased and reprogrammed?',ARRAY['EEPROM','Mask ROM','CD-ROM','Volatile RAM only'],0,'EEPROM means Electrically Erasable Programmable Read-Only Memory.'),
+(50,'History','Which pioneering general-purpose electronic computer was publicly unveiled in 1946?',ARRAY['ENIAC','IBM 1401','Intel 4004','Pascaline'],0,'ENIAC was publicly unveiled in 1946.')
+) AS v(position,topic,question,options,correct_index,explanation)
+JOIN public.training_modules m ON m.category='Digital Skills' AND m.title='Computer Fundamentals';
+DO $$ BEGIN
+ IF (SELECT count(*) FROM public.training_practice_questions)<>50 THEN RAISE EXCEPTION 'Expected 50 practice questions'; END IF;
+ IF (SELECT count(*) FROM public.training_lessons l JOIN public.training_modules m ON m.id=l.module_id WHERE m.title='Computer Fundamentals' AND m.category='Digital Skills' AND l.lesson_body LIKE '%Computer Basics with MCQS.pdf%')<>2 THEN RAISE EXCEPTION 'Source material not integrated'; END IF;
+END $$;

@@ -1,7 +1,7 @@
-export const diagramKeys=['computer-flow','keyboard','folder-tree','troubleshoot'] as const;
+export const diagramKeys=['computer-flow','keyboard','folder-tree','troubleshoot','computer-generations','memory-hierarchy'] as const;
 type LessonPart={kind:'text';text:string}|{kind:'diagram';key:string};
 export function lessonParts(text:string):LessonPart[]{
- return text.split(/(\[diagram:(?:computer-flow|keyboard|folder-tree|troubleshoot)\])/g).flatMap((part):LessonPart[]=>{
+ return text.split(/(\[diagram:(?:computer-flow|keyboard|folder-tree|troubleshoot|computer-generations|memory-hierarchy)\])/g).flatMap((part):LessonPart[]=>{
   if(!part.trim())return [];
   const marker=/^\[diagram:([a-z-]+)\]$/.exec(part);
   return marker&&diagramKeys.some(key=>key===marker[1])?[{kind:'diagram',key:marker[1]}]:[{kind:'text',text:part.trim()}];

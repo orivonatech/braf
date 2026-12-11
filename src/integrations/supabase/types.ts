@@ -20,6 +20,12 @@ export type Database = {
         Update: { status?:'approved'|'revision_requested'; feedback?:string|null }
         Relationships: []
       }
+      training_practice_questions: {
+        Row: { id:string; module_id:string; position:number; topic:string; question:string; options:string[]; correct_index:number; explanation:string; status:'draft'|'published'|'archived'; updated_at:string }
+        Insert: { module_id:string; position:number; topic:string; question:string; options:string[]; correct_index:number; explanation:string; status?:'draft'|'published'|'archived' }
+        Update: { position?:number; topic?:string; question?:string; options?:string[]; correct_index?:number; explanation?:string; status?:'draft'|'published'|'archived' }
+        Relationships: []
+      }
       training_lessons: {
         Row: { id:string; module_id:string; position:number; title:string; objective:string; lesson_body:string; practice:string; check_question:string; check_answer:string; status:'draft'|'published'|'archived'; created_at:string; updated_at:string }
         Insert: { module_id:string; position:number; title:string; objective:string; lesson_body:string; practice:string; check_question:string; check_answer:string; status?:'draft'|'published'|'archived' }
