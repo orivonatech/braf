@@ -1,11 +1,13 @@
 import {useState} from 'react';
+import {useAuth} from '@/hooks/useAuth';
 import {useQuery} from '@tanstack/react-query';
 import {supabase} from '@/integrations/supabase/client';
 import {quizResults} from '@/lib/practiceQuiz';
 import {ClipboardCheck,ChevronLeft,ChevronRight,RotateCcw} from 'lucide-react';
 export const practiceQuestionsKey=['braf-practice-questions'] as const;
 export default function PracticeQuiz({moduleId}:{moduleId:string}){
- const query=useQuery({queryKey:[...practiceQuestionsKey,moduleId],queryFn:async()=>{const {data,error}=await supabase.from('training_practice_questions').select('*').eq('module_id',moduleId).eq('status','published').order('position');if(error)throw error;return data??[];},staleTime:0,retry:false});
+ const {user}=useAuth();
+ const query=useQuery({queryKey:[...practiceQuestionsKey,user?.id,moduleId],enabled:!!user?.id,queryFn:async()=>{const {data,error}=await supabase.from('training_practice_questions').select('*').eq('module_id',moduleId).eq('status','published').order('position');if(error)throw error;return data??[];},staleTime:0,gcTime:0,retry:false});
  const [started,setStarted]=useState(false),[index,setIndex]=useState(0),[answers,setAnswers]=useState<Record<string,number>>({}),[finished,setFinished]=useState(false);
  if(query.isLoading)return <p role="status" className="text-sm text-muted-foreground">Loading practice quiz…</p>;
  if(query.isError)return <p role="alert" className="text-sm">Unable to load practice quiz. <button onClick={()=>query.refetch()} className="underline">Retry</button></p>;

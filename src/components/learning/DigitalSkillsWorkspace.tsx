@@ -1,4 +1,6 @@
 import {useState,useRef} from 'react';
+import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
+import {useLearningAccess} from '@/hooks/useLearningAccess';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link} from 'react-router-dom';
 import {BookOpen,Send,CheckCircle2,Clock,ChevronDown} from 'lucide-react';
@@ -34,6 +36,10 @@ function AssignmentForm({module,previous,onSaved}:{module:TrainingModule;previou
  </fieldset></form>;
 }
 export default function DigitalSkillsWorkspace(){
+ const access=useLearningAccess(DIGITAL_SKILLS);
+ return access.allowed&&!access.isAdmin&&access.user?<EnrolledWorkspace key={access.user.id}/>:<EnrollmentPanel category={DIGITAL_SKILLS} access={access}/>;
+}
+function EnrolledWorkspace(){
  const {user}=useAuth(),client=useQueryClient();
  const modules=useTrainingModules(DIGITAL_SKILLS);
  const key=['braf-my-training-submissions',user?.id];
@@ -44,7 +50,7 @@ export default function DigitalSkillsWorkspace(){
    if(error)throw error;all.push(...(data??[]));if(!data||data.length<500)break;
   }
   return all;
- },retry:false,staleTime:0});
+ },retry:false,staleTime:0,gcTime:0});
  const [open,setOpen]=useState<string|null>(null);
  if(modules.isLoading||query.isLoading)return <p role="status" className="py-4 text-sm">Loading your learning workspace…</p>;
  if(modules.isError||query.isError)return <p role="alert" className="py-4 text-sm">Unable to load learning workspace. <button type="button" className="underline" onClick={()=>{modules.refetch();query.refetch();}}>Retry</button></p>;

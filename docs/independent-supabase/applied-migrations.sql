@@ -1240,3 +1240,64 @@ DO $$ BEGIN
  IF (SELECT count(*) FROM public.training_practice_questions)<>50 THEN RAISE EXCEPTION 'Expected 50 practice questions'; END IF;
  IF (SELECT count(*) FROM public.training_lessons l JOIN public.training_modules m ON m.id=l.module_id WHERE m.title='Computer Fundamentals' AND m.category='Digital Skills' AND l.lesson_body LIKE '%Computer Basics with MCQS.pdf%')<>2 THEN RAISE EXCEPTION 'Source material not integrated'; END IF;
 END $$;
+-- braf_enrolled_learning_access
+CREATE TABLE public.training_enrollments (
+ user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+ category text NOT NULL REFERENCES public.program_settings(category) ON DELETE RESTRICT,
+ status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','approved','rejected','revoked')),
+ requested_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(user_id,category)
+);
+ALTER TABLE public.training_enrollments ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.training_enrollments FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.training_enrollments TO authenticated;
+GRANT INSERT(category) ON public.training_enrollments TO authenticated;
+GRANT UPDATE(status) ON public.training_enrollments TO authenticated;
+CREATE POLICY "Members see own enrollment" ON public.training_enrollments FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()));
+CREATE POLICY "Admins see enrollments" ON public.training_enrollments FOR SELECT TO authenticated USING((SELECT braf_private.is_admin()));
+CREATE POLICY "Approved members request enrollment" ON public.training_enrollments FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND category='Digital Skills' AND status='pending' AND NOT (SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.profiles p WHERE p.user_id=(SELECT auth.uid()) AND p.status='approved'));
+CREATE POLICY "Admins decide enrollment" ON public.training_enrollments FOR UPDATE TO authenticated USING((SELECT braf_private.is_admin())) WITH CHECK((SELECT braf_private.is_admin()) AND status IN ('approved','rejected','revoked'));
+CREATE TRIGGER training_enrollment_updated BEFORE UPDATE ON public.training_enrollments FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+CREATE TABLE public.training_module_catalog (
+ id uuid PRIMARY KEY REFERENCES public.training_modules(id) ON DELETE CASCADE,
+ category text NOT NULL,
+ position integer NOT NULL,
+ title text NOT NULL,
+ sessions integer NOT NULL,
+ outcomes text NOT NULL
+);
+ALTER TABLE public.training_module_catalog ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.training_module_catalog FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.training_module_catalog TO anon,authenticated;
+CREATE POLICY "Public curriculum summary" ON public.training_module_catalog FOR SELECT TO anon,authenticated USING(true);
+INSERT INTO public.training_module_catalog(id,category,position,title,sessions,outcomes)
+SELECT id,category,position,title,sessions,outcomes FROM public.training_modules WHERE status='published';
+CREATE FUNCTION braf_private.sync_training_module_catalog() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path='' AS $$
+BEGIN
+ IF NEW.status='published' THEN
+  INSERT INTO public.training_module_catalog(id,category,position,title,sessions,outcomes)
+  VALUES(NEW.id,NEW.category,NEW.position,NEW.title,NEW.sessions,NEW.outcomes)
+  ON CONFLICT(id) DO UPDATE SET category=excluded.category,position=excluded.position,title=excluded.title,sessions=excluded.sessions,outcomes=excluded.outcomes;
+ ELSE
+  DELETE FROM public.training_module_catalog WHERE id=NEW.id;
+ END IF;
+ RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION braf_private.sync_training_module_catalog() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER sync_training_module_catalog AFTER INSERT OR UPDATE ON public.training_modules FOR EACH ROW EXECUTE FUNCTION braf_private.sync_training_module_catalog();
+CREATE INDEX training_enrollments_category_status_idx ON public.training_enrollments(category,status,requested_at);
+DROP POLICY "Published modules visible" ON public.training_modules;
+REVOKE SELECT ON public.training_modules FROM anon;
+CREATE POLICY "Enrolled members read published modules" ON public.training_modules FOR SELECT TO authenticated USING(status='published' AND EXISTS(SELECT 1 FROM public.training_enrollments e JOIN public.profiles p ON p.user_id=e.user_id WHERE e.user_id=(SELECT auth.uid()) AND e.category=training_modules.category AND e.status='approved' AND p.status='approved'));
+DROP POLICY "Read published lessons" ON public.training_lessons;
+REVOKE SELECT ON public.training_lessons FROM anon;
+CREATE POLICY "Enrolled members read published lessons" ON public.training_lessons FOR SELECT TO authenticated USING(status='published' AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=training_lessons.module_id AND m.status='published'));
+DROP POLICY "Public published practice questions" ON public.training_practice_questions;
+REVOKE SELECT ON public.training_practice_questions FROM anon;
+CREATE POLICY "Enrolled members read practice questions" ON public.training_practice_questions FOR SELECT TO authenticated USING(status='published' AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=training_practice_questions.module_id AND m.status='published'));
+DROP POLICY "Approved members submit training assignments" ON public.training_submissions;
+CREATE POLICY "Enrolled members submit training assignments" ON public.training_submissions FOR INSERT TO authenticated WITH CHECK(user_id=(SELECT auth.uid()) AND status='submitted' AND NOT (SELECT braf_private.is_admin()) AND EXISTS(SELECT 1 FROM public.training_modules m WHERE m.id=training_submissions.module_id AND m.category='Digital Skills' AND m.status='published'));
+DROP POLICY "Members read own training submissions" ON public.training_submissions;
+CREATE POLICY "Enrolled members read own submissions" ON public.training_submissions FOR SELECT TO authenticated USING(user_id=(SELECT auth.uid()) AND EXISTS(SELECT 1 FROM public.training_enrollments e JOIN public.profiles p ON p.user_id=e.user_id WHERE e.user_id=(SELECT auth.uid()) AND e.category='Digital Skills' AND e.status='approved' AND p.status='approved'));

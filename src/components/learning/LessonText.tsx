@@ -1,14 +1,20 @@
+import {useId} from 'react';
 import {parseArticle} from '@/lib/articleFormatting';
 import {lessonParts} from '@/lib/lessonContent';
 import LessonDiagram from '@/components/learning/LessonDiagram';
-export default function LessonText({text}:{text:string}){
- return <div className="space-y-3 text-base leading-[1.7] break-words">
- {lessonParts(text).map((part,i)=>part.kind==='diagram'?<LessonDiagram key={i} kind={part.key}/>:<div key={i} className="space-y-3">{parseArticle(part.text).map((block,j)=>{
- if(block.kind==='heading')return <h4 key={j} className="font-heading font-bold text-lg leading-snug pt-2">{block.text}</h4>;
- if(block.kind==='subheading')return <h5 key={j} className="font-semibold text-base pt-1">{block.text}</h5>;
- if(block.kind==='list'){const items=block.items.map((item,k)=><li key={k} className="pl-1">{item}</li>);return block.ordered?<ol key={j} start={block.start} className="list-decimal pl-6 space-y-1">{items}</ol>:<ul key={j} className="list-disc pl-6 space-y-1">{items}</ul>;}
+export default function LessonText({text,outline=false}:{text:string;outline?:boolean}){
+ const uid=useId();
+ const blocks=lessonParts(text).flatMap(part=>part.kind==='diagram'?[{kind:'diagram' as const,key:part.key}]:parseArticle(part.text));
+ const headings=blocks.flatMap((b,i)=>b.kind==='heading'?[{id:uid+'-'+i,text:b.text}]:[]);
+ return <div className="space-y-4 text-[17px] leading-[1.75] break-words text-left">
+ {outline&&headings.length>2&&<details className="rounded-lg border border-border bg-background p-3 text-sm leading-relaxed"><summary className="cursor-pointer font-semibold">In this lesson · {headings.length} sections</summary><div className="mt-2 grid gap-1">{headings.map(h=><button key={h.id} type="button" className="text-left text-primary hover:underline px-1 py-1" onClick={()=>document.getElementById(h.id)?.scrollIntoView({block:'start'})}>{h.text}</button>)}</div></details>}
+ {blocks.map((block,j)=>{
+ if(block.kind==='diagram')return <LessonDiagram key={j} kind={block.key}/>;
+ if(block.kind==='heading')return <h4 id={uid+'-'+j} key={j} className="font-heading font-bold text-xl leading-snug pt-4 mt-5 border-t border-border scroll-mt-24">{block.text}</h4>;
+ if(block.kind==='subheading')return <h5 key={j} className="font-semibold text-[18px] pt-2 leading-snug">{block.text}</h5>;
+ if(block.kind==='list'){const items=block.items.map((item,k)=><li key={k} className="pl-1 leading-relaxed">{item}</li>);return block.ordered?<ol key={j} start={block.start} className="list-decimal pl-6 space-y-2">{items}</ol>:<ul key={j} className="list-disc pl-6 space-y-2">{items}</ul>;}
  if(block.kind==='image')return null;
  return <p key={j} className="whitespace-pre-wrap">{block.text}</p>;
- })}</div>)}
+ })}
  </div>;
 }

@@ -20,6 +20,18 @@ export type Database = {
         Update: { status?:'approved'|'revision_requested'; feedback?:string|null }
         Relationships: []
       }
+      training_enrollments: {
+        Row: {user_id:string;category:string;status:'pending'|'approved'|'rejected'|'revoked';requested_at:string;updated_at:string}
+        Insert: {category:string}
+        Update: {status:'approved'|'rejected'|'revoked'}
+        Relationships: []
+      }
+      training_module_catalog: {
+        Row: {id:string;category:string;position:number;title:string;sessions:number;outcomes:string}
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       training_practice_questions: {
         Row: { id:string; module_id:string; position:number; topic:string; question:string; options:string[]; correct_index:number; explanation:string; status:'draft'|'published'|'archived'; updated_at:string }
         Insert: { module_id:string; position:number; topic:string; question:string; options:string[]; correct_index:number; explanation:string; status?:'draft'|'published'|'archived' }
