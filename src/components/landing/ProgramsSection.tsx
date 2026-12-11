@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
@@ -205,6 +206,7 @@ export default function ProgramsSection() {
           </motion.div>
         )}
 
+        {activeCategory==='Digital Skills'&&<TrainingCurriculum compact/>}
         {<ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
         {/* Content Preview */}
         {filtered.length === 0 ? (

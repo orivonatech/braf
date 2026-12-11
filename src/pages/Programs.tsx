@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useArticleCatalog } from '@/hooks/useArticleCatalog';
 import { ARTICLE_PAGE_SIZE, articlePage } from '@/lib/articleCatalog';
+import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
@@ -206,6 +207,7 @@ export default function Programs() {
             </motion.div>
           )}
 
+          {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
           <section id="program-articles" aria-label="Program articles" className="space-y-3 scroll-mt-20">
             <div className="flex flex-wrap items-center justify-between gap-2">

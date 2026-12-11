@@ -596,3 +596,42 @@ ALTER TABLE public.program_content DROP CONSTRAINT program_content_program_categ
 
 -- braf_article_image_gallery
 ALTER TABLE public.program_content ADD COLUMN additional_images text[] NOT NULL DEFAULT '{}'::text[] CHECK (cardinality(additional_images) <= 19 AND array_position(additional_images,NULL) IS NULL);
+
+-- braf_digital_skills_curriculum
+CREATE TABLE public.training_modules (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ category text NOT NULL REFERENCES public.program_settings(category) ON DELETE RESTRICT,
+ position integer NOT NULL CHECK(position BETWEEN 1 AND 1000),
+ title text NOT NULL CHECK(length(btrim(title)) BETWEEN 1 AND 160),
+ sessions integer NOT NULL CHECK(sessions BETWEEN 1 AND 200),
+ topics text NOT NULL CHECK(length(btrim(topics)) BETWEEN 1 AND 10000),
+ outcomes text NOT NULL CHECK(length(btrim(outcomes)) BETWEEN 1 AND 10000),
+ practical_task text NOT NULL CHECK(length(btrim(practical_task)) BETWEEN 1 AND 10000),
+ resource_url text CHECK(resource_url IS NULL OR (length(resource_url)<=2048 AND resource_url ~ '^https://[A-Za-z0-9][^[:space:]<>]*$')),
+ status text NOT NULL DEFAULT 'draft' CHECK(status IN ('draft','published','archived')),
+ created_at timestamptz NOT NULL DEFAULT now(),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.training_modules ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.training_modules FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.training_modules TO anon,authenticated;
+GRANT INSERT(category,position,title,sessions,topics,outcomes,practical_task,resource_url,status) ON public.training_modules TO authenticated;
+GRANT UPDATE(position,title,sessions,topics,outcomes,practical_task,resource_url,status) ON public.training_modules TO authenticated;
+CREATE POLICY "Published modules visible" ON public.training_modules FOR SELECT TO anon,authenticated USING (status='published');
+CREATE POLICY "Administrators read all modules" ON public.training_modules FOR SELECT TO authenticated USING ((SELECT braf_private.is_admin()));
+CREATE POLICY "Administrators create modules" ON public.training_modules FOR INSERT TO authenticated WITH CHECK ((SELECT braf_private.is_admin()));
+CREATE POLICY "Administrators edit modules" ON public.training_modules FOR UPDATE TO authenticated USING ((SELECT braf_private.is_admin())) WITH CHECK ((SELECT braf_private.is_admin()));
+CREATE INDEX training_modules_category_position_idx ON public.training_modules(category,position,id);
+CREATE TRIGGER training_modules_updated BEFORE UPDATE ON public.training_modules FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+INSERT INTO public.training_modules(category,position,title,sessions,topics,outcomes,practical_task,status) VALUES
+('Digital Skills',1,'Computer Fundamentals',4,'Computer hardware and operating systems; typing and keyboard shortcuts; files, folders and backups.','Operate a computer confidently; organize files; use basic troubleshooting.','Create an organized folder structure, type a document and make a backup.','published'),
+('Digital Skills',2,'Microsoft Word',4,'Document layout; styles and tables; headers and footers; proofreading and PDF export.','Produce professional business documents and CVs.','Create a CV and a formal business letter, then export both as PDF.','published'),
+('Digital Skills',3,'Microsoft Excel',6,'Data entry and formatting; SUM, AVERAGE, IF and COUNTIF; sorting, filtering, charts and validation.','Build accurate spreadsheets for inventory, budgeting and reporting.','Develop an inventory or monthly budget workbook with formulas and a summary report.','published'),
+('Digital Skills',4,'Microsoft PowerPoint',3,'Slide layouts; visual hierarchy; charts and images; presenting effectively.','Prepare a clear, consistent professional presentation.','Create and present a five-slide business pitch.','published'),
+('Digital Skills',5,'Google Workspace',3,'Docs, Sheets, Drive and Gmail; file sharing; collaboration and permissions.','Collaborate on documents and manage online work safely.','Create a shared folder and collaborate on a project document with appropriate permissions.','published'),
+('Digital Skills',6,'Internet Skills',3,'Web research; source evaluation; professional email; online forms and digital services.','Find reliable information and communicate professionally online.','Research a business topic, compare credible sources and write a professional email.','published'),
+('Digital Skills',7,'Artificial Intelligence',4,'AI tools and prompting; verification; privacy; responsible use and productivity.','Use AI responsibly while checking accuracy and protecting sensitive information.','Use AI to assist with a workplace task, verify the results and document corrections.','published'),
+('Digital Skills',8,'Digital Marketing',4,'Audience research; content planning; social media promotion; basic campaign metrics.','Plan a digital campaign and evaluate its performance.','Design a one-week content calendar and sample promotional campaign.','published'),
+('Digital Skills',9,'Cybersecurity',2,'Strong passwords; multifactor authentication; phishing; safe browsing and personal data protection.','Recognize common online threats and apply everyday security practices.','Create a personal digital safety checklist and identify warning signs in sample phishing messages.','published'),
+('Digital Skills',10,'Freelancing',3,'Professional profiles; portfolios; proposals; scope and pricing; client communication and safe payments.','Prepare for freelance work with realistic expectations and safe client practices.','Create a sample freelance profile, service proposal and portfolio of course assignments.','published');
+UPDATE public.program_settings SET headline='Build Practical Digital Skills for Work and Business',description='Develop everyday computer skills, office productivity, online collaboration, responsible AI use, digital marketing, cybersecurity and freelancing through practical assignments. Website Development and STEM are separate specialized programs.' WHERE category='Digital Skills' AND headline='Master the Tools of Tomorrow';

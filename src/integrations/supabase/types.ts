@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      training_modules: {
+        Row: { id:string; category:string; position:number; title:string; sessions:number; topics:string; outcomes:string; practical_task:string; resource_url:string|null; status:'draft'|'published'|'archived'; created_at:string; updated_at:string }
+        Insert: { category:string; position:number; title:string; sessions:number; topics:string; outcomes:string; practical_task:string; resource_url?:string|null; status?:'draft'|'published'|'archived' }
+        Update: { position?:number; title?:string; sessions?:number; topics?:string; outcomes?:string; practical_task?:string; resource_url?:string|null; status?:'draft'|'published'|'archived' }
+        Relationships: []
+      }
       program_settings: {
         Row: { category: string; name: string; headline: string; description: string; duration: string | null; frequency: string | null; total_sessions: string | null; updated_at: string }
         Insert: { category: string; name: string; headline: string; description: string; duration?: string | null; frequency?: string | null; total_sessions?: string | null }
