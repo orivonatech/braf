@@ -16,7 +16,7 @@ test('homepage layout and compact footer',async({page},info)=>{
 });
 test('program navigation excludes STEM and legacy URL redirects to projects',async({page})=>{
  await page.goto('/programs');
- await expect(page.getByRole('heading',{name:'Programs',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Programs',exact:true,level:1})).toBeVisible();
  await expect(page.getByRole('heading',{name:'All programs',exact:true})).toBeVisible();
  await expect(page.locator('a[href*="category=STEM"]')).toHaveCount(0);
  await page.goto('/programs?category=STEM');
