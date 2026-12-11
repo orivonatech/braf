@@ -1,5 +1,6 @@
 import { Film,Image,Sparkles,ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { articleExcerpt } from '@/lib/articleFormatting';
 import { programArticleLink } from '@/lib/programLinks';
 export interface PublicProgramContent {
   id:string;
@@ -22,7 +23,7 @@ export default function ProgramContentCard({item,categoryName}:{item:PublicProgr
         <div className="p-3 sm:p-4 flex-1 flex flex-col w-full">
           <span className="text-xs text-muted-foreground">{categoryName}</span>
           <h3 className="font-heading font-semibold text-foreground mt-1 break-words">{item.title}</h3>
-          {item.description&&<p className="text-sm text-muted-foreground mt-2 line-clamp-2 break-words">{item.description}</p>}
+          {item.description&&<p className="text-sm text-muted-foreground mt-2 line-clamp-2 break-words">{articleExcerpt(item.description,item.title)}</p>}
           <span className="mt-auto pt-3 inline-flex items-center gap-1.5 font-semibold text-sm text-primary">Read more <ArrowRight size={14} aria-hidden="true"/></span>
         </div>
   </Link>;

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import ArticleEditor from '@/components/admin/ArticleEditor';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 import { Pencil, Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
@@ -235,11 +236,7 @@ export default function ContentManager() {
             </div>
           </div>
 
-          <div>
-            <label className="block text-sm font-heading font-semibold text-foreground mb-1">Description</label>
-            <textarea value={description} onChange={e => setDescription(e.target.value)} rows={3}
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
-          </div>
+          <ArticleEditor value={description} onChange={setDescription} title={title} images={savedImages}/>
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>

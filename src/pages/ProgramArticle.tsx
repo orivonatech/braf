@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import ArticleBody from '@/components/landing/ArticleBody';
+import { articleExcerpt } from '@/lib/articleFormatting';
 import { Link,useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useQuery } from '@tanstack/react-query';
@@ -39,13 +41,13 @@ export default function ProgramArticle(){
   }
   return <div className="min-h-screen flex flex-col bg-background">
     <Helmet><title>{item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'}</title>
-      {item&&<meta name="description" content={(item.description??item.title).slice(0,160)}/>}
+      {item&&<meta name="description" content={(articleExcerpt(item.description??'',item.title)||item.title).slice(0,160)}/>}
       {item&&<link rel="canonical" href={'https://braf.vercel.app'+programArticleLink(item.id)}/>}
       {(!item||query.isError)&&<meta name="robots" content="noindex"/>}
     </Helmet>
     <Navbar/>
     <main className="flex-1 w-full pt-20 pb-10 sm:pt-24 sm:pb-14">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+      <div className="max-w-[800px] mx-auto px-4 sm:px-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-6">
           <Link to="/programs" className="hover:underline">Programs</Link>
           {item&&<><ChevronRight size={14} aria-hidden="true"/><Link to={back} className="hover:underline">{categoryName}</Link></>}
@@ -63,7 +65,7 @@ export default function ProgramArticle(){
           </div>
           {item.file_type==='video'?<video src={item.file_url} controls playsInline preload="metadata" className="block w-full max-w-2xl mx-auto max-h-[360px] rounded-lg object-contain bg-black"/>
             :<img src={item.file_url} alt={item.title} className="block w-full max-w-xl mx-auto h-auto max-h-[280px] sm:max-h-[320px] rounded-lg object-contain"/>}
-          {item.description&&<div className="max-w-prose mx-auto mt-6 sm:mt-8 text-base sm:text-lg leading-relaxed whitespace-pre-wrap break-words text-foreground text-justify [text-justify:inter-word] hyphens-auto">{item.description}</div>}
+          {item.description&&<div className="mt-5 sm:mt-6"><ArticleBody text={item.description} title={item.title} images={item.additional_images??[]}/></div>}
           {!!item.additional_images?.length&&<section aria-label="Article image gallery" className="mt-6 sm:mt-8 space-y-3 max-w-3xl mx-auto"><h2 className="font-heading text-xl font-semibold border-b border-border pb-3">Gallery</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">{item.additional_images.map((url,i)=><figure key={url+i} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card"><img src={url} loading="lazy" alt={item.title+' — image '+(i+2)} className="block w-full h-36 sm:h-40 lg:h-44 object-contain p-1"/><figcaption className="sr-only">Image {i+2} of {item.additional_images.length+1}</figcaption></figure>)}</div></section>}
           {!!item.tags?.length&&<div className="max-w-prose mx-auto mt-6 flex flex-wrap gap-2">{item.tags.map((tag,i)=><span key={i} className="rounded-md bg-card border border-border px-2 py-1 text-xs">{tag}</span>)}</div>}
           <div className="mt-8 border-t border-border pt-4"><Link to={back} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11"><ArrowLeft size={16}/>Back to {category==='all'?'programs':categoryName}</Link></div>
