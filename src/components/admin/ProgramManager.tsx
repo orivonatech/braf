@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import {validEnrollmentFee} from '@/lib/enrollmentPricing';
 import { Save } from 'lucide-react';
 const field='block w-full min-w-0 mt-1 rounded-lg border border-border bg-background px-3 py-2 text-sm focus-visible:ring-2 focus-visible:ring-accent';
-export default function ProgramManager(){
+export default function ProgramManager({pricingOnly=false}:{pricingOnly?:boolean}){
   const query=useProgramSettings(), client=useQueryClient();
   const [category,setCategory]=useState<string>('Digital Skills');
   const [draft,setDraft]=useState<ProgramSettings|null>(null);
@@ -21,9 +21,9 @@ export default function ProgramManager(){
     const duration=value.duration?.trim()||null,frequency=value.frequency?.trim()||null,total_sessions=value.total_sessions?.trim()||null;
     if([duration,frequency,total_sessions].some(Boolean)&&![duration,frequency,total_sessions].every(Boolean)){toast.error('Complete all schedule fields, or leave all three blank.');return;}
     const fee_rwf=value.fee_rwf,payment_instructions=fee_rwf>0?value.payment_instructions?.trim()||null:null;
-    if(category==='Digital Skills'&&(!validEnrollmentFee(fee_rwf)||fee_rwf>0&&!payment_instructions)){toast.error('Enter a valid whole-RWF price and payment instructions for paid enrollment.');return;}
-    const fields={...(category==='Digital Skills'?{fee_rwf,payment_instructions}:{}),name:value.name.trim(),headline:value.headline.trim(),description:value.description.trim(),duration,frequency,total_sessions};
-    if(!fields.name||!fields.headline||!fields.description){toast.error('Complete the program name, headline and description.');return;}
+    if(pricingOnly&&(!validEnrollmentFee(fee_rwf)||fee_rwf>0&&!payment_instructions)){toast.error('Enter a valid whole-RWF price and payment instructions for paid enrollment.');return;}
+    const fields=pricingOnly?{fee_rwf,payment_instructions}:{name:value.name.trim(),headline:value.headline.trim(),description:value.description.trim(),duration,frequency,total_sessions};
+    if(!pricingOnly&&(!value.name.trim()||!value.headline.trim()||!value.description.trim())){toast.error('Complete the program name, headline and description.');return;}
     lock.current=true;setSaving(true);
     try{
       const {data,error}=await supabase.from('program_settings').update(fields).eq('category',category).select('*').single();
@@ -35,21 +35,21 @@ export default function ProgramManager(){
     finally{lock.current=false;setSaving(false);}
   }
   return <section className="braf-card p-3 sm:p-4 space-y-3">
-    <h3 className="font-heading font-semibold text-lg">Program details</h3>
-    <p className="text-sm text-muted-foreground">Edit the public program name, overview and schedule. Existing content and projects stay linked to the original category.</p>
-    <label className="block text-sm font-medium">Program<select className={field} value={category} disabled={saving} onChange={e=>{if(draft&&!window.confirm('Discard unsaved program changes?'))return;setCategory(e.target.value);setDraft(null);}}>{PROGRAM_CATEGORIES.map(c=><option key={c} value={c}>{query.name(c)}</option>)}</select></label>
+    <h3 className="font-heading font-semibold text-lg">{pricingOnly?'Enrollment pricing':'Program details'}</h3>
+    <p className="text-sm text-muted-foreground">{pricingOnly?'Manage fees and official payment instructions for available training.':'Edit the public program name, overview and schedule. Existing content and projects stay linked to the original category.'}</p>
+    {!pricingOnly&&<label className="block text-sm font-medium">Program<select className={field} value={category} disabled={saving} onChange={e=>{if(draft&&!window.confirm('Discard unsaved program changes?'))return;setCategory(e.target.value);setDraft(null);}}>{PROGRAM_CATEGORIES.map(c=><option key={c} value={c}>{query.name(c)}</option>)}</select></label>}
     {query.isLoading?<p role="status">Loading program…</p>:!value?<p role="alert">Unable to load program. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:<form onSubmit={save} className="space-y-3">
       <fieldset disabled={saving} className="space-y-3">
-        <label className="block text-sm font-medium">Display name<input className={field} required maxLength={100} value={value.name} onChange={e=>edit('name',e.target.value)}/></label>
+        {!pricingOnly&&<><label className="block text-sm font-medium">Display name<input className={field} required maxLength={100} value={value.name} onChange={e=>edit('name',e.target.value)}/></label>
         <label className="block text-sm font-medium">Headline<input className={field} required maxLength={160} value={value.headline} onChange={e=>edit('headline',e.target.value)}/></label>
         <label className="block text-sm font-medium">Description<textarea className={field} required maxLength={4000} rows={5} value={value.description} onChange={e=>edit('description',e.target.value)}/></label>
         {category==='Digital Skills'&&<section className="rounded-lg border border-border p-3 space-y-3"><h4 className="font-semibold">Enrollment pricing</h4><label className="block text-sm font-medium">Access type<select className={field} value={value.fee_rwf===0?'free':'paid'} onChange={e=>setDraft({...value,fee_rwf:e.target.value==='free'?0:(value.fee_rwf>0?value.fee_rwf:NaN),payment_instructions:e.target.value==='free'?null:value.payment_instructions})}><option value="free">Free</option><option value="paid">Paid</option></select></label>{value.fee_rwf!==0&&<><label className="block text-sm font-medium">Program fee (RWF)<input type="number" required min={1} max={100000000} step={1} className={field} value={Number.isFinite(value.fee_rwf)?value.fee_rwf:''} onChange={e=>setDraft({...value,fee_rwf:e.target.value===''||Number(e.target.value)<=0?NaN:Number(e.target.value)})}/></label><label className="block text-sm font-medium">Payment instructions<textarea required maxLength={2000} rows={3} className={field} value={value.payment_instructions??''} onChange={e=>edit('payment_instructions',e.target.value)} placeholder="Enter the official payment method and instructions for learners."/></label></>}<p className="text-xs text-muted-foreground">Prices apply to new enrollment requests. Paid learners must have payment verified by an administrator before approval. Existing requests retain their original fee.</p></section>}
-        <p className="text-xs text-muted-foreground">Leave all schedule fields empty if training dates are not announced.</p>
+        {!pricingOnly&&<><p className="text-xs text-muted-foreground">Leave all schedule fields empty if training dates are not announced.</p>
         <div className="grid sm:grid-cols-3 gap-3">
           <label className="block text-sm font-medium">Duration<input className={field} maxLength={80} placeholder="12 weeks" value={value.duration??''} onChange={e=>edit('duration',e.target.value)}/></label>
           <label className="block text-sm font-medium">Frequency<input className={field} maxLength={80} placeholder="3 sessions / week" value={value.frequency??''} onChange={e=>edit('frequency',e.target.value)}/></label>
           <label className="block text-sm font-medium">Total sessions<input className={field} maxLength={80} placeholder="36 sessions" value={value.total_sessions??''} onChange={e=>edit('total_sessions',e.target.value)}/></label>
-        </div>
+        </div></>}
       </fieldset>
       <div className="flex flex-wrap gap-2"><button className="btn-accent inline-flex items-center gap-2 disabled:opacity-50" disabled={saving||!draft}><Save size={16}/>{saving?'Saving…':'Save program'}</button>{draft&&<button type="button" disabled={saving} className="rounded-lg border border-border px-3 py-2 text-sm" onClick={()=>setDraft(null)}>Cancel changes</button>}</div>
     </form>}

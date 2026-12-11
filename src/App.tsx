@@ -5,6 +5,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
+import WorkspaceRoute from "@/components/WorkspaceRoute";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 
@@ -16,6 +17,7 @@ import Index from "./pages/Index";
 
 const Register = lazy(() => import("./pages/Register"));
 const Login = lazy(() => import("./pages/Login"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Programs = lazy(() => import("./pages/Programs"));
 const TrainingCertificate = lazy(() => import("./pages/TrainingCertificate"));
@@ -40,7 +42,8 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+            <Route path="/dashboard" element={<ProtectedRoute><WorkspaceRoute admin={false}><Dashboard /></WorkspaceRoute></ProtectedRoute>} />
+            <Route path="/admin" element={<ProtectedRoute><WorkspaceRoute admin><AdminDashboard /></WorkspaceRoute></ProtectedRoute>} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/learning/certificates/:id" element={<TrainingCertificate />} />
             <Route path="/enroll/digital-skills" element={<DigitalSkillsEnrollment />} />

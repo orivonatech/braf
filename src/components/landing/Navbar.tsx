@@ -8,6 +8,7 @@ import brafLogo from '@/assets/braf-logo.png';
 
 const navLinks = [
   { label: 'Home', href: '#home' },
+  { label: 'Programs', href: '/programs' },
   { label: 'How It Works', href: '#solution' },
   { label: 'Assessment', href: '#assessment' },
   { label: 'About', href: '#features' },
@@ -21,10 +22,11 @@ export default function Navbar() {
   const {user,loading}=useAuth();
   const role=useAdmin();
   const accountLabel=user ? (!loading && !role.loading && role.isAdmin ? 'Admin Dashboard' : 'My Dashboard') : 'Sign In';
-  const accountPath=user ? '/dashboard' : '/login';
+  const accountPath=user ? (!loading&&!role.loading&&role.isAdmin?'/admin':'/dashboard') : '/login';
 
   const scrollTo = (href: string) => {
     setOpen(false);
+    if(href.startsWith('/')){navigate(href);return;}
     if(location.pathname!=='/' || location.hash!==href){navigate('/'+href);return;}
     document.getElementById(href.slice(1))?.scrollIntoView({behavior:'smooth'});
   };
@@ -37,13 +39,13 @@ export default function Navbar() {
           <span className="font-heading text-xl font-bold text-white"><span className="text-accent">B</span>RAF Ltd</span>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-4 xl:gap-4">
+        <div className="hidden lg:flex items-center gap-3 xl:gap-4">
           {navLinks.map(l => (
             <button key={l.label} onClick={() => scrollTo(l.href)} className="text-sm font-body text-slate-200 hover:text-accent transition-colors">
               {l.label}
             </button>
           ))}
-          <Link to="/register" className="btn-accent text-sm rounded-lg px-5 py-2">Get Started</Link>
+          <Link to="/programs" className="btn-accent text-sm rounded-lg px-5 py-2">Explore Programs</Link>
           <Link to={accountPath} className="text-sm font-body text-slate-200 hover:text-accent transition-colors border border-white/25 rounded-lg px-5 py-2">{accountLabel}</Link>
         </div>
 
@@ -66,7 +68,7 @@ export default function Navbar() {
                   {l.label}
                 </button>
               ))}
-              <Link to="/register" className="btn-accent text-sm text-center rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Get Started</Link>
+              <Link to="/programs" className="btn-accent text-sm text-center rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Explore Programs</Link>
               <Link to={accountPath} className="text-sm font-body text-slate-200 hover:text-accent text-center border border-white/25 rounded-lg px-5 py-2" onClick={() => setOpen(false)}>{accountLabel}</Link>
             </div>
           </motion.div>

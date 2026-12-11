@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
@@ -164,6 +164,7 @@ export default function Dashboard() {
               ? 'Your registration was not approved. Please contact the BRAF team if you believe this is a mistake.'
               : `Thanks for registering${profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. Your dashboard will be available once approved.`}
           </p>
+          <Link to="/programs" className="mt-4 block text-sm font-semibold text-primary hover:underline">Explore public programs</Link>
           <button onClick={signOut} className="btn-accent mt-4 w-full flex items-center justify-center gap-2">
             <LogOut size={16} /> Sign Out
           </button>
@@ -198,7 +199,7 @@ export default function Dashboard() {
       {/* Top nav */}
       <nav className="sticky top-0 z-40 brand-chrome border-b border-white/15 px-3 sm:px-4 py-2">
         <div className="w-full max-w-screen-2xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="font-heading font-bold text-white"><span className="text-accent">B</span>RAF Ltd</span>
+          <Link to="/" className="font-heading font-bold text-white"><span className="text-accent">B</span>RAF Ltd</Link>
           <div className="contents">
             {isAdmin && (
               <div className="flex order-last w-full md:order-none md:w-auto min-w-0 overflow-x-auto gap-1 pb-0.5" role="group" aria-label="Administrator sections">

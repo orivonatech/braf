@@ -25,7 +25,7 @@ const projectFields = 'id,title,description,category,website_url,status,created_
 const emptyProject = { title: '', description: '', category: '', website_url: '', status: 'draft' as Project['status'] };
 const scoreLabels = ['Potential','Skill level','Consistency','Market value'] as const;
 
-function WebsiteEditor() {
+export function WebsiteEditor() {
   const query = useSiteSettings();
   const client = useQueryClient();
   const [form,setForm] = useState<SiteFields|null>(null);
@@ -61,7 +61,7 @@ function WebsiteEditor() {
     <button type="submit" className="btn-accent inline-flex items-center gap-2 disabled:opacity-50" disabled={saving || !form}><Save size={16}/>{saving?'Saving…':'Save changes'}</button>
   </form>;
 }
-function ProjectManager() {
+export function ProjectManager() {
   const programSettings=useProgramSettings();
   const {user}=useAuth();
   const client = useQueryClient();
@@ -115,7 +115,7 @@ function ProjectManager() {
     </section>
   </div>;
 }
-function AssessmentManager() {
+export function AssessmentManager() {
   const {user}=useAuth();
   const [member,setMember] = useState('');
   const [scores,setScores] = useState([50,50,50,50]);

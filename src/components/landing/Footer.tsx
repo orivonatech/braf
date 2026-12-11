@@ -22,13 +22,16 @@ const socialLinks = [
 
 const quickLinks = [
   { label: 'Home', href: '/#home' },
+  { label: 'Programs', href: '/programs' },
   { label: 'How It Works', href: '/#solution' },
   { label: 'Assessment', href: '/#assessment' },
-  { label: 'Features', href: '/#features' },
+  { label: 'About', href: '/#features' },
+  { label: 'Contact', href: '/#footer' },
 ];
 const programs = [
   { label: 'Digital Skills', category: 'Digital Skills' },
   { label: 'Website Development', category: 'Website Development' },
+  { label: 'STEM', category: 'STEM' },
   { label: 'Arts & Design', category: 'Arts' },
   { label: 'Sports & Athletics', category: 'Sports (Volleyball & Basketball)' },
   { label: 'Business', category: 'Business / Financial Literacy' },

@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import heroBg from '@/assets/hero-bg.jpg';
 import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
@@ -45,8 +46,8 @@ export default function HeroSection() {
               transition={{ duration: 0.7, delay: 0.4 }}
               className="mt-6 flex flex-wrap gap-3"
             >
-              <a href="#assessment" className="btn-accent">Start Talent Assessment</a>
-              <a href="#solution" className="btn-ghost-white">Learn How It Works</a>
+              <Link to="/programs" className="btn-accent">Explore Programs</Link>
+              <a href="#assessment" className="btn-ghost-white">Start Talent Assessment</a>
             </motion.div>
           </div>
 
