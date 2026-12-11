@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import type { Tables } from '@/integrations/supabase/types';
@@ -40,7 +41,7 @@ function WebsiteEditor() {
     finally { setSaving(false); }
   }
   if (query.isLoading) return <p role="status">Loading website settings…</p>;
-  if (!current || query.isError) return <div role="alert">Unable to load website settings. <button className={secondaryButton} onClick={()=>query.refetch()}>Retry</button></div>;
+  if (!current) return <div role="alert">Unable to load website settings. <button className={secondaryButton} onClick={()=>query.refetch()}>Retry</button></div>;
   return <form onSubmit={save} className={panelClass}>
     <h3 className="font-heading font-semibold text-lg">Website settings</h3>
     <p className="text-sm text-muted-foreground">Saved changes appear on the public homepage and contact footer.</p>
@@ -108,16 +109,17 @@ function ProjectManager() {
   </div>;
 }
 function AssessmentManager() {
+  const {user}=useAuth();
   const [member,setMember] = useState('');
   const [scores,setScores] = useState([50,50,50,50]);
   const [saving,setSaving] = useState(false);
   const lock=useRef(false);
   const draftId=useRef<string|null>(null);
-  const members=useQuery({queryKey:['braf-assessment-members'],queryFn:async()=>{
+  const members=useQuery({queryKey:['braf-assessment-members',user?.id],queryFn:async()=>{
     const {data,error}=await supabase.from('profiles').select('user_id,full_name,location').eq('status','approved').order('full_name').limit(1000);
     if(error)throw error;return data;
   },retry:false});
-  const history=useQuery({queryKey:['braf-assessment-history',member],enabled:!!member,queryFn:async()=>{
+  const history=useQuery({queryKey:['braf-assessment-history',user?.id,member],enabled:!!member,queryFn:async()=>{
     const {data,error}=await supabase.from('assessments').select('id,tis_score,talent_tier,source,created_at').eq('user_id',member).order('created_at',{ascending:false}).limit(50);
     if(error)throw error;return data;
   },retry:false});
@@ -152,7 +154,9 @@ function AssessmentManager() {
   </section>}</div>;
 }
 export default function PlatformManager() {
-  const [section,setSection]=useState<'website'|'projects'|'assessments'>('website');
+  const [params,setParams]=useSearchParams();
+  const section=params.get('section')==='projects'?'projects':params.get('section')==='assessments'?'assessments':'website';
+  const setSection=(value:string)=>setParams(previous=>{const next=new URLSearchParams(previous);next.set('section',value);return next;});
   const tabs=[{id:'website',label:'Website',icon:Globe},{id:'projects',label:'Projects',icon:FolderKanban},{id:'assessments',label:'Assessments',icon:ClipboardCheck}] as const;
   return <section className="space-y-3 min-w-0">
     <div><h2 className="font-heading font-bold text-lg">Platform management</h2><p className="text-sm text-muted-foreground">Manage public content, projects and member assessments.</p></div>

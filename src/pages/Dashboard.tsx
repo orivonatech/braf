@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
 import { supabase } from '@/integrations/supabase/client';
@@ -35,8 +35,11 @@ interface Assessment {
 export default function Dashboard() {
   const { user, loading: authLoading, signOut } = useAuth();
   const { isAdmin, loading: adminLoading } = useAdmin();
+  const userId = user?.id;
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<'overview' | 'content' | 'users' | 'platform'>('overview');
+  const [params,setParams]=useSearchParams();
+  const activeTab = ['users','content','platform'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview';
+  const setActiveTab = (tab:string) => setParams(previous=>{const next=new URLSearchParams(previous); if(tab==='overview')next.delete('tab');else next.set('tab',tab); if(tab!=='platform')next.delete('section'); return next;});
   const [profile, setProfile] = useState<Profile | null>(null);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
@@ -63,7 +66,7 @@ export default function Dashboard() {
   }, [authLoading, user, navigate]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     let cancelled = false;
     setLoading(true);
     setProfile(null);
@@ -73,10 +76,10 @@ export default function Dashboard() {
       let justFlushed = false;
       try {
         const pending = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
-        if (pending?.userId === user.id && pending.id) {
+        if (pending?.userId === userId && pending.id) {
           const { error } = await supabase.from('assessments').insert({
             id: pending.id,
-            user_id: user.id,
+            user_id: userId,
             potential_score: pending.potential,
             skill_score: pending.skill,
             consistency_score: pending.consistency,
@@ -85,7 +88,7 @@ export default function Dashboard() {
           // A repeated insert can happen after a refresh or a lost response.
           // Only consider it successful if this exact record belongs to this user.
           const alreadySaved = error?.code === '23505'
-            ? await supabase.from('assessments').select('id').eq('id', pending.id).eq('user_id', user.id).maybeSingle()
+            ? await supabase.from('assessments').select('id').eq('id', pending.id).eq('user_id', userId).maybeSingle()
             : null;
           if (cancelled) return;
           if (error && !alreadySaved?.data) {
@@ -93,7 +96,7 @@ export default function Dashboard() {
             setShowFlushError(true);
           } else {
             const current = JSON.parse(localStorage.getItem('braf_assessment') || 'null');
-            if (current?.id === pending.id && current?.userId === user.id) {
+            if (current?.id === pending.id && current?.userId === userId) {
               localStorage.removeItem('braf_assessment');
             }
             setPendingAssessment(false);
@@ -105,8 +108,8 @@ export default function Dashboard() {
       }
 
       const [profileRes, assessRes] = await Promise.all([
-        supabase.from('profiles').select('full_name, location, talent_category, status').eq('user_id', user.id).single(),
-        supabase.from('assessments').select('*').eq('user_id', user.id).order('created_at', { ascending: false }),
+        supabase.from('profiles').select('full_name, location, talent_category, status').eq('user_id', userId).single(),
+        supabase.from('assessments').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
       ]);
       if (cancelled) return;
       if (profileRes.data) setProfile(profileRes.data);
@@ -116,7 +119,7 @@ export default function Dashboard() {
     };
     fetchData();
     return () => { cancelled = true; };
-  }, [user]);
+  }, [userId]);
 
   const handleRetake = async (scores: { potential: number; skill: number; consistency: number; marketValue: number; tis: number; tier: string }) => {
     if (!user) return;

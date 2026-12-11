@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { useAdmin } from '@/hooks/useAdmin';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import brafLogo from '@/assets/braf-logo.png';
@@ -14,11 +16,17 @@ const navLinks = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const navigate=useNavigate();
+  const location=useLocation();
+  const {user,loading}=useAuth();
+  const role=useAdmin();
+  const accountLabel=user ? (!loading && !role.loading && role.isAdmin ? 'Admin Dashboard' : 'My Dashboard') : 'Sign In';
+  const accountPath=user ? '/dashboard' : '/login';
 
   const scrollTo = (href: string) => {
     setOpen(false);
-    const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: 'smooth' });
+    if(location.pathname!=='/' || location.hash!==href){navigate('/'+href);return;}
+    document.getElementById(href.slice(1))?.scrollIntoView({behavior:'smooth'});
   };
 
   return (
@@ -36,7 +44,7 @@ export default function Navbar() {
             </button>
           ))}
           <Link to="/register" className="btn-accent text-sm rounded-lg px-5 py-2">Get Started</Link>
-          <Link to="/dashboard" className="text-sm font-body text-slate-200 hover:text-accent transition-colors border border-white/25 rounded-lg px-5 py-2">Admin Dashboard</Link>
+          <Link to={accountPath} className="text-sm font-body text-slate-200 hover:text-accent transition-colors border border-white/25 rounded-lg px-5 py-2">{accountLabel}</Link>
         </div>
 
         <button type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-white" onClick={() => setOpen(!open)}>
@@ -59,7 +67,7 @@ export default function Navbar() {
                 </button>
               ))}
               <Link to="/register" className="btn-accent text-sm text-center rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Get Started</Link>
-              <Link to="/dashboard" className="text-sm font-body text-slate-200 hover:text-accent text-center border border-white/25 rounded-lg px-5 py-2" onClick={() => setOpen(false)}>Admin Dashboard</Link>
+              <Link to={accountPath} className="text-sm font-body text-slate-200 hover:text-accent text-center border border-white/25 rounded-lg px-5 py-2" onClick={() => setOpen(false)}>{accountLabel}</Link>
             </div>
           </motion.div>
         )}

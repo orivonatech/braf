@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import Navbar from '@/components/landing/Navbar';
 import HeroSection from '@/components/landing/HeroSection';
 import ProblemSection from '@/components/landing/ProblemSection';
@@ -12,7 +14,15 @@ import CTASection from '@/components/landing/CTASection';
 import Footer from '@/components/landing/Footer';
 import ProjectsSection from '@/components/landing/ProjectsSection';
 
-const Index = () => (
+const Index = () => {
+  const {hash,key}=useLocation();
+  useEffect(()=>{
+    if(!hash) return;
+    const id=hash.slice(1);
+    const frame=requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({behavior:'auto'}));
+    return ()=>cancelAnimationFrame(frame);
+  },[hash,key]);
+  return (
   <>
     <Navbar />
     <HeroSection />
@@ -28,6 +38,7 @@ const Index = () => (
     <CTASection />
     <Footer />
   </>
-);
+  );
+};
 
 export default Index;

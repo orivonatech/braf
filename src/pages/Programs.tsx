@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowLeft, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
@@ -98,6 +98,7 @@ const categoryTimelines: Record<string, { duration: string; frequency: string; t
 };
 
 export default function Programs() {
+  const navigate=useNavigate();
   const [content, setContent] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -207,7 +208,7 @@ export default function Programs() {
               <button
                 onClick={() => {
                   localStorage.setItem('braf_selected_program', activeCategory);
-                  window.location.href = '/#assessment';
+                  navigate('/#assessment');
                 }}
                 className="mt-5 btn-accent inline-flex items-center gap-2"
               >

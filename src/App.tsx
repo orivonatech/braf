@@ -21,7 +21,7 @@ const Programs = lazy(() => import("./pages/Programs"));
 const LegalInformation = lazy(() => import("./pages/LegalInformation"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({defaultOptions:{queries:{staleTime:60_000,refetchOnWindowFocus:false,refetchOnReconnect:false}}});
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

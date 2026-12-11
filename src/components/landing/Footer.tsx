@@ -61,7 +61,7 @@ export default function Footer() {
           <nav aria-label="Footer quick links">
             <h2 className={headingClass}>Quick Links</h2>
             <ul className="text-sm font-body">
-              {quickLinks.map(({ label, href }) => <li key={href}><a href={href} className={linkClass}>{label}</a></li>)}
+              {quickLinks.map(({ label, href }) => <li key={href}><Link to={href} className={linkClass}>{label}</Link></li>)}
             </ul>
           </nav>
           <nav aria-label="Footer programs">

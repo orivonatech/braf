@@ -36,7 +36,7 @@ export function WebsiteProjects() {
   return <section aria-label="Website development projects" className="mb-5 lg:mb-6">
     <h3 className="font-heading font-bold text-xl text-foreground mb-1">Projects</h3>
     <p className="text-sm text-muted-foreground mb-3">Explore websites developed through the Website Development program.</p>
-    {query.isLoading ? <p role="status" className="text-sm text-muted-foreground py-3">Loading projects…</p> : query.isError ? <div role="alert" className="text-sm py-3">Unable to load projects. <button onClick={()=>query.refetch()} className="font-semibold underline">Retry</button></div> : !query.data?.length ? <div className="rounded-lg border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">Completed website projects will appear here once published.</div> : <ProjectCards projects={query.data}/>}
+    {query.isLoading ? <p role="status" className="text-sm text-muted-foreground py-3">Loading projects…</p> : query.isError && !query.data ? <div role="alert" className="text-sm py-3">Unable to load projects. <button onClick={()=>query.refetch()} className="font-semibold underline">Retry</button></div> : !query.data?.length ? <div className="rounded-lg border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">Completed website projects will appear here once published.</div> : <ProjectCards projects={query.data}/>}
   </section>;
 }
 export default function ProjectsSection() {
