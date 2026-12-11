@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useArticleCatalog } from '@/hooks/useArticleCatalog';
 import { ARTICLE_PAGE_SIZE, articlePage } from '@/lib/articleCatalog';
 import ProgramNavigation from '@/components/landing/ProgramNavigation';
+import ProgramDetails from '@/components/landing/ProgramDetails';
 import ProgramOverview from '@/components/landing/ProgramOverview';
 import {showArticleSection,categoryDescriptions} from '@/lib/programPresentation';
 import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
@@ -53,12 +54,13 @@ export default function Programs() {
       <Navbar />
       <main className="public-motion public-page-entry bg-background public-inner-page program-catalog">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1">Explore our {CATEGORIES.length} talent development programs.</p></header>
+          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1">Explore our {CATEGORIES.length} talent development programs. Compare their objectives, practical learning areas and potential future pathways to find a direction that matches your interests.</p></header>
           <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
             <ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>
             <div className="min-w-0 space-y-3">
               {activeCategory==='all'?<section aria-label="All programs" className="rounded-lg border border-border bg-card p-4 space-y-3"><h2 className="font-heading font-semibold text-lg">All programs</h2><div className="grid sm:grid-cols-2 gap-2">{CATEGORIES.map(category=><Link key={category} to={programLink(category)} className="flex gap-2 items-center border border-border rounded-md p-3 hover:border-primary/60"><span className="flex-1 min-w-0"><span className="block font-semibold text-sm break-words">{settings.name(category)}</span><span className="block text-xs mt-1 text-muted-foreground line-clamp-2">{settings.find(category)?.headline??categoryDescriptions[category]?.headline}</span></span><ArrowRight size={16} className="shrink-0 text-muted-foreground"/></Link>)}</div></section>:<ProgramOverview category={activeCategory} settings={settings}/>}
           {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
+          {activeCategory!=='all'&&<ProgramDetails category={activeCategory}/>}
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
           {showArticleSection(query.status,total,search)&&<section id="program-articles" aria-label="Program articles" className="space-y-3 scroll-mt-20">
             <div className="flex flex-wrap items-center justify-between gap-2">

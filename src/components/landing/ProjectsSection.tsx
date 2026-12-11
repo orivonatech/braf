@@ -46,7 +46,7 @@ export default function ProjectsSection() {
   if(!query.isError&&!data.length) return null;
   return <section id="projects" className="py-6 sm:py-8 bg-background scroll-mt-16">
     <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-      <header className="mb-3"><h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">Projects and innovations</h2><p className="mt-1 text-sm text-muted-foreground">Explore published project work across BRAF programs.</p></header>
+      <header className="mb-3"><h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">Projects and innovations</h2><p className="mt-1 text-sm text-muted-foreground">Practical projects help connect knowledge with real-world challenges. Explore published work across BRAF programs to discover ideas, approaches and examples of how skills can be applied. Each project reflects its own objectives and scope.</p></header>
       {query.isError&&!data.length?<p role="alert" className="text-sm">Unable to load projects. <button type="button" onClick={()=>query.refetch()} className="underline font-semibold">Retry</button></p>:<ProjectCards projects={data}/>}
     </div>
   </section>;

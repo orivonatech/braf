@@ -6,9 +6,9 @@ import photoClassroom from '@/assets/photo-classroom.jpg';
 import photoStudents from '@/assets/photo-students.jpg';
 
 const community=[
- {title:'Young talents',role:'Learners and innovators',image:photoStudents,icon:GraduationCap,description:'Discover your interests, develop practical skills and build confidence through learning and creative projects.',label:'Explore programs',to:'/programs'},
- {title:'Educators and mentors',role:'Learning and guidance',image:photoClassroom,icon:BookOpen,description:'Share knowledge, encourage curiosity and support young people as they develop their abilities.',label:'How BRAF works',to:'/#solution'},
- {title:'Partners and businesses',role:'Collaboration and opportunity',image:photoPresentation,icon:Handshake,description:'Explore ways to support practical training, innovation and preparation for future opportunities.',label:'Partner with BRAF',to:'/#partnerships'},
+ {title:'Young talents',role:'Learners and innovators',image:photoStudents,icon:GraduationCap,description:'Whether you are exploring a new interest or strengthening an existing ability, BRAF encourages you to learn actively, practice consistently and develop work that demonstrates what you can do. Discover the program areas that match your goals and take the next step toward personal development.',label:'Explore programs',to:'/programs'},
+ {title:'Educators and mentors',role:'Learning and guidance',image:photoClassroom,icon:BookOpen,description:'Teachers, trainers and mentors have an important role in helping young people translate knowledge into practical ability. We welcome collaboration on learning resources, constructive feedback, project guidance and approaches that encourage curiosity, discipline and independent thinking.',label:'How BRAF works',to:'/#solution'},
+ {title:'Partners and businesses',role:'Collaboration and opportunity',image:photoPresentation,icon:Handshake,description:'Businesses and community organizations can contribute practical perspectives on the skills needed in everyday work. We invite conversations about real-world project challenges, learning support, mentorship and potential opportunities that help young people prepare for their futures.',label:'Partner with BRAF',to:'/#partnerships'},
 ];
 export default function CommunitySection(){
  const reduced=useReducedMotion();
