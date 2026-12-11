@@ -1,3 +1,4 @@
+import {draftKey,useLearningDraft,boundedText} from '@/hooks/useLearningDraft';
 import {useState,useRef} from 'react';
 import {useLatestStudyModule} from '@/hooks/useStudyRecord';
 import {lastModule} from '@/lib/studyPages';
@@ -15,8 +16,12 @@ import type {Tables} from '@/integrations/supabase/types';
 import {toast} from 'sonner';
 type Submission=Tables<'training_submissions'>;
 const field='w-full rounded-lg border border-border bg-background px-3 py-2 text-base';
-function AssignmentForm({module,previous,onSaved}:{module:TrainingModule;previous?:Submission;onSaved:(row:Submission)=>void}){
- const [response,setResponse]=useState(''),[url,setUrl]=useState(''),[saving,setSaving]=useState(false);
+function AssignmentForm({module,account,previous,onSaved}:{module:TrainingModule;account:string;previous?:Submission;onSaved:(row:Submission)=>void}){
+ const storageKey=draftKey(account,module.id,'assignment',[module.updated_at,previous?.id??null]);
+ const [response,setResponse,responseSaved,clearResponse]=useLearningDraft(storageKey?storageKey+':response':null,'',boundedText(20000));
+ const [url,setUrl,urlSaved,clearUrl]=useLearningDraft(storageKey?storageKey+':url':null,'',boundedText(2048));
+ const [saving,setSaving]=useState(false);
+ const storageFailed=responseSaved===false||urlSaved===false;
  const lock=useRef(false);
  async function submit(e:React.FormEvent){
   e.preventDefault();if(lock.current||!response.trim())return;
@@ -26,13 +31,15 @@ function AssignmentForm({module,previous,onSaved}:{module:TrainingModule;previou
   try{
    const {data,error}=await supabase.from('training_submissions').insert({module_id:module.id,response:response.trim(),work_url}).select('*').single();
    if(error||!data){toast.error(error?.code==='23505'?'An assignment is already awaiting review or completed.':'Unable to submit. Your work has been kept.');return;}
-   onSaved(data);setResponse('');setUrl('');toast.success('Assignment submitted for review.');
+   clearResponse();clearUrl();onSaved(data);toast.success('Assignment submitted for review.');
   }catch{toast.error('Unable to submit. Your work has been kept.');}finally{lock.current=false;setSaving(false);}
  }
  return <form onSubmit={submit} className="space-y-3"><fieldset disabled={saving} className="space-y-3">
   {previous?.status==='revision_requested'&&<p className="text-sm font-medium">Submit revised work using the feedback above.</p>}
   <label className="block text-sm font-medium">Assignment response<textarea required maxLength={20000} value={response} onChange={e=>setResponse(e.target.value)} rows={5} className={field+' mt-1'} placeholder="Describe your work and what you learned…"/></label>
   <label className="block text-sm font-medium">Work or portfolio link (optional)<input type="url" maxLength={2048} className={field+' mt-1'} value={url} onChange={e=>setUrl(e.target.value)} placeholder="https://…"/></label>
+  <p role="status" className="text-xs text-muted-foreground">{storageFailed?'Unable to keep this draft on your device. Keep this page open.':'Drafts are kept in this browser tab until submission or the tab is closed.'}</p>
+  {(response||url)&&<button type="button" className="text-xs underline" onClick={()=>{if(window.confirm('Discard this unsent draft?')){clearResponse();clearUrl();}}}>Discard draft</button>}
   <p className="text-xs text-muted-foreground">Use a link your reviewer can access. Do not include passwords, private personal data or confidential documents.</p>
   <button type="submit" disabled={!response.trim()||saving} className="btn-accent inline-flex items-center gap-2 disabled:opacity-50"><Send size={16}/>{saving?'Submitting…':'Submit assignment'}</button>
  </fieldset></form>;
@@ -54,7 +61,7 @@ export function ModuleAssessment({module,account}:{module:TrainingModule;account
  if(query.isError)return <p role="alert" className="text-sm">Unable to load assessment. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>;
  return <section aria-label="Practical assessment submission" className="rounded-lg border bg-card p-3 sm:p-4 space-y-3"><h2 className="font-semibold text-base">Your submission</h2>
     {current&&<div className="rounded-md border border-border p-3 space-y-2"><p className="text-sm font-semibold">Latest submission · {statusLabel(current.status)}{current.score!==null&&" · "+current.score+"/100"}</p><p className="text-sm whitespace-pre-wrap break-words">{current.response}</p>{work&&<a href={work} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Open submitted work</a>}{current.feedback&&<div className="border-t pt-2"><p className="text-sm font-semibold">Reviewer feedback</p><p className="text-sm whitespace-pre-wrap break-words">{current.feedback}</p></div>}</div>}
-    {(!current||current.status==='revision_requested')&&<AssignmentForm key={current?.id??module.id} module={module} previous={current} onSaved={onSaved}/>}
+    {(!current||current.status==='revision_requested')&&<AssignmentForm key={current?.id??module.id} module={module} account={account} previous={current} onSaved={onSaved}/>}
     {history.length>1&&<details><summary className="text-sm font-semibold cursor-pointer">Previous attempts ({history.length-1})</summary><div className="space-y-2 mt-2">{history.filter(s=>s.id!==current?.id).map(s=><div key={s.id} className="rounded border border-border p-2 text-sm"><p className="font-medium">{statusLabel(s.status)}{s.score!==null&&" · "+s.score+"/100"} · {new Date(s.submitted_at).toLocaleDateString()}</p><p className="whitespace-pre-wrap break-words">{s.response}</p>{s.feedback&&<p className="whitespace-pre-wrap break-words text-muted-foreground">Feedback: {s.feedback}</p>}</div>)}</div></details>}
  </section>;
 }
