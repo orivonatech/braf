@@ -51,12 +51,12 @@ export default function Programs() {
         <meta property="og:url" content="https://braf.vercel.app/programs" />
       </Helmet>
       <Navbar />
-      <main className="min-h-[70vh] bg-background pt-16 program-catalog">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-          <header className="mb-4"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1">Explore our {CATEGORIES.length} talent development programs.</p></header>
-          <div className="grid lg:grid-cols-[248px_minmax(0,1fr)] xl:grid-cols-[264px_minmax(0,1fr)] gap-4 lg:gap-5 items-start">
+      <main className="bg-background pt-16 program-catalog">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
+          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1">Explore our {CATEGORIES.length} talent development programs.</p></header>
+          <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 lg:gap-4 items-start">
             <ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>
-            <div className="min-w-0 space-y-4">
+            <div className="min-w-0 space-y-3">
               {activeCategory==='all'?<section aria-label="All programs" className="rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3"><h2 className="font-heading font-semibold text-lg">All programs</h2><div className="grid sm:grid-cols-2 gap-2">{CATEGORIES.map(category=><Link key={category} to={programLink(category)} className="flex gap-2 items-center border border-border rounded-md p-3 hover:border-primary/60"><span className="flex-1 min-w-0"><span className="block font-semibold text-sm break-words">{settings.name(category)}</span><span className="block text-xs mt-1 text-muted-foreground line-clamp-2">{settings.find(category)?.headline??categoryDescriptions[category]?.headline}</span></span><ArrowRight size={16} className="shrink-0 text-muted-foreground"/></Link>)}</div></section>:<ProgramOverview category={activeCategory} settings={settings}/>}
           {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}

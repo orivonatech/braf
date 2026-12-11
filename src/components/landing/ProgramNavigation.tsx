@@ -11,9 +11,9 @@ export default function ProgramNavigation({active,onSelect,name,includeAll=true}
     {categories.map(c=><option value={c} key={c}>{label(c)}</option>)}
    </select>
   </div>
-  <nav aria-label="Program categories" className="hidden lg:block rounded-lg border border-border bg-card p-2">
-   <div className="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-muted-foreground"><ListTree size={15}/>Programs</div>
-   <div className="space-y-0.5">{categories.map(c=><button key={c} type="button" aria-current={active===c?'page':undefined} onClick={()=>onSelect(c)} className={'flex w-full items-center gap-2 text-left px-3 py-2.5 rounded-md text-sm leading-snug transition-colors '+(active===c?'bg-accent text-accent-foreground font-semibold':'text-foreground hover:bg-muted/60')}><span className="min-w-0 flex-1 break-words">{label(c)}</span>{active===c&&<ChevronRight size={14} className="shrink-0" aria-hidden="true"/>}</button>)}</div>
+  <nav aria-label="Program categories" className="hidden lg:block rounded-lg border border-border bg-card p-1.5">
+   <div className="flex items-center gap-2 px-2.5 py-2 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground"><ListTree size={15}/>Programs</div>
+   <div className="space-y-0.5">{categories.map(c=><button key={c} type="button" aria-current={active===c?'page':undefined} onClick={()=>onSelect(c)} className={'flex w-full items-center gap-2 text-left border-l-2 px-2.5 py-1.5 min-h-9 rounded-r-md text-sm leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary '+(active===c?'border-accent bg-muted/60 text-foreground font-semibold':'border-transparent text-foreground hover:bg-muted/40')}><span className="min-w-0 flex-1 break-words">{label(c)}</span>{active===c&&<ChevronRight size={14} className="shrink-0 text-muted-foreground" aria-hidden="true"/>}</button>)}</div>
   </nav>
  </aside>;
 }
