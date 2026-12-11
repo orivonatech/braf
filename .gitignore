@@ -26,3 +26,8 @@ dist-ssr
 # Local hosting credentials and configuration
 .vercel/
 .env.production.local
+
+# Generated build assets and browser test reports
+src/assets/.generated/
+playwright-report/
+test-results/

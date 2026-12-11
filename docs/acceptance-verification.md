@@ -1,0 +1,5 @@
+# Acceptance verification
+Public browser checks use a local production build, desktop Chromium and mobile emulation, with visit tracking disabled and REST writes blocked. They are not authenticated learner acceptance or tests on physical iPhones.
+The database enforces official assignment scores and certificate issuance. Study-topic and workshop completion is self-reported and does not determine certification. Existing topic keys are retained; workshop completion is newly tracked as a whole, not each internal lesson.
+TypeScript and ESLint audits initially report findings without blocking builds; make them required after existing findings are resolved.
+For authenticated acceptance, use authorized dedicated test accounts in a separate test environment. Verify registration/confirmation, pending member access denial, approval, enrollment, payment confirmation (if paid), cross-account isolation, revoked access, private lesson content, draft recovery, submission/revision/approval, certificate issue/revocation and dashboard consistency. Do not create fake learner records in production.

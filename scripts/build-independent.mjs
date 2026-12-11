@@ -30,6 +30,8 @@ const privateCheck = await fetch(expectedUrl + '/rest/v1/profiles?select=id&limi
 });
 if (![401,403].includes(privateCheck.status)) fail('Anonymous access to private profiles was not denied');
 console.log('Braftalents API preflight passed (public endpoints and anonymous profile denial).');
+const optimized=spawnSync(process.execPath,['scripts/optimize-assets.mjs'],{stdio:'inherit'});
+if(optimized.error||optimized.status!==0)fail('Production image optimization failed');
 const result = spawnSync('bun',['run','build'],{
   stdio:'inherit',
   shell:process.platform==='win32',

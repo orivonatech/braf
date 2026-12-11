@@ -22,3 +22,13 @@ jobs:
       - run: bun run build
       - name: Verify independent production build and public API
         run: node scripts/build-independent.mjs
+      - name: TypeScript audit
+        continue-on-error: true
+        run: bunx tsc --noEmit -p tsconfig.app.json
+      - name: ESLint audit
+        continue-on-error: true
+        run: bun run lint
+      - name: Install Chromium
+        run: bunx playwright install --with-deps chromium
+      - name: Verify public desktop and mobile journeys
+        run: bunx playwright test
