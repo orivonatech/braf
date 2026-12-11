@@ -43,7 +43,7 @@ const nextStepCTAs = [
 ];
 
 interface AssessmentToolProps {
-  onSave?: (scores: { potential: number; skill: number; consistency: number; marketValue: number; tis: number; tier: string }) => void;
+  onSave?: (scores: { potential: number; skill: number; consistency: number; marketValue: number; tis: number; tier: string }) => void | Promise<void>;
   showSaveCTA?: boolean;
 }
 
@@ -51,6 +51,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
   const navigate = useNavigate();
   const [scores, setScores] = useState({ potential: 50, skill: 50, consistency: 50, marketValue: 50 });
   const [hasInteracted, setHasInteracted] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const tis = calculateTIS(scores.potential, scores.skill, scores.consistency, scores.marketValue);
   const tier = getTier(tis);
@@ -62,13 +63,19 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
     setScores(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (saving) return;
     const data = { ...scores, tis, tier: tier.label };
-    localStorage.setItem('braf_assessment', JSON.stringify(data));
-    if (onSave) {
-      onSave(data);
-    } else {
-      navigate('/register');
+    setSaving(true);
+    try {
+      if (onSave) {
+        await onSave(data);
+      } else {
+        localStorage.setItem('braf_assessment', JSON.stringify({ ...data, id: crypto.randomUUID() }));
+        navigate('/register');
+      }
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -205,7 +212,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
                   return (
                     <button
                       key={cta.label}
-                      onClick={handleSave}
+                      onClick={handleSave} disabled={saving}
                       className="bg-card border border-border rounded-lg p-4 text-left hover:border-accent hover:shadow-md transition-all group"
                     >
                       <CIcon className="w-5 h-5 text-secondary group-hover:text-accent transition-colors mb-2" />
@@ -216,7 +223,7 @@ export function AssessmentTool({ onSave, showSaveCTA = true }: AssessmentToolPro
                 })}
               </div>
               <div className="text-center">
-                <button onClick={handleSave} className="btn-accent">
+                <button onClick={handleSave} disabled={saving} className="btn-accent">
                   Save My Results & Join BRAF
                 </button>
               </div>

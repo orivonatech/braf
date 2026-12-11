@@ -4,28 +4,27 @@ import { supabase } from '@/integrations/supabase/client';
 
 export function useAdmin() {
   const { user } = useAuth();
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const userId = user?.id ?? null;
+  const [result, setResult] = useState<{ userId: string | null; isAdmin: boolean } | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      setIsAdmin(false);
-      setLoading(false);
-      return;
-    }
-
+    let cancelled = false;
+    if (!userId) return;
     const check = async () => {
-      const { data } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .eq('role', 'admin')
-        .maybeSingle();
-      setIsAdmin(!!data);
-      setLoading(false);
+      try {
+        const { data, error } = await supabase.from('user_roles').select('role')
+          .eq('user_id', userId).eq('role', 'admin').maybeSingle();
+        if (!cancelled) setResult({ userId, isAdmin: !error && !!data });
+      } catch {
+        if (!cancelled) setResult({ userId, isAdmin: false });
+      }
     };
-    check();
-  }, [user]);
+    void check();
+    return () => { cancelled = true; };
+  }, [userId]);
 
-  return { isAdmin, loading };
+  return {
+    isAdmin: !!userId && result?.userId === userId && result.isAdmin,
+    loading: !!userId && result?.userId !== userId,
+  };
 }

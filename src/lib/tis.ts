@@ -1,5 +1,5 @@
 export function calculateTIS(potential: number, skill: number, consistency: number, marketValue: number): number {
-  return potential * 0.25 + skill * 0.30 + consistency * 0.20 + marketValue * 0.25;
+  return (potential * 25 + skill * 30 + consistency * 20 + marketValue * 25) / 100;
 }
 
 export function getTier(tis: number): { label: string; color: string; colorClass: string } {
