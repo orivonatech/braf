@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAM_CATEGORIES, programLink, resolveProgramCategory } from '@/lib/programLinks';
+import { PROGRAM_CATEGORIES, programLink, resolveProgramCategory, programArticleLink, isProgramArticleId } from '@/lib/programLinks';
 describe('footer program links', () => {
   it.each(PROGRAM_CATEGORIES)('round trips %s',category=>{
     const url=new URL(programLink(category),'https://braf.vercel.app');
@@ -17,4 +17,10 @@ describe('footer program links', () => {
     expect(resolveProgramCategory('STEM')).toBe('STEM');
     expect(resolveProgramCategory('<script>')).toBe('all');
   });
+});
+
+describe('shareable program articles',()=>{
+  const id='933be5ff-3542-4766-93c5-647428c3bc38';
+  it('creates stable article paths',()=>expect(programArticleLink(id)).toBe('/programs/articles/'+id));
+  it('validates the database id before querying',()=>{expect(isProgramArticleId(id)).toBe(true);expect(isProgramArticleId(undefined)).toBe(false);expect(isProgramArticleId('../admin')).toBe(false);});
 });

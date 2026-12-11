@@ -18,6 +18,7 @@ const Register = lazy(() => import("./pages/Register"));
 const Login = lazy(() => import("./pages/Login"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Programs = lazy(() => import("./pages/Programs"));
+const ProgramArticle = lazy(() => import("./pages/ProgramArticle"));
 const LegalInformation = lazy(() => import("./pages/LegalInformation"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -37,6 +38,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
             <Route path="/programs" element={<Programs />} />
+            <Route path="/programs/articles/:id" element={<ProgramArticle />} />
             <Route path="/privacy" element={<LegalInformation kind="privacy" />} />
             <Route path="/terms" element={<LegalInformation kind="terms" />} />
             <Route path="*" element={<NotFound />} />

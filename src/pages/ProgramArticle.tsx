@@ -1,0 +1,74 @@
+import { useEffect } from 'react';
+import { Link,useParams } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
+import { useQuery } from '@tanstack/react-query';
+import { ArrowLeft, ChevronRight, Link2 } from 'lucide-react';
+import { toast } from 'sonner';
+import Navbar from '@/components/landing/Navbar';
+import Footer from '@/components/landing/Footer';
+import { supabase } from '@/integrations/supabase/client';
+import { useProgramSettings } from '@/hooks/useProgramSettings';
+import { programLink, resolveProgramCategory, isProgramArticleId, programArticleLink } from '@/lib/programLinks';
+
+export default function ProgramArticle(){
+  const {id}=useParams();
+  const settings=useProgramSettings();
+  const valid=isProgramArticleId(id);
+  const query=useQuery({
+    queryKey:['braf-published-article',id],
+    enabled:valid,
+    staleTime:0,
+    retry:false,
+    queryFn:async()=>{
+      const {data,error}=await supabase.from('program_content')
+        .select('id,title,description,program_category,file_url,file_type,tags,publish_date')
+        .eq('id',id!).eq('published',true).maybeSingle();
+      if(error)throw error;
+      return data;
+    },
+  });
+  const item=query.data;
+  const category=resolveProgramCategory(item?.program_category??null);
+  const categoryName=category==='all'?(item?.program_category??'Programs'):settings.name(category);
+  const back=category==='all'?'/programs':programLink(category);
+  useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[id]);
+  async function copyLink(){
+    if(!item)return;
+    try{await navigator.clipboard.writeText(new URL(programArticleLink(item.id),window.location.origin).href);toast.success('Article link copied.');}
+    catch{toast.error('Copy the article link from your browser address bar.');}
+  }
+  return <div className="min-h-screen flex flex-col bg-background">
+    <Helmet><title>{item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'}</title>
+      {item&&<meta name="description" content={(item.description??item.title).slice(0,160)}/>}
+      {item&&<link rel="canonical" href={'https://braf.vercel.app'+programArticleLink(item.id)}/>}
+      {(!item||query.isError)&&<meta name="robots" content="noindex"/>}
+    </Helmet>
+    <Navbar/>
+    <main className="flex-1 w-full pt-20 pb-10 sm:pt-24 sm:pb-14">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-6">
+          <Link to="/programs" className="hover:underline">Programs</Link>
+          {item&&<><ChevronRight size={14} aria-hidden="true"/><Link to={back} className="hover:underline">{categoryName}</Link></>}
+        </nav>
+        {!valid?<section className="py-8"><h1 className="font-heading text-2xl font-bold">Article not found</h1><p className="mt-2 text-muted-foreground">This article is unavailable.</p><Link className="inline-flex mt-4 text-primary font-semibold" to="/programs">Browse programs</Link></section>
+        :query.isLoading?<p role="status" className="py-8 text-muted-foreground">Loading article…</p>
+        :query.isError?<section role="alert" className="py-8"><h1 className="font-heading text-2xl font-bold">Unable to load article</h1><button type="button" className="btn-accent mt-4" onClick={()=>query.refetch()}>Try again</button></section>
+        :!item?<section className="py-8"><h1 className="font-heading text-2xl font-bold">Article not found</h1><p className="mt-2 text-muted-foreground">This article is unavailable or has not been published.</p><Link className="inline-flex mt-4 text-primary font-semibold" to="/programs">Browse programs</Link></section>
+        :<article className="min-w-0">
+          <p className="text-sm font-semibold text-primary mb-3">{categoryName}</p>
+          <h1 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight tracking-tight break-words">{item.title}</h1>
+          <div className="mt-4 mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+            <span className="text-sm text-muted-foreground">BRAF Ltd{item.publish_date&&Number.isFinite(Date.parse(item.publish_date))?' · '+new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Kigali'}).format(new Date(item.publish_date)):''}</span>
+            <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 min-h-10 px-3 rounded-md border border-border text-sm font-medium hover:bg-card"><Link2 size={16}/>Copy link</button>
+          </div>
+          {item.file_type==='video'?<video src={item.file_url} controls playsInline preload="metadata" className="w-full max-h-[70dvh] rounded-lg object-contain bg-black"/>
+            :<img src={item.file_url} alt={item.title} className="block w-full h-auto rounded-lg object-contain"/>}
+          {item.description&&<div className="max-w-prose mx-auto mt-6 sm:mt-8 text-base sm:text-lg leading-relaxed whitespace-pre-wrap break-words text-foreground">{item.description}</div>}
+          {!!item.tags?.length&&<div className="max-w-prose mx-auto mt-6 flex flex-wrap gap-2">{item.tags.map((tag,i)=><span key={i} className="rounded-md bg-card border border-border px-2 py-1 text-xs">{tag}</span>)}</div>}
+          <div className="mt-8 border-t border-border pt-4"><Link to={back} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11"><ArrowLeft size={16}/>Back to {category==='all'?'programs':categoryName}</Link></div>
+        </article>}
+      </div>
+    </main>
+    <Footer/>
+  </div>;
+}
