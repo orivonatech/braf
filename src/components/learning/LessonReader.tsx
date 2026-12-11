@@ -1,5 +1,7 @@
 import {useState} from 'react';
-import {BookOpen,ChevronLeft,ChevronRight,Target,ClipboardCheck,Lightbulb} from 'lucide-react';
+import LessonText from '@/components/learning/LessonText';
+import {worksheetText} from '@/lib/lessonContent';
+import {BookOpen,ChevronLeft,ChevronRight,Target,ClipboardCheck,Lightbulb,Download} from 'lucide-react';
 import {useTrainingLessons} from '@/hooks/useTrainingLessons';
 export default function LessonReader({moduleId}:{moduleId:string}){
  const query=useTrainingLessons(moduleId);
@@ -20,9 +22,9 @@ export default function LessonReader({moduleId}:{moduleId:string}){
   <article id="lesson-content" key={lesson.id} className="rounded-lg border border-border bg-card p-4 sm:p-5 space-y-4 scroll-mt-24">
    <header className="border-b border-border pb-3"><p className="text-xs font-semibold text-muted-foreground mb-1">Lesson {index+1} of {lessons.length}</p><h3 className="font-heading font-bold text-xl break-words">{lesson.title}</h3></header>
    <section><h4 className="text-sm font-semibold flex items-center gap-2 mb-2"><Target size={16}/>Learning objective</h4><p className="leading-[1.6] text-sm break-words">{lesson.objective}</p></section>
-   <section><h4 className="font-semibold text-base mb-2">Study notes</h4><p className="text-base leading-[1.7] whitespace-pre-wrap break-words">{lesson.lesson_body}</p></section>
-   <section className="border-t border-border pt-4"><h4 className="font-semibold flex gap-2 items-center mb-2"><ClipboardCheck size={18}/>Practice exercise</h4><p className="text-base leading-[1.6] whitespace-pre-wrap break-words">{lesson.practice}</p></section>
-   <section className="rounded-lg border border-border bg-background p-3 space-y-2"><h4 className="font-semibold flex items-center gap-2 text-sm"><Lightbulb size={16}/>Check your understanding</h4><p className="text-sm break-words">{lesson.check_question}</p><details><summary className="cursor-pointer text-sm font-semibold text-primary">Reveal answer</summary><p className="mt-2 text-sm leading-relaxed whitespace-pre-wrap break-words">{lesson.check_answer}</p></details></section>
+   <section><h4 className="font-semibold text-base mb-2">Study notes</h4><LessonText text={lesson.lesson_body}/></section>
+   <section className="border-t border-border pt-4"><h4 className="font-semibold flex gap-2 items-center mb-2"><ClipboardCheck size={18}/>Practice exercise</h4><LessonText text={lesson.practice}/><a href={"data:text/plain;charset=utf-8,"+encodeURIComponent(worksheetText(lesson))} download={"BRAF-Lesson-"+lesson.position+"-"+lesson.title.toLowerCase().replace(/[^a-z0-9]+/g,"-").slice(0,80)+".txt"} className="mt-4 inline-flex gap-2 items-center text-sm font-semibold text-primary border border-border rounded-md px-3 min-h-11"><Download size={16}/>Download practice worksheet</a></section>
+   <section className="rounded-lg border border-border bg-background p-3 space-y-2"><h4 className="font-semibold flex items-center gap-2 text-sm"><Lightbulb size={16}/>Check your understanding</h4><LessonText text={lesson.check_question}/><details><summary className="cursor-pointer text-sm font-semibold text-primary">Reveal answer</summary><div className="mt-2"><LessonText text={lesson.check_answer}/></div></details></section>
    <nav aria-label="Lesson navigation" className="flex items-center justify-between gap-2 border-t border-border pt-3"><button type="button" disabled={index===0} onClick={()=>go(index-1)} className="flex items-center gap-1 border rounded-md min-h-10 px-3 text-sm font-semibold disabled:opacity-40"><ChevronLeft size={16}/>Previous</button><button type="button" disabled={index===lessons.length-1} onClick={()=>go(index+1)} className="flex items-center gap-1 border rounded-md min-h-10 px-3 text-sm font-semibold disabled:opacity-40">Next lesson<ChevronRight size={16}/></button></nav>
   </article>
   <p className="text-xs text-muted-foreground">Self-check questions are for practice, not graded tests. Complete the module assignment in My learning for formal review.</p>

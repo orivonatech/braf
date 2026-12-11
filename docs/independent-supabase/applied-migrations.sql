@@ -752,3 +752,343 @@ DO $$ BEGIN
  IF (SELECT count(*) FROM public.training_lessons l JOIN public.training_modules m ON m.id=l.module_id WHERE m.category='Digital Skills') <> 36 THEN RAISE EXCEPTION 'Expected 36 lessons'; END IF;
  IF EXISTS (SELECT 1 FROM public.training_modules m WHERE m.category='Digital Skills' AND m.sessions<>(SELECT count(*) FROM public.training_lessons l WHERE l.module_id=m.id)) THEN RAISE EXCEPTION 'Lesson count mismatch'; END IF;
 END $$;
+
+-- braf_computer_fundamentals_detailed_lessons
+DO $$ BEGIN
+ IF (SELECT count(*) FROM public.training_lessons l JOIN public.training_modules m ON m.id=l.module_id WHERE m.category='Digital Skills' AND m.title='Computer Fundamentals' AND l.position BETWEEN 1 AND 4 AND l.updated_at='2026-12-11 12:59:57.162493+00'::timestamptz)<>4 THEN RAISE EXCEPTION 'Computer Fundamentals lessons changed since review'; END IF;
+END $$;
+UPDATE public.training_lessons l SET objective=v.objective,lesson_body=v.body,practice=v.practice,check_question=v.question,check_answer=v.answer
+FROM public.training_modules m, (VALUES
+(1,'Computer hardware and operating systems','Distinguish hardware from software; identify input, processing, memory, storage and output components; start a computer, use two applications, save a file and shut down safely.','## Introduction
+A computer is an electronic device that follows instructions to turn data into useful information. A small shop in Rwanda can use one to record stock, write receipts, calculate expenses and prepare reports. Digital competence begins with understanding the equipment, not memorizing software menus.
+
+## 1. Hardware and software
+Hardware means physical equipment that you can touch. Software means instructions that tell hardware what to do. A keyboard, monitor, processor and storage drive are hardware. Windows, a calculator application and a word processor are software.
+
+The mainboard (motherboard) connects internal components. The processor (CPU) executes instructions. RAM (random access memory) holds the information and programs currently in use. An SSD or hard drive stores files and applications persistently. The power supply or battery provides electricity. A graphics processor helps produce images on screen.
+
+Do not open a computer case or repair electrical components without permission and appropriate training. You can identify external ports, devices and basic system information safely.
+
+## 2. How information moves
+Input is information supplied to a computer, such as letters typed on a keyboard. Processing is the work performed on that input. Output is the result, such as text displayed on a screen. Storage allows information to be kept for later use.
+
+[diagram:computer-flow]
+
+Example: A shop assistant enters 5 notebooks at 1,200 RWF each. A spreadsheet uses the CPU to calculate 5 × 1,200 = 6,000 RWF. The screen displays the total. Saving the workbook records it on persistent storage. RAM holds the working information while the spreadsheet is open.
+
+Input devices include a keyboard, mouse, microphone and scanner. Output devices include a monitor, printer and speakers. A touchscreen performs both input and output. A USB flash drive is primarily a storage device.
+
+## 3. RAM, storage and the operating system
+Think of RAM as a working desk and storage as a filing cabinet. More RAM gives applications room to work with information at the same time, while storage determines how much data can be kept. Saving a file is important even if a program has automatic recovery. An unsaved change may be lost when power fails.
+
+An operating system (OS) manages files, devices, memory, user accounts and application execution. Windows, macOS and Linux are examples. An application performs a particular task. A browser displays websites; a word processor creates documents; a spreadsheet calculates and organizes numerical data.
+
+A desktop is a working area with windows and shortcuts. A taskbar or dock helps you switch applications. A file manager helps you locate documents and folders. A shortcut points to an application or file; it is not necessarily a separate copy.
+
+## 4. Guided tutorial: start, work and shut down
+1. Inspect the computer and cables. Make sure the device is dry, stable and ventilated.
+2. Turn it on using the power button. Sign into an authorized account. Never share your password.
+3. Locate the desktop, taskbar or dock, and application launcher.
+4. Open a text editor, type "BRAF Computer Fundamentals Practice" and save it as a practice document.
+5. Open a calculator application and calculate 5 × 1,200. Compare the displayed result with 6,000 RWF.
+6. Switch back to the text editor and record the result. Save again.
+7. Close both applications and reopen the saved file to confirm that it exists.
+8. Close applications, save any remaining work and use the operating system''s shutdown menu. Do not interrupt an active update.
+
+Menu names vary between Windows, macOS and Linux. On shared equipment, follow the trainer''s sign-in and shutdown instructions.
+
+## 5. Worked example: choosing the right tool
+A fictional business owner asks you to prepare a one-page activity report and calculate total sales. Use a word processor for the report and a spreadsheet or calculator for calculations. Save the report as an editable document; export a PDF when a fixed layout is needed. If the spreadsheet is slow, close unused applications before considering other changes. Do not buy additional hardware simply because one application is slow.
+
+## 6. Common mistakes and safe habits
+- Confusing RAM with storage: a document saved on a drive remains after shutdown; RAM is temporary.
+- Pressing the power button to force a shutdown when the computer is working normally: use the operating system''s menu.
+- Blocking ventilation or placing drinks next to equipment: keep the workstation clean and dry.
+- Installing unknown applications: obtain approval and use official sources.
+
+## Summary
+A computer receives input, processes data, produces output and stores information. Hardware performs the work, software provides instructions and the operating system coordinates the equipment. Protect your work by saving regularly and shutting down safely.','## Guided practice
+Identify at least five external components on an authorized computer. Classify each as input, output, storage or another hardware component. Complete the start-work-shutdown tutorial from the study notes.
+
+## Independent task
+1. Open a text editor and prepare a one-page record of a fictional shop''s transaction: 8 pens at 300 RWF each.
+2. Use a calculator to find the total. Record the formula, the result and the application used.
+3. Save the file in your practice location, close it and reopen it.
+4. Write two sentences explaining the difference between RAM and persistent storage.
+5. Explain how you would safely shut down the computer.
+
+## Expected evidence
+A saved practice document containing the component list, calculation and explanation. The correct transaction total is 2,400 RWF.
+
+## Trainer checklist (suggested: 10 marks)
+- Hardware and software identification: 3 marks.
+- Correct application use and calculation: 2 marks.
+- Saving and reopening a document: 3 marks.
+- Safe operation and clear explanation: 2 marks.
+
+The trainer should observe the actual operations where possible. These marks are a suggested review guide, not an automatically recorded grade.','1. What is the difference between hardware and software?
+2. Classify a keyboard, monitor and SSD.
+3. Why may unsaved edits disappear after a power failure?
+4. Which software coordinates hardware and applications?
+5. What is the safest normal way to turn off a computer?','1. Hardware is physical equipment; software consists of instructions and programs.
+2. Keyboard: input. Monitor: output. SSD: persistent storage.
+3. Unsaved changes may exist only in temporary memory.
+4. The operating system.
+5. Save work, close applications and use the operating system''s shutdown command.'),
+(2,'Typing and keyboard productivity','Use a comfortable typing posture; identify common keyboard areas; type accurately; select, copy, cut, paste, undo and save text; measure typing accuracy without sacrificing quality.','## Introduction
+Typing is an everyday digital skill. Whether preparing customer records, an email or a report, accurate text entry saves time and prevents errors. The goal is first to produce correct work, then gradually increase speed.
+
+## 1. Keyboard layout
+A keyboard includes letter keys, number keys, punctuation, modifier keys, navigation keys and sometimes a separate numeric keypad. The QWERTY layout is common, but other layouts exist. Verify your keyboard language before typing.
+
+The home row on a QWERTY keyboard contains A S D F and J K L ;. The small raised marks on F and J help guide the index fingers. Rest your fingers lightly rather than pressing them down. Use the thumbs for the spacebar.
+
+[diagram:keyboard]
+
+Shift helps produce capital letters or a key''s upper symbol. Caps Lock switches letter capitalization until turned off. Enter begins a new paragraph in many text editors. Backspace deletes the character before the cursor; Delete commonly removes the character after the cursor or selected content. Tab can move between fields or insert indentation, depending on the application.
+
+## 2. Posture and accuracy
+Sit with your feet supported, shoulders relaxed and wrists in a comfortable neutral position. Place the screen at a readable height and distance. Adjust equipment to your needs; accessibility features, alternative keyboards or speech-to-text may be helpful. Take short breaks and do not force speed when you feel discomfort.
+
+Start by typing small groups of letters, then words, numbers and complete sentences. Look at the screen when possible. Read each line before moving on. A missed digit in a phone number, stock quantity or price can cause a real business error.
+
+## 3. Selecting and editing text
+The cursor shows where new text will appear. Click inside text to position it. Drag over text to select it, or hold Shift while using arrow keys. Once selected, text can be copied, moved, formatted or deleted.
+
+Copy keeps the original text and places a copy on the clipboard. Cut removes the selected text when completed and places it on the clipboard. Paste inserts clipboard content at the current position. Undo reverses a recent action when the application supports it.
+
+## 4. Essential keyboard shortcuts
+- Ctrl+C: copy selected content.
+- Ctrl+X: cut selected content.
+- Ctrl+V: paste clipboard content.
+- Ctrl+Z: undo a recent edit.
+- Ctrl+A: select all in the current document or field.
+- Ctrl+S: save the current document.
+- Ctrl+F: find text in many applications.
+- Alt+Tab: switch between open Windows applications.
+
+Many macOS shortcuts use Command instead of Ctrl; switching applications commonly uses Command+Tab. Shortcuts vary with software and operating systems. Check the application''s menus or accessibility settings if a shortcut behaves differently.
+
+## 5. Guided tutorial: edit a business note
+1. Open a text editor and type "BRAF Practice Shop" on the first line.
+2. Type "We sell notebooks and pens. We serve customers respectfully." on the second line.
+3. Select the first sentence. Copy it and paste a copy below the existing paragraph.
+4. Select the duplicate sentence, cut it, and paste it at another position.
+5. Use Undo to reverse the last edit. Check what changed.
+6. Find the word "customers" using the application''s Find feature.
+7. Correct any spelling or punctuation mistakes. Save the document under a clear filename.
+8. Close and reopen it, then confirm all required text is present.
+
+## 6. Worked example: measuring accuracy
+Suppose you type a practice passage of 200 target characters in two minutes and 190 are correct. Your character accuracy is 190 ÷ 200 × 100 = 95%. A rough gross typing-speed estimate using five characters per standard word is 200 ÷ 5 ÷ 2 = 20 words per minute. Different typing tests use different scoring methods; record the method rather than comparing unlike scores.
+
+Record the time, the number of target characters and the number typed correctly. Repeat the same exercise and try to improve accuracy before speed.
+
+## 7. Common mistakes
+- Copying without selecting the intended text.
+- Pasting over a selection unintentionally.
+- Leaving Caps Lock on.
+- Typing a price or reference number without checking it.
+- Forgetting to save before closing.
+
+## Summary
+Efficient typing combines accuracy, comfortable posture and correct editing operations. Keyboard shortcuts are tools for saving time, not substitutes for checking your final work.','## Guided practice
+Complete the business-note tutorial. Practice A S D F and J K L ; slowly, followed by short words and numbers. Use a comfortable keyboard layout and take breaks.
+
+## Independent task
+1. Type a 100-word introduction for a fictional local business, including three prices in RWF and a sample date.
+2. Correct spelling and punctuation. Copy a sentence, move another with Cut and Paste, and use Undo once.
+3. Record your practice time and accuracy using the method described in the study notes.
+4. Save your document as Typing_Practice_v01.txt or .docx, depending on the application. Reopen and inspect it.
+5. Explain the difference between Copy, Cut and Paste and list four useful shortcuts.
+
+## Expected evidence
+The saved typed passage and a short practice log showing time, accuracy method and editing operations.
+
+## Trainer checklist (suggested: 10 marks)
+- Accurate, readable text and numerical entries: 4 marks.
+- Selection, clipboard and Undo demonstration: 3 marks.
+- Save and reopen correctly: 2 marks.
+- Honest practice log: 1 mark.
+
+Assess the quality of the finished text and the editing process. Do not disadvantage learners who use approved accessibility tools.','1. What is the difference between Backspace and Delete in a typical text editor?
+2. Which shortcut usually saves a Windows document?
+3. What is the difference between Copy and Cut?
+4. If 95 of 100 target characters are correct, what is the accuracy?
+5. Why should numerical entries be checked after typing?','1. Backspace usually deletes before the cursor; Delete usually deletes after it or deletes selected content.
+2. Ctrl+S.
+3. Copy keeps the original; Cut removes the selected content when the operation is completed and places it on the clipboard.
+4. 95 ÷ 100 × 100 = 95%.
+5. An incorrect digit can change a price, quantity, date or reference number.'),
+(3,'Files, folders and backups','Create an organized folder structure; identify file formats; name and locate files; distinguish copying, moving and deleting; make a separate backup and verify that it can be restored.','## Introduction
+Good file organization is essential in every office. If invoices, customer records and reports cannot be found, the business loses time. A reliable structure also makes it easier to work with colleagues and recover from accidental deletion.
+
+## 1. Files and folders
+A file stores information. Examples include documents, photographs and spreadsheets. A folder groups files and other folders. A path identifies where a file is located, such as Documents/BRAF_Practice/Reports/Activity_Report_v01.docx. Windows commonly displays backslashes between folder names; other systems often use forward slashes.
+
+A file extension identifies a format or type. Common examples:
+- .txt: plain text.
+- .docx: editable Word document.
+- .xlsx: Excel workbook.
+- .pptx: PowerPoint presentation.
+- .pdf: portable document format.
+- .jpg and .png: image files.
+
+Changing a filename extension does not convert the file''s format. Use Save As or Export in an appropriate application to convert it. Be cautious with unexpected executable files and unfamiliar attachments.
+
+## 2. A professional folder structure
+Plan a structure based on activities, not random file names. For a small business, separate invoices, inventory, reports and administration. Use access permissions appropriate to the information stored. The practice structure below contains only fictional learning data.
+
+[diagram:folder-tree]
+
+Use meaningful names that identify the subject, date and version, for example Inventory_2026-12_v01.xlsx. Avoid ambiguous names such as New File or Final-final. Use YYYY-MM-DD dates when helpful because they sort naturally. Keep naming rules consistent across the team. Do not put sensitive personal details into filenames unnecessarily.
+
+## 3. Copy, move, rename and delete
+Copy creates a separate copy in the destination while retaining the original. Move relocates an item. Rename changes the name without changing the content. Delete removes a file from its current location; some deletions go to a recycle bin or trash, while others may be permanent. Verify the selected file and destination before making a change.
+
+Use the file manager to view a folder''s contents and search by filename, extension or modified date. If a file seems missing, check whether the file was moved, saved under another name or located in a different account.
+
+## 4. Guided tutorial: organize practice records
+1. Open File Explorer on Windows or the file manager available on your device.
+2. In your authorized Documents location, create a folder called BRAF_Practice.
+3. Inside it, create Documents, Spreadsheets and Presentations.
+4. Create a sample text file in Documents named Activity_Report_v01.txt. Type three fictional activity records and save.
+5. Copy the file to a temporary practice folder. Confirm that both the source and destination exist.
+6. Rename the copied file Activity_Report_v02.txt and move it to Documents if that matches your plan.
+7. Search for the report by name and open the intended version.
+8. Create a disposable file and practice deletion and restoration from the recycle bin, if supported. Never use real business records for deletion practice.
+
+## 5. Backups and recovery
+A backup is a separate, recoverable copy of information. A shortcut is not a backup. Copying a file to another folder on the same drive may protect against one accidental edit but not drive failure. A useful backup strategy uses separate storage, and for important information an additional approved offsite or cloud backup. The 3-2-1 principle is three copies of data, on two different storage types, with one copy offsite.
+
+Cloud synchronization is not always a backup: unwanted changes and deletions may synchronize too. Use approved backup or version-history features, follow your organization''s security requirements and test recovery periodically.
+
+For a separate practice backup, use an authorized external device or approved cloud folder. Copy the practice folder to the destination, confirm the files are present and open one restored copy. Safely eject external storage when required. Never upload confidential customer information to an unapproved account.
+
+## 6. Worked example: version control
+A fictional shop updates its monthly budget. The original is Budget_2026-12_v01.xlsx. After reviewing costs, the shop saves Budget_2026-12_v02.xlsx. Both versions have clear names, but only the approved version should be used for official reporting. A separate backup retains a recoverable copy if the working drive fails.
+
+## 7. Common mistakes
+- Saving documents in random download folders.
+- Changing an extension to try to convert the format.
+- Confusing shortcuts with independent copies.
+- Deleting the only available copy.
+- Keeping backups without ever testing restoration.
+
+## Summary
+A file structure should make information easy to find, identify and recover. Use consistent names, safe file operations and separate backups. Verify restoration before relying on a backup.','## Guided practice
+Create the BRAF_Practice structure, copy and rename a sample document, search for it, and practice restoring a disposable file where supported.
+
+## Independent task
+1. Organize the typing exercise from Lesson 2 inside BRAF_Practice/Documents.
+2. Create three fictional inventory entries in a plain-text or spreadsheet file and save it inside Spreadsheets.
+3. Save a sample presentation outline inside Presentations.
+4. Make a separate backup using authorized storage. Restore one sample file to a temporary folder and open it to confirm its contents.
+5. Write down the original and backup locations, the file naming convention and the restoration result. Do not share private paths containing personal information unnecessarily.
+
+## Expected evidence
+An organized practice folder, consistently named files, and a written backup and recovery record.
+
+## Trainer checklist (suggested: 10 marks)
+- Logical folder structure and naming: 3 marks.
+- Correct file operations and locating records: 3 marks.
+- Separate backup and successful restoration: 3 marks.
+- Clear explanation of a shortcut versus a backup: 1 mark.
+
+If no separate storage is available, demonstrate the copy-and-restore procedure locally and clearly identify that limitation; complete a genuine separate backup when authorized storage is available.','1. What is the purpose of a folder?
+2. Does renaming report.txt to report.pdf convert it into a PDF?
+3. How does moving differ from copying?
+4. Why is a shortcut not a backup?
+5. What does the 3-2-1 backup principle mean?','1. A folder groups files and other folders.
+2. No. Export or convert the file using appropriate software.
+3. Moving relocates the item; copying retains the original and creates another copy.
+4. It points to the original and cannot restore it if it is lost.
+5. Three copies of data, on two different storage types, with one copy offsite.'),
+(4,'Basic troubleshooting and safe maintenance','Identify common computer faults; check safe causes systematically; protect work before restarting; maintain a device safely; document and escalate problems; demonstrate the complete module''s practical skills.','## Introduction
+Computer problems are common and do not always require advanced repair. A professional user identifies the problem, checks safe causes, protects important information and records what happened. Avoid random fixes that could create additional damage.
+
+## 1. A systematic troubleshooting method
+A symptom is what you observe, such as no sound, slow response or a missing file. A cause is the underlying reason. Do not assume that the first possible cause is correct.
+
+[diagram:troubleshoot]
+
+Identify the symptom and note when it began. Check whether the issue affects one application or the entire device. Start with simple, reversible checks. Change one thing at a time and test the result. If the problem persists, record your findings and contact an authorized technician or support service.
+
+## 2. Common symptoms and safe checks
+### Computer does not appear to start
+Check that the power source is available and that the approved charger or power cable is correctly connected. On a laptop, check whether the battery indicator shows charging. Check whether a monitor is switched on and using the correct input. Do not open a power supply, touch damaged cables or attempt electrical repairs.
+
+### No sound
+Check the volume, mute setting, selected audio output and headphone connection. Test with a known safe audio file at a comfortable volume. If the device is shared, follow its usage rules.
+
+### Internet connection fails
+Check whether airplane mode is enabled, whether Wi-Fi is on and whether you are connected to the authorized network. Try another known safe website or ask whether other approved devices have the same problem. Avoid entering passwords into unfamiliar network portals. Contact the network administrator before changing router or security settings.
+
+### An application becomes unresponsive
+Give it a reasonable opportunity to finish. If possible, save work and close unnecessary applications. Follow the operating system''s normal close or task-management procedure if needed; forcing a process to close can discard unsaved work. Restart the computer normally only after checking that important work is saved and updates are not being interrupted.
+
+### A file is missing
+Search for the filename, check recent files, inspect the intended folder, and look in the recycle bin or approved backup. Verify whether the file was stored under another account or device. Avoid installing unknown file-recovery programs.
+
+## 3. Safe maintenance habits
+Keep the workstation dry and ventilated. Clean external surfaces using the manufacturer''s approved instructions, with the device safely powered off when required. Install software and security updates from official sources according to the organization''s policy. Save work and prepare for a restart before updating.
+
+Monitor available storage through the operating system''s settings. Remove only files you recognize and are authorized to remove. Never delete unfamiliar system folders to create space. Use approved security tools, avoid untrusted downloads and regularly verify backups. Do not disable security controls simply to make a task easier.
+
+## 4. Guided tutorial: troubleshoot two simulated issues
+1. Open an authorized audio file and confirm that it plays.
+2. Mute the device using its normal control. Describe the symptom without stating the cause.
+3. Check volume and output settings. Restore the normal sound setting and test again.
+4. Create a disposable sample text file. Move it into a different practice folder.
+5. Use search and the file manager to locate the file. Return it to its intended folder.
+6. Record each issue, the checks you performed, the action taken and the final result.
+7. Save your troubleshooting log and reopen it.
+
+Do not simulate problems by disabling security software, disconnecting critical equipment or deliberately installing malicious software.
+
+## 5. Worked example: reporting a problem
+A fictional shop''s report does not print. First confirm that the document opens and that the correct printer is selected. Check whether the printer is powered on and whether it displays a paper or ink warning. Record the error message and the checks already made. If the fault remains, contact the responsible technician. Do not repeatedly send confidential print jobs to unknown printers.
+
+A useful support report includes the date, device or application, symptom, relevant error message, steps attempted, result and the assistance requested. Do not include passwords or private customer records in screenshots or logs.
+
+## 6. Final module review
+You should now be able to identify hardware and software, operate a computer safely, type and edit text, organize files and recover a backup. These skills support the next Digital Skills modules, including Word and Excel.
+
+## Summary
+Troubleshooting begins with a clear symptom and safe checks, followed by testing and documentation. Protect information before making changes. Ask for authorized assistance when a problem exceeds your knowledge or permissions.','## Guided practice
+Complete the muted-audio and misplaced-file simulations using authorized equipment. Record the result of each check.
+
+## Independent task: module competency project
+A fictional local business needs an organized practice workstation and basic operating procedures.
+
+1. Identify five computer components and explain the roles of hardware, software, RAM and persistent storage.
+2. Type and proofread a short business report. Use copy, paste, find and save.
+3. Organize your report and sample records in BRAF_Practice with clearly named subfolders.
+4. Create and verify a separate backup. Restore one file and check its contents.
+5. Resolve two safe simulated issues, such as muted sound and a misplaced practice file. Document the symptoms, actions and results.
+6. Prepare a concise final written reflection explaining what you learned and what you would ask a technician to handle.
+
+## Submission requirements
+Submit your module assignment in My learning. Include the written reflection and, if available, an authorized evidence link to the practice files or screenshots. Do not expose passwords, customer information or personal data. A trainer can also verify practical work in person.
+
+## Suggested final marking rubric (100 marks)
+- Hardware identification and safe computer operation: 20 marks.
+- Typing, editing and accurate document preparation: 20 marks.
+- File structure, naming and reliable file operations: 25 marks.
+- Backup and successful recovery demonstration: 20 marks.
+- Troubleshooting method and documentation: 15 marks.
+
+Suggested competency standard: 70/100, with safe operation and demonstrated file recovery essential regardless of total marks. The administrator should approve only verified work or request revision with specific feedback. This rubric is advisory; the current platform records approval or revision, not automatic numerical grades.','1. What is the difference between a symptom and a cause?
+2. What two simple checks should you make if there is no sound?
+3. What should you do before restarting an application or computer?
+4. Why should you not delete unfamiliar system files to free space?
+5. What should a useful troubleshooting report contain?','1. A symptom is the observed problem; a cause is the underlying reason.
+2. Check mute or volume and the selected audio output or headphone connection.
+3. Save important work, check whether a task or update is still running and use normal restart procedures.
+4. System files may be required by the operating system or applications.
+5. Date, affected device or application, symptom, error message if any, checks performed, result and assistance needed.')
+) AS v(position,title,objective,body,practice,question,answer)
+WHERE m.id=l.module_id AND m.category='Digital Skills' AND m.title='Computer Fundamentals' AND l.position=v.position AND l.title=v.title;
+DO $$ BEGIN
+ IF (SELECT count(*) FROM public.training_lessons l JOIN public.training_modules m ON m.id=l.module_id WHERE m.category='Digital Skills' AND m.title='Computer Fundamentals' AND length(l.lesson_body)>2000 AND length(l.practice)>700)<>4 THEN RAISE EXCEPTION 'Computer Fundamentals lesson expansion incomplete'; END IF;
+END $$;
