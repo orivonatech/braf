@@ -44,7 +44,7 @@ export default function Footer() {
   const { data = defaultSiteSettings } = useSiteSettings();
   const phone = data.contact_phone.replace(/[^+\d]/g, '');
   return (
-    <footer id="footer" className="brand-chrome pt-7 pb-3">
+    <footer id="footer" className="brand-chrome pt-7 pb-3 scroll-mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.15fr)] gap-x-5 gap-y-4 pb-4">
           <div className="min-w-0">
@@ -52,7 +52,7 @@ export default function Footer() {
               <img src={brafLogo} alt="" className="h-11 w-11 shrink-0 rounded-md object-contain bg-white/95 p-0.5" />
               <span className="font-heading text-lg font-bold"><span className="text-accent">B</span>RAF Ltd</span>
             </Link>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-300 font-body">Detecting, developing, and deploying youth talent across Rwanda.</p>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-300 font-body">Helping young people in Rwanda discover their abilities, build practical skills and prepare for future opportunities.</p>
             <nav aria-label="Social media" className="flex flex-wrap gap-1 mt-2 -ml-1">
               {socialLinks.map(({ label, href, icon: Icon, brand }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label + ' (opens in a new tab)'} title={label} className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827] group">

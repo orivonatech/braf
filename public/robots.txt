@@ -4,4 +4,4 @@ Disallow: /dashboard
 Disallow: /login
 Disallow: /register
 
-Sitemap: https://braf.lovable.app/sitemap.xml
+Sitemap: https://braf.vercel.app/sitemap.xml

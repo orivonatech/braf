@@ -1,67 +1,22 @@
-import { Search, BarChart3, Award, Layers, Rocket } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Search, ClipboardCheck, UserPlus, BookOpen, Award } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
-const steps = [
-  { icon: Search, title: 'Talent Identification', desc: 'Discover hidden potential through structured screening' },
-  { icon: BarChart3, title: 'Talent Assessment', desc: 'Measure skills across four key dimensions' },
-  { icon: Award, title: 'Talent Scoring — TIS', desc: 'Generate a weighted Talent Index Score' },
-  { icon: Layers, title: 'Classification', desc: 'Categorize into actionable talent tiers' },
-  { icon: Rocket, title: 'Deployment', desc: 'Connect talent to real opportunities' },
+const steps=[
+ {icon:Search,title:'Explore your interests',desc:'Browse the programs, compare learning goals and choose an area to develop.'},
+ {icon:ClipboardCheck,title:'Assess your starting point',desc:'Use the free Talent Index Score self-assessment to reflect on your strengths and development needs.'},
+ {icon:UserPlus,title:'Enroll in available training',desc:'Register, request enrollment and receive administrator approval. Paid programs require payment confirmation.'},
+ {icon:BookOpen,title:'Learn and practice',desc:'Study individual topics, complete practice exercises and submit practical assignments for review.'},
+ {icon:Award,title:'Demonstrate your skills',desc:'Build evidence of your work. In Digital Skills, passing all module assignments makes you eligible for a BRAF completion certificate.'}
 ];
-
-export default function SolutionSection() {
-  return (
-    <section id="solution" className="public-section bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="section-heading text-center">A Systematic Path from Potential to Placement</h2>
-        <p className="section-subheading text-center mb-6 lg:mb-8">The BRAF Model</p>
-
-        {/* Desktop horizontal stepper */}
-        <div className="hidden md:flex items-start justify-between relative mt-6">
-          <div className="absolute top-8 left-[10%] right-[10%] h-0.5 bg-border" />
-          {steps.map((s, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="flex flex-col items-center text-center relative z-10 w-1/5 group"
-            >
-              <div className="w-12 h-12 rounded-full border-2 border-accent bg-card flex items-center justify-center mb-3 group-hover:bg-accent/10 transition-colors">
-                <s.icon className="text-accent" size={24} />
-              </div>
-              <h3 className="font-heading font-semibold text-sm text-foreground">{s.title}</h3>
-              <p className="text-xs text-muted-foreground mt-1">{s.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Mobile vertical timeline */}
-        <div className="md:hidden space-y-4 mt-5">
-          {steps.map((s, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="flex gap-4 items-start"
-            >
-              <div className="flex flex-col items-center">
-                <div className="w-10 h-10 rounded-full border-2 border-accent bg-card flex items-center justify-center shrink-0">
-                  <s.icon className="text-accent" size={16} />
-                </div>
-                {i < steps.length - 1 && <div className="w-0.5 h-8 bg-border mt-1" />}
-              </div>
-              <div>
-                <h3 className="font-heading font-semibold text-foreground">{s.title}</h3>
-                <p className="text-sm text-muted-foreground">{s.desc}</p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+export default function SolutionSection(){
+ return <section id="solution" className="py-6 sm:py-8 bg-card border-y border-border scroll-mt-16">
+  <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+   <header><h2 className="font-heading text-xl sm:text-2xl font-bold">How BRAF works</h2><p className="text-sm text-muted-foreground mt-1">From discovering potential to developing practical skills for future opportunities.</p></header>
+   <ol className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+    {steps.map((step,i)=><li key={step.title} className="rounded-lg border border-border bg-background p-3 space-y-2 min-w-0"><div className="flex items-center justify-between"><step.icon size={21} className="text-primary" aria-hidden="true"/><span className="text-xs tabular-nums font-semibold text-muted-foreground">0{i+1}</span></div><h3 className="font-heading font-semibold text-sm">{step.title}</h3><p className="text-sm leading-relaxed text-muted-foreground">{step.desc}</p></li>)}
+   </ol>
+   <p className="text-xs leading-relaxed text-muted-foreground">Digital Skills currently offers online enrollment and structured learning. Other program pages describe their areas of development; ask BRAF about training availability. The self-assessment is not a verified qualification, and training does not guarantee employment.</p>
+   <Link to="/programs?category=Digital+Skills" className="inline-flex text-sm text-primary font-semibold hover:underline">Explore available Digital Skills training</Link>
+  </div>
+ </section>;
 }

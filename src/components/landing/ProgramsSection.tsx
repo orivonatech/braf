@@ -4,7 +4,6 @@ import ProgramOverview from '@/components/landing/ProgramOverview';
 import {useArticleCatalog} from '@/hooks/useArticleCatalog';
 import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
-import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -24,7 +23,6 @@ export default function ProgramsSection() {
     <div className="min-w-0 space-y-3">
      <ProgramOverview category={activeCategory} settings={settings}/>
      {activeCategory==='Digital Skills'&&<TrainingCurriculum compact/>}
-     <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>
      {query.isError?<p role="alert" className="text-sm text-muted-foreground">Unable to load articles. <button onClick={()=>query.refetch()} className="underline font-medium">Retry</button></p>:articles.length>0&&<section aria-label={settings.name(activeCategory)+' articles'} className="space-y-2"><h3 className="font-heading text-lg font-semibold">{settings.name(activeCategory)} Articles</h3><div className="grid grid-cols-1 xl:grid-cols-2 gap-3 auto-rows-fr">{articles.slice(0,6).map(item=><ProgramContentCard key={item.id} item={item} categoryName={settings.name(activeCategory)}/>)}</div></section>}
      <Link to={programLink(activeCategory)} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Explore {settings.name(activeCategory)}<ArrowRight size={15}/></Link>
     </div>

@@ -1,41 +1,20 @@
-import { Lightbulb, TrendingUp, Map, Briefcase, Globe, FileText } from 'lucide-react';
-import { motion } from 'framer-motion';
-
-const features = [
-  { icon: Lightbulb, title: 'Talent Detection', desc: 'AI-powered identification of hidden skills and natural aptitudes in youth.' },
-  { icon: TrendingUp, title: 'Skill Tracking & Analytics', desc: 'Real-time dashboards to monitor progress and skill development over time.' },
-  { icon: Map, title: 'Personalized Roadmaps', desc: 'Custom learning paths tailored to each individual\'s talent tier and goals.' },
-  { icon: Briefcase, title: 'Internship & Job Matching', desc: 'Connect assessed talent directly with vetted employers and opportunities.' },
-  { icon: Globe, title: 'Freelance Deployment Network', desc: 'Deploy skilled youth into freelance gigs across digital and creative fields.' },
-  { icon: FileText, title: 'Performance Reporting', desc: 'Comprehensive reports for coaches, parents, and partner organizations.' },
+import { Target, Lightbulb, HandHeart, BookOpen } from 'lucide-react';
+const objectives=[
+ {icon:Target,title:'Talent identification',desc:'Help young people identify interests, strengths and areas for improvement.'},
+ {icon:BookOpen,title:'Practical development',desc:'Encourage structured learning, hands-on practice and responsible use of technology.'},
+ {icon:Lightbulb,title:'Innovation and opportunity',desc:'Promote problem-solving, creativity, entrepreneurship and preparation for future work.'},
+ {icon:HandHeart,title:'Responsible growth',desc:'Support inclusive learning, continuous improvement and honest evidence of achievement.'}
 ];
-
-export default function FeaturesSection() {
-  return (
-    <section id="features" className="public-section bg-background">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="section-heading text-center">Everything You Need to Grow</h2>
-        <p className="section-subheading text-center mb-6 lg:mb-8">Comprehensive tools for talent development at every stage.</p>
-
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {features.map((f, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.08 }}
-              className="braf-card p-4 group hover:border-l-4 hover:border-l-accent border-l-4 border-l-transparent transition-all"
-            >
-              <div className="w-12 h-12 rounded-xl bg-accent/10 flex items-center justify-center mb-4">
-                <f.icon className="text-accent" size={24} />
-              </div>
-              <h3 className="font-heading font-semibold text-foreground mb-2">{f.title}</h3>
-              <p className="text-sm text-muted-foreground font-body">{f.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+export default function FeaturesSection(){
+ return <section id="features" className="py-6 sm:py-8 bg-card border-y border-border scroll-mt-16">
+  <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+   <header className="max-w-3xl space-y-2"><h2 className="font-heading font-bold text-xl sm:text-2xl">About BRAF Ltd</h2><p className="text-sm leading-relaxed text-muted-foreground">BRAF Ltd is a youth talent development initiative in Rwanda focused on identifying potential, developing practical skills and preparing young people for opportunities in work, business and creative fields.</p></header>
+   <div className="grid sm:grid-cols-2 gap-3">
+    <section className="rounded-lg border border-border bg-background p-4"><h3 className="font-heading font-semibold mb-2">Our mission</h3><p className="text-sm leading-relaxed text-muted-foreground">To help young people discover their abilities and develop useful skills through assessment, learning and practical experience.</p></section>
+    <section className="rounded-lg border border-border bg-background p-4"><h3 className="font-heading font-semibold mb-2">Our vision</h3><p className="text-sm leading-relaxed text-muted-foreground">A Rwanda where young people can recognize their potential, grow their capabilities and contribute meaningfully to their communities and the economy.</p></section>
+   </div>
+   <h3 className="font-heading font-semibold text-base">Our focus areas</h3>
+   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{objectives.map(o=><section key={o.title} className="space-y-1.5 p-3 border rounded-lg bg-background"><o.icon size={20} className="text-primary" aria-hidden="true"/><h4 className="text-sm font-semibold">{o.title}</h4><p className="text-sm leading-relaxed text-muted-foreground">{o.desc}</p></section>)}</div>
+  </div>
+ </section>;
 }

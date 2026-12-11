@@ -41,12 +41,13 @@ export function ProgramProjects({category,name}:{category:string;name:string}) {
   </section>;
 }
 export default function ProjectsSection() {
-  const {data}=usePublishedProjects();
-  if(!data?.length) return null;
-  return <section id="projects" className="public-section bg-background">
+  const query=usePublishedProjects();
+  const data=query.data??[];
+  if(!query.isError&&!data.length) return null;
+  return <section id="projects" className="py-6 sm:py-8 bg-background scroll-mt-16">
     <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-      <h2 className="font-heading text-3xl font-bold mb-6 text-foreground">Our Projects</h2>
-      <ProjectCards projects={data}/>
+      <header className="mb-4"><h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">Projects and innovations</h2><p className="mt-1 text-sm text-muted-foreground">Explore published project work across BRAF programs.</p></header>
+      {query.isError&&!data.length?<p role="alert" className="text-sm">Unable to load projects. <button type="button" onClick={()=>query.refetch()} className="underline font-semibold">Retry</button></p>:<ProjectCards projects={data}/>}
     </div>
   </section>;
 }
