@@ -18,6 +18,7 @@ interface ContentItem {
   file_type: string;
   thumbnail_url: string | null;
   tags?: string[] | null;
+  publish_date?:string|null;
 }
 
 
@@ -103,7 +104,7 @@ export default function ProgramsSection() {
     const fetchContent = async () => {
       const { data } = await supabase
         .from('program_content')
-        .select('id, title, description, program_category, file_url, file_type, thumbnail_url,tags')
+        .select('id, title, description, program_category, file_url, file_type, thumbnail_url,tags,publish_date')
         .eq('published', true)
         .order('publish_date', { ascending: false })
         .limit(1000);
@@ -213,7 +214,7 @@ export default function ProgramsSection() {
         ) : (
           <section aria-label={settings.name(activeCategory)+" articles"} className="space-y-3">
             <h3 className="font-heading text-lg font-semibold text-foreground">{settings.name(activeCategory)} Articles</h3>
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 auto-rows-fr">
             {filtered.slice(0,6).map(item=><ProgramContentCard key={item.id} item={item} categoryName={settings.name(activeCategory)}/>)}
             </div>
           </section>

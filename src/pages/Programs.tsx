@@ -1,27 +1,17 @@
 import { useState, useEffect } from 'react';
+import { useArticleCatalog } from '@/hooks/useArticleCatalog';
+import { ARTICLE_PAGE_SIZE, articlePage } from '@/lib/articleCatalog';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { Helmet } from 'react-helmet-async';
-import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ClipboardCheck, Calendar, Clock } from 'lucide-react';
+import { ArrowLeft, ClipboardCheck, Calendar, Clock, Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 
-interface ContentItem {
-  id: string;
-  title: string;
-  description: string | null;
-  program_category: string;
-  file_url: string;
-  file_type: string;
-  thumbnail_url: string | null;
-  tags: string[];
-  publish_date: string;
-}
 
 
 const categoryDescriptions: Record<string, { headline: string; body: string }> = {
@@ -100,30 +90,27 @@ const categoryTimelines: Record<string, { duration: string; frequency: string; t
 export default function Programs() {
   const settings=useProgramSettings();
   const navigate=useNavigate();
-  const [content, setContent] = useState<ContentItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [searchParams, setSearchParams] = useSearchParams();
-  const activeCategory = resolveProgramCategory(searchParams.get('category'));
-  const setActiveCategory = (category: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (category === 'all') next.delete('category'); else next.set('category', category);
-    setSearchParams(next);
-  };
-
-  useEffect(() => {
-    const fetchContent = async () => {
-      const { data } = await supabase
-        .from('program_content')
-        .select('*')
-        .eq('published', true)
-        .order('publish_date', { ascending: false });
-      setContent(data || []);
-      setLoading(false);
-    };
-    fetchContent();
-  }, []);
-
-  const filtered = activeCategory === 'all' ? content : content.filter(c => resolveProgramCategory(c.program_category) === activeCategory);
+  const [searchParams,setSearchParams]=useSearchParams();
+  const activeCategory=resolveProgramCategory(searchParams.get('category'));
+  const search=(searchParams.get('q')??'').slice(0,150);
+  const sort=searchParams.get('sort')==='oldest'?'oldest':'newest';
+  const page=articlePage(searchParams.get('page'));
+  const [draftSearch,setDraftSearch]=useState(search);
+  useEffect(()=>{setDraftSearch(search);},[search]);
+  const change=(changes:Record<string,string|null>,replace=false)=>setSearchParams(prev=>{
+    const next=new URLSearchParams(prev);
+    Object.entries(changes).forEach(([key,value])=>value?next.set(key,value):next.delete(key));
+    return next;
+  },{replace});
+  const setActiveCategory=(category:string)=>change({category:category==='all'?null:category,page:null});
+  const query=useArticleCatalog(activeCategory,search,sort,page);
+  const total=query.data?.count??0;
+  const pages=Math.max(1,Math.ceil(total/ARTICLE_PAGE_SIZE));
+  const articles=query.data?.items??[];
+  useEffect(()=>{
+    if(query.isSuccess&&page>pages)change({page:pages===1?null:String(pages)},true);
+  },[query.isSuccess,page,pages]);
+  const jump=(next:number)=>{change({page:next===1?null:String(next)});document.getElementById('program-articles')?.scrollIntoView({block:'start'});};
   const configured=settings.find(activeCategory);
   const activeInfo = configured ? {headline:configured.headline,body:configured.description} : categoryDescriptions[activeCategory];
   const activeTimeline = configured ? (configured.duration && configured.frequency && configured.total_sessions ? {duration:configured.duration,frequency:configured.frequency,totalSessions:configured.total_sessions}:null) : categoryTimelines[activeCategory];
@@ -133,10 +120,10 @@ export default function Programs() {
       <Helmet>
         <title>Talent Programs — Digital, Arts, Sports, Business & More | BRAF Ltd</title>
         <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Website Development, STEM, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
-        <link rel="canonical" href="https://braf.lovable.app/programs" />
+        <link rel="canonical" href="https://braf.vercel.app/programs" />
         <meta property="og:title" content="Talent Programs | BRAF Ltd" />
         <meta property="og:description" content="Digital Skills, Website Development, Arts, Languages, Sports, Martial Arts, Business, and Coaching programs for Rwandan youth." />
-        <meta property="og:url" content="https://braf.lovable.app/programs" />
+        <meta property="og:url" content="https://braf.vercel.app/programs" />
       </Helmet>
       <Navbar />
       <div className="min-h-[60vh] bg-background pt-16">
@@ -220,23 +207,36 @@ export default function Programs() {
           )}
 
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
-          {/* Content Grid */}
-          {loading ? (
-            <div className="flex justify-center py-6 lg:py-8">
-              <div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" />
+          <section id="program-articles" aria-label="Program articles" className="space-y-3 scroll-mt-20">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="font-heading text-xl font-semibold text-foreground">{activeCategory==='all'?'Articles':settings.name(activeCategory)+' Articles'}</h2>
+              {query.isSuccess&&<span className="text-sm text-muted-foreground" aria-live="polite">{total} {total===1?'article':'articles'}</span>}
             </div>
-          ) : filtered.length === 0 ? (
-            <div className="text-center py-6 lg:py-8">
-              <p className="text-muted-foreground font-body">No content available yet. Check back soon!</p>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <form role="search" className="flex items-center gap-2 flex-1 min-w-0" onSubmit={e=>{e.preventDefault();change({q:draftSearch.trim()||null,page:null});}}>
+                <div className="relative flex-1 min-w-0">
+                  <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true"/>
+                  <input type="search" aria-label="Search article titles" placeholder="Search articles..." maxLength={150} value={draftSearch} onChange={e=>setDraftSearch(e.target.value)} className="min-h-11 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm"/>
+                </div>
+                <button type="submit" className="rounded-lg border border-border bg-card px-3 min-h-11 text-sm font-semibold">Search</button>
+                {search&&<button type="button" title="Clear search" aria-label="Clear search" onClick={()=>{setDraftSearch('');change({q:null,page:null});}} className="min-h-11 min-w-11 inline-flex justify-center items-center rounded-lg border border-border bg-card"><X size={16}/></button>}
+              </form>
+              <select aria-label="Sort articles" value={sort} onChange={e=>change({sort:e.target.value==='oldest'?'oldest':null,page:null})} className="min-h-11 rounded-lg border border-border bg-card px-3 text-sm"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
             </div>
-          ) : (
-            <section aria-label="Program articles" className="space-y-3">
-              <h2 className="font-heading text-xl font-semibold text-foreground">{activeCategory==="all"?"Latest Articles":settings.name(activeCategory)+" Articles"}</h2>
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-              {filtered.map(item=><ProgramContentCard key={item.id} item={item} categoryName={settings.name(resolveProgramCategory(item.program_category)==='all'?item.program_category:resolveProgramCategory(item.program_category))}/>)}
+            {query.isLoading?<p role="status" className="py-6 text-sm text-muted-foreground">Loading articles…</p>:query.isError?<div role="alert" className="rounded-lg border border-border p-4 text-sm">Unable to load articles. <button type="button" onClick={()=>query.refetch()} className="font-semibold underline">Try again</button></div>:!articles.length?<p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">{search?'No matching articles. Try another title.':'No articles published yet.'}</p>:<>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 auto-rows-fr">
+                {articles.map(item=><ProgramContentCard key={item.id} item={item} categoryName={settings.name(resolveProgramCategory(item.program_category)==='all'?item.program_category:resolveProgramCategory(item.program_category))}/>)}
               </div>
-            </section>
-          )}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 text-sm">
+                <span className="text-muted-foreground">Showing {(page-1)*ARTICLE_PAGE_SIZE+1}–{Math.min(page*ARTICLE_PAGE_SIZE,total)} of {total}</span>
+                {pages>1&&<nav aria-label="Article pagination" className="flex items-center gap-2">
+                  <button type="button" aria-label="Previous page" disabled={page<=1} onClick={()=>jump(page-1)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-card min-h-10 px-3 disabled:opacity-40"><ChevronLeft size={16}/>Previous</button>
+                  <span aria-live="polite" className="tabular-nums">Page {page} of {pages}</span>
+                  <button type="button" aria-label="Next page" disabled={page>=pages} onClick={()=>jump(page+1)} className="inline-flex items-center gap-1 rounded-lg border border-border bg-card min-h-10 px-3 disabled:opacity-40">Next<ChevronRight size={16}/></button>
+                </nav>}
+              </div>
+            </>}
+          </section>
         </div>
       </div>
 
