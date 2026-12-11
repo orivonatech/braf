@@ -6,7 +6,7 @@ export function useArticleCatalog(category:string,search:string,sort:'newest'|'o
     queryKey:['braf-article-catalog',category,search,sort,page],
     queryFn:async()=>{
       const [from,to]=articleRange(page);
-      let request=supabase.from('program_content').select('id,title,description,program_category,file_url,file_type,thumbnail_url,tags,publish_date',{count:'exact'}).eq('published',true);
+      let request=supabase.from('program_content').select('id,title,description,program_category,file_url,file_type,thumbnail_url,tags,publish_date,additional_images',{count:'exact'}).eq('published',true);
       const categories=categoryValues(category);
       if(categories.length)request=request.in('program_category',categories);
       if(search.trim())request=request.ilike('title',titleSearchPattern(search));

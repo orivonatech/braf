@@ -4,8 +4,8 @@ import {useProgramSettings} from '@/hooks/useProgramSettings';
 import {ARTICLE_PAGE_SIZE} from '@/lib/articleCatalog';
 import {STEM_PROJECT_CATEGORY} from '@/lib/programLinks';
 import {stemProjectOverview} from '@/lib/programPresentation';
-import {stemProjectDetails} from '@/lib/programDetails';
-import ProgramContentCard from './ProgramContentCard';
+import StemProjectCard from './StemProjectCard';
+import {shortProjectSummary} from '@/lib/stemProjects';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { ExternalLink, Code2, Atom, ChevronLeft, ChevronRight } from 'lucide-react';
@@ -33,7 +33,7 @@ function ProjectCards({projects}:{projects:Project[]}) {
       return <article key={p.id} className="rounded-lg bg-card border border-border p-4 min-w-0 flex flex-col">
         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Code2 size={16} className="shrink-0 text-accent"/><span className="break-words">{p.category}</span></div>
         <h3 className="font-heading text-base font-semibold mt-2 break-words">{p.title}</h3>
-        <p className="mt-2 mb-2 text-sm text-muted-foreground whitespace-pre-wrap break-words flex-1 public-prose">{p.description}</p>
+        <p className="mt-2 mb-2 text-sm text-muted-foreground whitespace-pre-wrap break-words flex-1 public-prose">{p.category===STEM_PROJECT_CATEGORY?shortProjectSummary(p.description,p.title):p.description}</p>
         {url && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline min-h-10 self-start">Visit website <ExternalLink size={14} aria-hidden="true"/></a>}
       </article>;
     })}
@@ -56,10 +56,9 @@ function StemProjects({projects}:{projects:Project[]}){
  const pages=Math.max(1,Math.ceil(total/ARTICLE_PAGE_SIZE));
  return <section id="stem-projects" aria-labelledby="stem-projects-heading" className="scroll-mt-20 rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
   <header className="flex items-start gap-3"><div className="rounded-md bg-primary/10 text-primary p-2 shrink-0"><Atom size={23} aria-hidden="true"/></div><div className="min-w-0"><h3 id="stem-projects-heading" className="font-heading text-lg font-bold">STEM projects</h3><p className="text-sm text-muted-foreground">{configured?.headline??stemProjectOverview.headline}</p></div></header>
-  <div className="space-y-2 text-sm leading-relaxed text-muted-foreground"><p className="public-prose">{configured?.description??stemProjectOverview.body}</p><p className="public-prose">{stemProjectDetails.intro}</p></div>
-  <details className="rounded-lg border border-border p-3 text-sm"><summary className="cursor-pointer font-semibold">Project focus and possible activities</summary><ul className="list-disc pl-5 mt-2 space-y-1 text-muted-foreground">{stemProjectDetails.objectives.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2 text-muted-foreground">{stemProjectDetails.practice}</p><p className="mt-2 text-muted-foreground">{stemProjectDetails.pathways}</p></details>
+  <p className="text-sm leading-relaxed text-muted-foreground public-prose">{shortProjectSummary(configured?.description??stemProjectOverview.body,"",240)}</p>
   {!!projects.length&&<ProjectCards projects={projects}/>}
-  {query.isError?<p role="alert" className="text-sm">Unable to load STEM project articles. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading STEM projects…</p>:articles.length?<div className="space-y-3"><h4 className="font-heading font-semibold text-base">Published project articles</h4><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">{articles.map(item=><ProgramContentCard key={item.id} item={item} categoryName="STEM projects"/>)}</div>{pages>1&&<nav aria-label="STEM project article pages" className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-10 disabled:opacity-40"><ChevronLeft size={15}/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-10 disabled:opacity-40">Next<ChevronRight size={15}/></button></nav>}</div>:null}
+  {query.isError?<p role="alert" className="text-sm">Unable to load STEM project articles. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading STEM projects…</p>:articles.length?<div className="space-y-3"><div className="space-y-3">{articles.map(item=><StemProjectCard key={item.id} item={item}/>)}</div>{pages>1&&<nav aria-label="STEM project article pages" className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-10 disabled:opacity-40"><ChevronLeft size={15}/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-10 disabled:opacity-40">Next<ChevronRight size={15}/></button></nav>}</div>:null}
  </section>;
 }
 export default function ProjectsSection() {

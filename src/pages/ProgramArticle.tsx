@@ -1,3 +1,5 @@
+import StemProjectCard from '@/components/landing/StemProjectCard';
+import {stemSummary} from '@/lib/stemProjects';
 import { useEffect } from 'react';
 import ArticleImage from '@/components/landing/ArticleImage';
 import ArticleBody from '@/components/landing/ArticleBody';
@@ -24,7 +26,7 @@ export default function ProgramArticle(){
     retry:false,
     queryFn:async()=>{
       const {data,error}=await supabase.from('program_content')
-        .select('id,title,description,program_category,file_url,file_type,tags,publish_date,additional_images')
+        .select('id,title,description,program_category,file_url,file_type,thumbnail_url,tags,publish_date,additional_images')
         .eq('id',id!).eq('published',true).maybeSingle();
       if(error)throw error;
       return data;
@@ -43,7 +45,7 @@ export default function ProgramArticle(){
   }
   return <div className="min-h-screen flex flex-col bg-background">
     <Helmet><title>{item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'}</title>
-      {item&&<meta name="description" content={(articleExcerpt(item.description??'',item.title)||item.title).slice(0,160)}/>}
+      {item&&<meta name="description" content={((isStem?stemSummary(item):articleExcerpt(item.description??'',item.title))||item.title).slice(0,160)}/>}
       {item&&<link rel="canonical" href={'https://braf.vercel.app'+programArticleLink(item.id)}/>}
       {(!item||query.isError)&&<meta name="robots" content="noindex"/>}
     </Helmet>
@@ -58,7 +60,7 @@ export default function ProgramArticle(){
         :query.isLoading?<p role="status" className="py-8 text-muted-foreground">Loading article…</p>
         :query.isError?<section role="alert" className="py-8"><h1 className="font-heading text-2xl font-bold">Unable to load article</h1><button type="button" className="btn-accent mt-4" onClick={()=>query.refetch()}>Try again</button></section>
         :!item?<section className="py-8"><h1 className="font-heading text-2xl font-bold">Article not found</h1><p className="mt-2 text-muted-foreground">This article is unavailable or has not been published.</p><Link className="inline-flex mt-4 text-primary font-semibold" to="/programs">Browse programs</Link></section>
-        :<article className="min-w-0">
+        :isStem?<><StemProjectCard item={item} heading="h1"/><Link to={STEM_PROJECT_LINK} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11 mt-3"><ArrowLeft size={16}/>Back to STEM projects</Link></>:<article className="min-w-0">
           <p className="text-sm font-semibold text-primary mb-2">{categoryName}</p>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight tracking-tight break-words">{item.title}</h1>
           <div className="mt-3 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
