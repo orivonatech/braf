@@ -19,7 +19,7 @@ export default function ProgramContentCard({item,categoryName}:{item:PublicProgr
   const excerpt=articleExcerpt(firstParagraph&&'text' in firstParagraph?firstParagraph.text:item.description??'',item.title);
   const date=formatArticleDate(item.publish_date);
   return <article className="h-full min-w-0 rounded-lg border border-border bg-card">
-    <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className="group h-full grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)] items-start gap-3 sm:gap-4 p-3 sm:p-4 rounded-lg hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors">
+    <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className="group h-full grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[120px_minmax(0,1fr)] items-start gap-3 p-3 sm:p-4 rounded-lg hover:bg-muted/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors">
       <div className="relative flex items-center justify-center w-full h-20 sm:h-[100px] border border-border/60 rounded-md overflow-hidden bg-white">
         {item.file_type==='video'&&!item.thumbnail_url?<video src={item.file_url} preload="metadata" muted playsInline className="w-full h-full object-contain"/>:<img src={item.thumbnail_url||item.file_url} loading="lazy" alt="" className="w-full h-full object-contain p-1.5"/>}
         {item.file_type==='video'&&<span aria-hidden="true" className="absolute inset-0 flex items-center justify-center"><span className="rounded-full bg-black/65 text-white p-2"><Play size={16}/></span></span>}

@@ -18,7 +18,7 @@ export default function ProgramsSection() {
  return <section id="programs" className="py-6 sm:py-8 bg-background program-catalog">
   <div className="container mx-auto px-4 sm:px-6 lg:px-8">
    <div className="flex flex-wrap justify-between items-center gap-3 mb-3"><div><h2 className="font-heading font-bold text-xl sm:text-2xl text-foreground">Our programs</h2><p className="mt-1 text-sm text-muted-foreground">Explore {CATEGORIES.length} talent development programs.</p></div><Link to="/programs" className="text-sm font-semibold text-primary hover:underline inline-flex gap-1 items-center">View all programs<ArrowRight size={15}/></Link></div>
-   <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 lg:gap-4 items-start">
+   <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
     <ProgramNavigation active={activeCategory} onSelect={category=>{if(category!=='all')setActiveCategory(category);}} name={settings.name} includeAll={false}/>
     <div className="min-w-0 space-y-3">
      <ProgramOverview category={activeCategory} settings={settings}/>

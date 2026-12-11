@@ -45,9 +45,9 @@ export default function Footer() {
   const { data = defaultSiteSettings } = useSiteSettings();
   const phone = data.contact_phone.replace(/[^+\d]/g, '');
   return (
-    <footer id="footer" className="brand-chrome pt-7 pb-3 scroll-mt-16">
+    <footer id="footer" className="brand-chrome pt-6 pb-3 scroll-mt-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.8fr)_minmax(0,1fr)_minmax(0,1.15fr)] gap-x-5 gap-y-4 pb-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.85fr)_minmax(0,1fr)_minmax(0,1.2fr)] gap-x-4 gap-y-4 pb-4">
           <div className="min-w-0">
             <Link to="/" className="inline-flex items-center gap-2 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               <img src={brafLogo} alt="" className="h-11 w-11 shrink-0 rounded-md object-contain bg-white/95 p-0.5" />
@@ -64,13 +64,13 @@ export default function Footer() {
               ))}
             </nav>
           </div>
-          <nav aria-label="Footer quick links">
+          <nav aria-label="Footer quick links" className="min-w-0">
             <h2 className={headingClass}>Quick Links</h2>
             <ul className="text-sm font-body">
               {quickLinks.map(({ label, href }) => <li key={href}><Link to={href} className={linkClass}>{label}</Link></li>)}
             </ul>
           </nav>
-          <nav aria-label="Footer programs">
+          <nav aria-label="Footer programs" className="min-w-0 break-words">
             <h2 className={headingClass}>Programs</h2>
             <ul className="text-sm font-body">
               {programs.map(p => <li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{settings.find(p.category)?.name??p.label}</Link></li>)}
@@ -86,7 +86,7 @@ export default function Footer() {
             </address>
           </div>
         </div>
-        <div className="border-t border-white/15 pt-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs text-white font-body">
+        <div className="border-t border-white/15 pt-3 flex flex-col sm:flex-row flex-wrap justify-between sm:items-center gap-2 text-xs text-white font-body">
           <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p><WebsiteVisitCounter/>
           <nav aria-label="Legal information" className="flex flex-wrap gap-4">
             <Link to="/privacy" className={linkClass}>Privacy Policy</Link>

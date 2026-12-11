@@ -12,11 +12,11 @@ export default function FeaturesSection(){
   <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
    <header className="max-w-3xl mx-auto text-center space-y-1.5">
     <p className="text-xs uppercase tracking-widest font-semibold text-amber-700">Who we are</p>
-    <h2 id="about-braf-heading" className="font-heading font-bold text-xl sm:text-[26px] leading-tight text-foreground">About BRAF Ltd</h2>
+    <h2 id="about-braf-heading" className="font-heading font-bold text-xl sm:text-2xl leading-tight text-foreground">About BRAF Ltd</h2>
     <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">Discovering potential. Developing skills. Creating opportunities.</p>
    </header>
    <div className="grid sm:grid-cols-2 gap-3 items-stretch">
-    <section aria-labelledby="mission-heading" className="rounded-[10px] bg-[#111827] text-white p-4 sm:p-5 flex flex-col items-start gap-2.5 min-w-0">
+    <section aria-labelledby="mission-heading" className="rounded-[10px] bg-[#111827] text-white p-4 flex flex-col items-start gap-2.5 min-w-0">
      <div className="flex items-center gap-3"><div className="w-10 h-10 shrink-0 rounded-lg bg-[#F59E0B] text-[#111827] grid place-items-center"><Target size={22} aria-hidden="true"/></div>
      <h3 id="mission-heading" className="font-heading font-bold text-lg text-white">Our Mission</h3></div>
      <span aria-hidden="true" className="h-0.5 w-10 rounded-full bg-[#F59E0B]"/>

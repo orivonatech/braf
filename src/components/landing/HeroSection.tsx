@@ -41,7 +41,6 @@ export default function HeroSection(){
   const image=new Image();
   image.src=slides[nextSlide(active,1,slides.length)].image;
  },[active,playing]);
- const slide=slides[active];
  return <section id="home" aria-label="BRAF highlights" aria-roledescription="carousel" className="relative overflow-hidden bg-slate-900 text-white scroll-mt-16">
   <div className="absolute inset-0" aria-hidden="true">
    {(previous===null?[active]:[previous,active]).map(index=>{
@@ -51,17 +50,25 @@ export default function HeroSection(){
    <div className="absolute inset-0 z-[2] bg-gradient-to-r from-slate-950/95 via-slate-900/75 to-slate-900/20"/>
    <div className="absolute inset-0 z-[2] bg-slate-950/20 sm:hidden"/>
   </div>
-  <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-10">
-   <div className="grid items-center min-h-[340px] sm:min-h-[390px] lg:min-h-[440px]">
-    <div key={active} role="group" aria-roledescription="slide" aria-label={(active+1)+' of '+slides.length} aria-live={playing?'off':'polite'} onFocusCapture={()=>setContentFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setContentFocused(false);}} className="max-w-3xl space-y-4 motion-safe:animate-[hero-reveal_450ms_ease-out]">
-     <p className="text-sm font-semibold text-amber-300">{slide.kicker}</p>
-     <h1 className="font-heading text-3xl sm:text-5xl lg:text-[3.5rem] font-bold leading-[1.12] break-words">{slide.title}</h1>
-     <p className="text-base sm:text-lg leading-relaxed text-white max-w-2xl break-words">{slide.description}</p>
-     <div className="flex flex-wrap gap-2 pt-2">
-      <Link to={slide.to} className="inline-flex items-center gap-2 bg-accent text-accent-foreground font-semibold rounded-md px-4 min-h-11 hover:opacity-90">{slide.action}<ArrowRight size={17}/></Link>
-      {active===0&&<Link to="/#assessment" className="inline-flex items-center rounded-md border border-white/50 px-4 min-h-11 font-semibold hover:bg-white/10">Try free assessment</Link>}
-     </div>
-    </div>
+  <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-9 sm:pb-10">
+   <div className="grid items-center min-h-[320px] sm:min-h-[350px] lg:min-h-[380px]" data-stable-hero>
+    {slides.map((item,index)=>{
+     const current=index===active;
+     const headingClass="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold leading-[1.12] break-words";
+     const actionClass="inline-flex items-center gap-2 bg-accent text-accent-foreground font-semibold rounded-[10px] px-4 min-h-11";
+     const secondaryClass="inline-flex items-center rounded-[10px] border border-white/50 px-4 min-h-11 font-semibold";
+     return <div key={index} data-slide-layout={current?'active':'reserve'} aria-hidden={current?undefined:true} style={{gridArea:'1 / 1',visibility:current?'visible':'hidden'}} className="min-w-0 max-w-3xl">
+      <div role={current?'group':undefined} aria-roledescription={current?'slide':undefined} aria-label={current?(index+1)+' of '+slides.length:undefined} aria-live={current?(playing?'off':'polite'):undefined} onFocusCapture={current?()=>setContentFocused(true):undefined} onBlurCapture={current?e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setContentFocused(false);}:undefined} className={'space-y-3 '+(current?'motion-safe:animate-[hero-reveal_450ms_ease-out]':'')}>
+       <p className="text-sm font-semibold text-amber-300">{item.kicker}</p>
+       {current?<h1 className={headingClass}>{item.title}</h1>:<div className={headingClass}>{item.title}</div>}
+       <p className="text-base sm:text-lg leading-relaxed text-white max-w-2xl break-words">{item.description}</p>
+       <div className="flex flex-wrap gap-2 pt-1">
+        {current?<Link to={item.to} className={actionClass+' hover:opacity-90'}>{item.action}<ArrowRight size={17}/></Link>:<span className={actionClass}>{item.action}<ArrowRight size={17}/></span>}
+        {index===0&&(current?<Link to="/#assessment" className={secondaryClass+' hover:bg-white/10'}>Try free assessment</Link>:<span className={secondaryClass}>Try free assessment</span>)}
+       </div>
+      </div>
+     </div>;
+    })}
    </div>
    <button type="button" aria-label={playing?'Pause slideshow':'Play slideshow'} title={playing?'Pause slideshow':'Play slideshow'} onClick={()=>setPlaying(v=>!v)} className="absolute bottom-2 right-4 sm:right-6 lg:right-8 text-white/80 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white inline-flex items-center gap-1 text-[11px] px-2 py-1.5 rounded bg-black/20">{playing?<Pause size={12}/>:<Play size={12}/>}<span>{playing?'Pause':'Play'}</span></button>
   </div>

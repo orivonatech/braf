@@ -3,6 +3,7 @@ import {visitorOptOutKey,visitorStorageKey} from '@/lib/websiteVisits';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
+import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 
 // These pages are factual interim notices, not an assertion of legal approval.
@@ -11,11 +12,12 @@ export default function LegalInformation({ kind }: { kind: 'privacy' | 'terms' }
   const privacy = kind === 'privacy';
   const [optOut,setOptOut]=useState(()=>{try{return localStorage.getItem(visitorOptOutKey)==='1';}catch{return true;}});
   function toggleTracking(){try{if(optOut)localStorage.removeItem(visitorOptOutKey);else{localStorage.setItem(visitorOptOutKey,'1');localStorage.removeItem(visitorStorageKey);}setOptOut(!optOut);}catch{/* Storage unavailable. */}}
-  return <>
-    <main className="public-motion public-page-entry min-h-[60vh] bg-background">
-      <article className="max-w-3xl mx-auto px-4 py-10 sm:py-14 space-y-5 text-foreground">
+  return <div className="min-h-screen flex flex-col bg-background">
+    <Navbar/>
+    <main className="public-motion public-page-entry flex-1 public-inner-page bg-background">
+      <article className="public-reading-shell pb-6 sm:pb-8 space-y-4 text-foreground">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/>Back to home</Link>
-        <h1 className="font-heading text-3xl font-bold">{privacy?'Privacy Policy':'Terms of Service'}</h1>
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold">{privacy?'Privacy Policy':'Terms of Service'}</h1>
         <p role="note" className="rounded-lg border border-border bg-muted/30 p-4 text-sm">Interim information. The formal {privacy?'privacy policy':'terms of service'} is pending BRAF Ltd review and publication.</p>
         {privacy ? <>
           <section className="space-y-2"><h2 className="font-heading text-xl font-semibold">Information requested by the platform</h2><p className="leading-relaxed text-muted-foreground">The registration form asks for your name, age, education, location, talent interests, email and password. Gender and phone number may also be provided. Talent assessment scores and account approval status are stored in your member profile and assessment records.</p></section>
@@ -30,5 +32,5 @@ export default function LegalInformation({ kind }: { kind: 'privacy' | 'terms' }
       </article>
     </main>
     <Footer/>
-  </>;
+  </div>;
 }

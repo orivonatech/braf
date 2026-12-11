@@ -13,6 +13,18 @@ describe('homepage highlights',()=>{
   expect(screen.queryByRole('button',{name:'Previous slide'})).not.toBeInTheDocument();
   expect(screen.getByRole('button',{name:'Pause slideshow'})).toBeInTheDocument();
  });
+ it('reserves all slide text sizes without exposing inactive links or headings',()=>{
+  vi.useFakeTimers();
+  const {container}=render(<MemoryRouter><HeroSection/></MemoryRouter>);
+  expect(container.querySelectorAll('[data-slide-layout]')).toHaveLength(4);
+  expect(container.querySelectorAll('[data-slide-layout="reserve"]')).toHaveLength(3);
+  expect(screen.getAllByRole('heading')).toHaveLength(1);
+  expect(screen.getAllByRole('link')).toHaveLength(2);
+  act(()=>vi.advanceTimersByTime(5000));
+  expect(container.querySelectorAll('[data-slide-layout]')).toHaveLength(4);
+  expect(screen.getAllByRole('heading')).toHaveLength(1);
+  expect(screen.getAllByRole('link')).toHaveLength(1);
+ });
  it('retains the outgoing photo underneath the next photo for a crossfade',()=>{
   vi.useFakeTimers();
   const {container}=render(<MemoryRouter><HeroSection/></MemoryRouter>);

@@ -39,14 +39,14 @@ export default function Navbar() {
           <span className="font-heading text-xl font-bold text-white"><span className="text-accent">B</span>RAF Ltd</span>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-3 xl:gap-4">
+        <div className="hidden lg:flex items-center gap-3 xl:gap-5">
           {navLinks.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={l.href==='/programs'&&location.pathname.startsWith('/programs')?'page':undefined} className={'text-sm font-body hover:text-accent transition-colors '+(l.href==='/programs'&&location.pathname.startsWith('/programs')?'text-accent font-semibold':'text-white')}>
+            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={l.href==='/programs'&&location.pathname.startsWith('/programs')?'page':undefined} className={'text-sm font-body whitespace-nowrap hover:text-accent transition-colors '+(l.href==='/programs'&&location.pathname.startsWith('/programs')?'text-accent font-semibold':'text-white')}>
               {l.label}
             </button>
           ))}
 
-          <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 rounded-md px-4 py-2">{accountLabel}</Link>
+          <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 rounded-md px-3 py-2 whitespace-nowrap">{accountLabel}</Link>
         </div>
 
         <button type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-white" onClick={() => setOpen(!open)}>

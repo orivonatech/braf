@@ -19,13 +19,13 @@ function usePublishedProjects(category?:string) {
   });
 }
 function ProjectCards({projects}:{projects:Project[]}) {
-  return <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  return <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
     {projects.map(p=>{
       const url=safeProjectUrl(p.website_url);
-      return <article key={p.id} className="rounded-lg bg-card border border-border p-3 sm:p-4 min-w-0 flex flex-col">
+      return <article key={p.id} className="rounded-lg bg-card border border-border p-4 min-w-0 flex flex-col">
         <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Code2 size={16} className="shrink-0 text-accent"/><span className="break-words">{p.category}</span></div>
-        <h3 className="font-heading text-lg font-semibold mt-2 break-words">{p.title}</h3>
-        <p className="mt-2 mb-3 text-sm text-muted-foreground whitespace-pre-wrap break-words flex-1">{p.description}</p>
+        <h3 className="font-heading text-base font-semibold mt-2 break-words">{p.title}</h3>
+        <p className="mt-2 mb-2 text-sm text-muted-foreground whitespace-pre-wrap break-words flex-1">{p.description}</p>
         {url && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline min-h-10 self-start">Visit website <ExternalLink size={14} aria-hidden="true"/></a>}
       </article>;
     })}
@@ -46,7 +46,7 @@ export default function ProjectsSection() {
   if(!query.isError&&!data.length) return null;
   return <section id="projects" className="py-6 sm:py-8 bg-background scroll-mt-16">
     <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-      <header className="mb-4"><h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">Projects and innovations</h2><p className="mt-1 text-sm text-muted-foreground">Explore published project work across BRAF programs.</p></header>
+      <header className="mb-3"><h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">Projects and innovations</h2><p className="mt-1 text-sm text-muted-foreground">Explore published project work across BRAF programs.</p></header>
       {query.isError&&!data.length?<p role="alert" className="text-sm">Unable to load projects. <button type="button" onClick={()=>query.refetch()} className="underline font-semibold">Retry</button></p>:<ProjectCards projects={data}/>}
     </div>
   </section>;
