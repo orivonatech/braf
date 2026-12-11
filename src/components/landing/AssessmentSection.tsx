@@ -39,7 +39,7 @@ export function AssessmentTool({onSave,showSaveCTA=true}:AssessmentToolProps){
   }catch{toast.error('Unable to save your assessment. Please try again.');}
   finally{lock.current=false;setSaving(false);}
  }
- return <div className="max-w-5xl mx-auto rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3">
+ return <div className={(onSave?'max-w-5xl mx-auto ':'w-full ')+'rounded-lg border border-border bg-card p-3 sm:p-4 space-y-3'}>
   <header className="flex flex-wrap items-center justify-between gap-2">
    <p className="text-sm text-muted-foreground">Rate your current abilities from 0 to 100.</p>
    <button type="button" disabled={saving} onClick={reset} className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 min-h-9 text-xs font-semibold hover:bg-muted disabled:opacity-50"><RotateCcw size={14}/>Reset</button>
@@ -81,7 +81,7 @@ export function AssessmentTool({onSave,showSaveCTA=true}:AssessmentToolProps){
 export default function AssessmentSection(){
  return <section id="assessment" className="py-6 sm:py-8 scroll-mt-16 bg-background">
   <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-   <header className="max-w-5xl mx-auto mb-3"><h2 className="font-heading font-bold text-xl sm:text-2xl text-foreground">Talent assessment</h2><p className="text-sm text-muted-foreground mt-1">Discover your strengths and identify areas for development.</p></header>
+   <header className="mb-3"><h2 className="font-heading font-bold text-xl sm:text-2xl text-foreground">Talent assessment</h2><p className="text-sm text-muted-foreground mt-1">Discover your strengths and identify areas for development.</p></header>
    <AssessmentTool/>
   </div>
  </section>;

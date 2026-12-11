@@ -9,6 +9,7 @@ import WorkspaceRoute from "@/components/WorkspaceRoute";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
 import WebsiteVisitTracker from "@/components/WebsiteVisitTracker";
+import PublicScrollControls from "@/components/landing/PublicScrollControls";
 
 
 
@@ -39,6 +40,7 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <WebsiteVisitTracker/>
+          <PublicScrollControls/>
           <Suspense fallback={<div role="status" className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>}>
           <Routes>
             <Route path="/" element={<Index />} />

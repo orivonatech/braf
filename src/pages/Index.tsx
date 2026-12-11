@@ -24,7 +24,7 @@ const Index = () => {
   return (
   <>
     <Navbar />
-    <main id="main-content" className="public-motion">
+    <main id="main-content" className="public-motion public-home">
       <HeroSection />
       <PublicReveal><ProgramsSection /></PublicReveal>
       <ImpactSection/>

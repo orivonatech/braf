@@ -236,3 +236,34 @@ section[id], footer[id] { scroll-margin-top: 4.5rem; }
   .public-motion a, .public-motion button { transition: none; }
   .public-motion .btn-accent:hover { transform: none; }
 }
+
+
+/* Public marketing pages share an aligned content shell and compact section rhythm.
+   Only the root scrollbar is hidden; nested controls and private workspaces retain theirs. */
+html.braf-public-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+html.braf-public-scroll::-webkit-scrollbar { display: none; }
+html.braf-public-scroll .public-motion .container,
+html.braf-public-scroll .brand-chrome .container { max-width: 1280px; }
+.public-home > div > section, .public-home > section:not(#home) { padding-block: 24px; }
+@media (min-width: 640px) {
+  .public-home > div > section, .public-home > section:not(#home) { padding-block: 32px; }
+}
+.braf-back-to-top {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #1D6BE0;
+  color: #fff;
+  box-shadow: 0 3px 12px rgb(0 0 0 / .18);
+}
+.braf-back-to-top:hover { background: #1559bf; }
+.braf-back-to-top:focus-visible { outline: 3px solid #F59E0B; outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .braf-back-to-top { animation: public-soft-reveal 180ms ease-out; transition: background-color 150ms ease; }
+}
