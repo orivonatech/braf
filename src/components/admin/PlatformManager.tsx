@@ -1,4 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
+import ProgramManager from '@/components/admin/ProgramManager';
+import { PROGRAM_CATEGORIES } from '@/lib/programLinks';
+import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -56,6 +59,7 @@ function WebsiteEditor() {
   </form>;
 }
 function ProjectManager() {
+  const programSettings=useProgramSettings();
   const {user}=useAuth();
   const client = useQueryClient();
   const key = ['braf-admin-projects',user?.id];
@@ -92,7 +96,7 @@ function ProjectManager() {
       <h3 className="font-heading font-semibold text-lg">{editing?'Edit project':'Create project'}</h3>
       <div className="grid sm:grid-cols-2 gap-2 sm:gap-3">
         <label className="block text-sm font-medium">Project name<input required maxLength={160} className={fieldClass} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
-        <label className="block text-sm font-medium">Category<input required list="project-categories" maxLength={100} className={fieldClass} value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/><datalist id="project-categories"><option value={WEBSITE_DEVELOPMENT}/></datalist></label>
+        <label className="block text-sm font-medium">Category<input required list="project-categories" maxLength={100} className={fieldClass} value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/><datalist id="project-categories">{PROGRAM_CATEGORIES.map(c=><option key={c} value={c}>{programSettings.name(c)}</option>)}</datalist></label>
       </div>
       <button type="button" className={secondaryButton} onClick={()=>setForm({...form,category:WEBSITE_DEVELOPMENT})}>Website Development project</button>
       <label className="block text-sm font-medium">Website URL (optional)<input type="url" placeholder="https://example.com" maxLength={2048} className={fieldClass} value={form.website_url} onChange={e=>setForm({...form,website_url:e.target.value})}/></label>
@@ -155,12 +159,12 @@ function AssessmentManager() {
 }
 export default function PlatformManager() {
   const [params,setParams]=useSearchParams();
-  const section=params.get('section')==='projects'?'projects':params.get('section')==='assessments'?'assessments':'website';
+  const section=params.get('section')==='programs'?'programs':params.get('section')==='projects'?'projects':params.get('section')==='assessments'?'assessments':'website';
   const setSection=(value:string)=>setParams(previous=>{const next=new URLSearchParams(previous);next.set('section',value);return next;});
-  const tabs=[{id:'website',label:'Website',icon:Globe},{id:'projects',label:'Projects',icon:FolderKanban},{id:'assessments',label:'Assessments',icon:ClipboardCheck}] as const;
+  const tabs=[{id:'website',label:'Website',icon:Globe},{id:'programs',label:'Programs',icon:Globe},{id:'projects',label:'Projects',icon:FolderKanban},{id:'assessments',label:'Assessments',icon:ClipboardCheck}] as const;
   return <section className="space-y-3 min-w-0">
     <div><h2 className="font-heading font-bold text-lg">Platform management</h2><p className="text-sm text-muted-foreground">Manage public content, projects and member assessments.</p></div>
     <nav className="flex flex-wrap gap-1.5" aria-label="Platform management">{tabs.map(t=><button key={t.id} type="button" aria-pressed={section===t.id} onClick={()=>setSection(t.id)} className={secondaryButton+' inline-flex gap-2 items-center '+(section===t.id?'bg-accent text-accent-foreground':'')}><t.icon size={16}/>{t.label}</button>)}</nav>
-    {section==='website'?<WebsiteEditor/>:section==='projects'?<ProjectManager/>:<AssessmentManager/>}
+    {section==='website'?<WebsiteEditor/>:section==='programs'?<ProgramManager/>:section==='projects'?<ProjectManager/>:<AssessmentManager/>}
   </section>;
 }

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { ExternalLink, Code2 } from 'lucide-react';
-import { WEBSITE_DEVELOPMENT, safeProjectUrl } from '@/lib/projectPortfolio';
+import { safeProjectUrl } from '@/lib/projectPortfolio';
 
 export const projectQueryKey = ['braf-published-projects'] as const;
 type Project = { id:string; title:string; description:string; category:string; website_url:string|null };
@@ -31,12 +31,12 @@ function ProjectCards({projects}:{projects:Project[]}) {
     })}
   </div>;
 }
-export function WebsiteProjects() {
-  const query=usePublishedProjects(WEBSITE_DEVELOPMENT);
-  return <section aria-label="Website development projects" className="mb-5 lg:mb-6">
+export function ProgramProjects({category,name}:{category:string;name:string}) {
+  const query=usePublishedProjects(category);
+  return <section aria-label={name+" projects"} className="mb-5 lg:mb-6">
     <h3 className="font-heading font-bold text-xl text-foreground mb-1">Projects</h3>
-    <p className="text-sm text-muted-foreground mb-3">Explore websites developed through the Website Development program.</p>
-    {query.isLoading ? <p role="status" className="text-sm text-muted-foreground py-3">Loading projects…</p> : query.isError && !query.data ? <div role="alert" className="text-sm py-3">Unable to load projects. <button onClick={()=>query.refetch()} className="font-semibold underline">Retry</button></div> : !query.data?.length ? <div className="rounded-lg border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">Completed website projects will appear here once published.</div> : <ProjectCards projects={query.data}/>}
+    <p className="text-sm text-muted-foreground mb-3">Explore projects developed through {name}.</p>
+    {query.isLoading ? <p role="status" className="text-sm text-muted-foreground py-3">Loading projects…</p> : query.isError && !query.data ? <div role="alert" className="text-sm py-3">Unable to load projects. <button onClick={()=>query.refetch()} className="font-semibold underline">Retry</button></div> : !query.data?.length ? <div className="rounded-lg border border-dashed border-border bg-card p-4 text-sm text-muted-foreground">Completed projects will appear here once published.</div> : <ProjectCards projects={query.data}/>}
   </section>;
 }
 export default function ProjectsSection() {

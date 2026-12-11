@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { WebsiteProjects } from '@/components/landing/ProjectsSection';
-import { WEBSITE_DEVELOPMENT } from '@/lib/projectPortfolio';
+import { ProgramProjects } from '@/components/landing/ProjectsSection';
+import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
@@ -103,6 +103,7 @@ const categoryTimelines: Record<string, { duration: string; frequency: string; t
 };
 
 export default function Programs() {
+  const settings=useProgramSettings();
   const navigate=useNavigate();
   const [content, setContent] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -129,8 +130,9 @@ export default function Programs() {
   }, []);
 
   const filtered = activeCategory === 'all' ? content : content.filter(c => resolveProgramCategory(c.program_category) === activeCategory);
-  const activeInfo = activeCategory !== 'all' ? categoryDescriptions[activeCategory] : null;
-  const activeTimeline = activeCategory !== 'all' ? categoryTimelines[activeCategory] : null;
+  const configured=settings.find(activeCategory);
+  const activeInfo = configured ? {headline:configured.headline,body:configured.description} : categoryDescriptions[activeCategory];
+  const activeTimeline = configured ? (configured.duration && configured.frequency && configured.total_sessions ? {duration:configured.duration,frequency:configured.frequency,totalSessions:configured.total_sessions}:null) : categoryTimelines[activeCategory];
 
   return (
     <>
@@ -162,9 +164,9 @@ export default function Programs() {
               All Programs
             </button>
             {CATEGORIES.map(c => (
-              <button key={c} onClick={() => setActiveCategory(c)}
+              <button key={settings.name(c)} onClick={() => setActiveCategory(c)}
                 className={`shrink-0 snap-start whitespace-nowrap px-4 py-2 rounded-full text-sm font-heading font-semibold transition-colors ${activeCategory === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
-                {c}
+                {settings.name(c)}
               </button>
             ))}
           </div>
@@ -185,7 +187,7 @@ export default function Programs() {
                 {activeInfo.body}
               </p>
 
-              {(activeCategory === 'Website Development' || activeCategory === 'STEM') && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
+              {!activeTimeline && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
               {/* Program Timeline */}
               {activeTimeline && (
                 <div className="mt-5 flex flex-wrap gap-3">
@@ -223,7 +225,7 @@ export default function Programs() {
             </motion.div>
           )}
 
-          {activeCategory === WEBSITE_DEVELOPMENT && <WebsiteProjects/>}
+          {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
           {/* Content Grid */}
           {loading ? (
             <div className="flex justify-center py-6 lg:py-8">

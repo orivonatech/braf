@@ -560,3 +560,36 @@ ALTER TABLE public.program_content DROP CONSTRAINT program_content_program_categ
 ALTER TABLE public.projects ADD COLUMN website_url text CHECK (website_url IS NULL OR (length(website_url) <= 2048 AND website_url ~ '^https://[A-Za-z0-9][^[:space:]<>]*$'));
 GRANT SELECT(website_url) ON public.projects TO anon,authenticated;
 GRANT INSERT(website_url),UPDATE(website_url) ON public.projects TO authenticated;
+
+-- braf_editable_program_settings
+CREATE TABLE public.program_settings (
+ category text PRIMARY KEY CHECK(category IN ('STEM','Website Development','Digital Skills','Arts','Languages','Photography','Videography','Sports (Volleyball & Basketball)','Martial Arts (KungFu & Karate)','Business / Financial Literacy','Coaching & Refereeing')),
+ name text NOT NULL CHECK(length(btrim(name)) BETWEEN 1 AND 100),
+ headline text NOT NULL CHECK(length(btrim(headline)) BETWEEN 1 AND 160),
+ description text NOT NULL CHECK(length(btrim(description)) BETWEEN 1 AND 4000),
+ duration text CHECK(length(btrim(duration)) BETWEEN 1 AND 80),
+ frequency text CHECK(length(btrim(frequency)) BETWEEN 1 AND 80),
+ total_sessions text CHECK(length(btrim(total_sessions)) BETWEEN 1 AND 80),
+ updated_at timestamptz NOT NULL DEFAULT now(),
+ CHECK ((duration IS NULL AND frequency IS NULL AND total_sessions IS NULL) OR (duration IS NOT NULL AND frequency IS NOT NULL AND total_sessions IS NOT NULL))
+);
+ALTER TABLE public.program_settings ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.program_settings FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.program_settings TO anon,authenticated;
+GRANT UPDATE(name,headline,description,duration,frequency,total_sessions) ON public.program_settings TO authenticated;
+CREATE POLICY "Public reads program settings" ON public.program_settings FOR SELECT TO anon,authenticated USING (true);
+CREATE POLICY "Administrators edit program settings" ON public.program_settings FOR UPDATE TO authenticated USING ((SELECT braf_private.is_admin())) WITH CHECK ((SELECT braf_private.is_admin()));
+CREATE TRIGGER program_settings_updated BEFORE UPDATE ON public.program_settings FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+INSERT INTO public.program_settings(category,name,headline,description,duration,frequency,total_sessions) VALUES
+('STEM','STEM','Science, Technology, Engineering and Mathematics','Explore practical science and technology projects, including artificial intelligence, Internet of Things, engineering, and problem-solving for real-world needs.',NULL,NULL,NULL),
+('Website Development','Website Development','Build Modern, Responsive Websites','Explore website design and development through HTML, CSS, JavaScript, responsive layouts, accessibility, Git version control, hosting and deployment. Build practical portfolio projects and develop skills for freelance work and digital careers.',NULL,NULL,NULL),
+('Digital Skills','Digital Skills','Master the Tools of Tomorrow','From basic computer literacy and internet navigation to coding, web development, and online safety — our Digital Skills program equips youth with the competencies needed for Rwanda''s growing digital economy and the modern workplace.','12 Weeks','3 sessions / week','36 sessions'),
+('Arts','Arts','Unleash Your Creative Voice','Explore painting, drawing, sculpture, and mixed media while building a portfolio that opens doors to creative careers. Our Arts program nurtures self-expression, visual storytelling, and cultural appreciation in every participant.','10 Weeks','2 sessions / week','20 sessions'),
+('Languages','Languages','Speak the World','Strengthen your communication through English, French, Kinyarwanda, and public speaking training. Language fluency and confident expression unlock educational opportunities, employability, and global collaboration.','8 Weeks','2 sessions / week','16 sessions'),
+('Photography','Photography','Frame the Moment','Learn camera techniques, composition, lighting, and photo editing. From portraits to documentary work, develop the artistic eye and technical mastery to capture compelling images and build a professional photography practice.','10 Weeks','2 sessions / week','20 sessions'),
+('Videography','Videography','Tell Stories That Move','Dive into filmmaking, video editing, and content creation. Master scripting, shooting, and post-production to produce powerful stories for documentaries, social media, and professional productions.','12 Weeks','2 sessions / week','24 sessions'),
+('Sports (Volleyball & Basketball)','Sports (Volleyball & Basketball)','Excel on the Court','Train in volleyball and basketball to develop athletic excellence, teamwork, and sportsmanship. Compete in structured leagues and tournaments while building discipline, resilience, and leadership that transcends the game.','16 Weeks','3 sessions / week','48 sessions'),
+('Martial Arts (KungFu & Karate)','Martial Arts (KungFu & Karate)','Strength Through Discipline','Cultivate self-defense skills, physical fitness, and mental focus through KungFu and Karate. Our martial arts programs build confidence, respect, and resilience — shaping disciplined young leaders on and off the mat.','16 Weeks','3 sessions / week','48 sessions'),
+('Business / Financial Literacy','Business / Financial Literacy','Build Your Future','Learn entrepreneurship, budgeting, business planning, and financial management. Gain practical skills to launch ventures, manage money wisely, and contribute to Rwanda''s economic growth as a capable young entrepreneur.','8 Weeks','2 sessions / week','16 sessions'),
+('Coaching & Refereeing','Coaching & Refereeing','Lead the Next Generation','Develop leadership, officiating expertise, mentorship abilities, and sports management skills. Train to guide teams, manage fair competitions, and inspire the next wave of athletes in your community.','10 Weeks','2 sessions / week','20 sessions');
+ALTER TABLE public.program_content DROP CONSTRAINT program_content_program_category_check, ADD CONSTRAINT program_content_program_category_check CHECK (program_category IN ('STEM','Website Development','Digital Skills','Arts','Languages','Photography','Videography','Sports (Volleyball & Basketball)','Martial Arts (KungFu & Karate)','Business / Financial Literacy','Coaching & Refereeing','Arts & Design','Sports & Athletics','Business'));

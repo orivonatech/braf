@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Linkedin, Instagram, Youtube, MapPin, Mail, Phone, ArrowUpRight } from 'lucide-react';
 import brafLogo from '@/assets/braf-logo.png';
 import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
+import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { programLink } from '@/lib/programLinks';
 
 function WhatsAppIcon({ size = 20 }: { size?: number }) {
@@ -36,6 +37,7 @@ const linkClass = 'inline-flex min-h-7 items-center rounded-sm text-slate-300 ho
 const headingClass = 'font-heading font-semibold mb-2 text-sm text-white';
 
 export default function Footer() {
+  const settings=useProgramSettings();
   const { data = defaultSiteSettings } = useSiteSettings();
   const phone = data.contact_phone.replace(/[^+\d]/g, '');
   return (
@@ -67,7 +69,7 @@ export default function Footer() {
           <nav aria-label="Footer programs">
             <h2 className={headingClass}>Programs</h2>
             <ul className="text-sm font-body">
-              {programs.map(p => <li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{p.label}</Link></li>)}
+              {programs.map(p => <li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{settings.find(p.category)?.name??p.label}</Link></li>)}
               <li><Link to="/programs" className={linkClass+' gap-1'}>All programs <ArrowUpRight size={13} aria-hidden="true"/></Link></li>
             </ul>
           </nav>

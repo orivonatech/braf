@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { WebsiteProjects } from '@/components/landing/ProjectsSection';
-import { WEBSITE_DEVELOPMENT } from '@/lib/projectPortfolio';
+import { ProgramProjects } from '@/components/landing/ProjectsSection';
+import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
@@ -99,6 +99,7 @@ const categoryTimelines: Record<string, { duration: string; frequency: string; t
 };
 
 export default function ProgramsSection() {
+  const settings=useProgramSettings();
   const [content, setContent] = useState<ContentItem[]>([]);
   const [activeCategory, setActiveCategory] = useState<string>(CATEGORIES[0]);
 
@@ -117,8 +118,9 @@ export default function ProgramsSection() {
 
   const filtered = content.filter(c => resolveProgramCategory(c.program_category) === activeCategory);
   const categoryCounts = CATEGORIES.map(c => ({ name: c, count: content.filter(i => resolveProgramCategory(i.program_category) === c).length }));
-  const activeInfo = categoryDescriptions[activeCategory];
-  const activeTimeline = categoryTimelines[activeCategory];
+  const configured=settings.find(activeCategory);
+  const activeInfo = configured ? {headline:configured.headline,body:configured.description} : categoryDescriptions[activeCategory];
+  const activeTimeline = configured ? (configured.duration && configured.frequency && configured.total_sessions ? {duration:configured.duration,frequency:configured.frequency,totalSessions:configured.total_sessions}:null) : categoryTimelines[activeCategory];
 
   return (
     <section id="programs" className="public-section bg-background">
@@ -134,7 +136,7 @@ export default function ProgramsSection() {
         <div className="flex flex-wrap justify-center gap-2 mb-5 lg:mb-6">
           {CATEGORIES.map(c => (
             <button
-              key={c}
+              key={settings.name(c)}
               onClick={() => setActiveCategory(c)}
               className={`px-4 py-2 rounded-full text-sm font-heading font-semibold transition-all ${
                 activeCategory === c
@@ -143,7 +145,7 @@ export default function ProgramsSection() {
               }`}
               style={activeCategory === c ? { backgroundColor: categoryColors[c] } : {}}
             >
-              {c}
+              {settings.name(c)}
               {categoryCounts.find(cc => cc.name === c)?.count ? (
                 <span className="ml-1.5 opacity-70">({categoryCounts.find(cc => cc.name === c)?.count})</span>
               ) : null}
@@ -168,7 +170,7 @@ export default function ProgramsSection() {
               {activeInfo.body}
             </p>
 
-            {(activeCategory === 'Website Development' || activeCategory === 'STEM') && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
+            {!activeTimeline && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
               {/* Program Timeline */}
             {activeTimeline && (
               <div className="mt-3 flex flex-wrap gap-2">
@@ -206,7 +208,7 @@ export default function ProgramsSection() {
           </motion.div>
         )}
 
-        {activeCategory === WEBSITE_DEVELOPMENT && <WebsiteProjects/>}
+        {<ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
         {/* Content Preview */}
         {filtered.length === 0 ? (
           <div className="text-center py-6 lg:py-8">

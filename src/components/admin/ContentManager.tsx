@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
+import { Pencil, Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
-const PROGRAM_CATEGORIES = ['Digital Skills', 'Website Development', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM'] as const;
+import { PROGRAM_CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
+import { useProgramSettings } from '@/hooks/useProgramSettings';
 const FILE_TYPES = ['video', 'image', 'gif', 'sticker'] as const;
 
 type ProgramCategory = typeof PROGRAM_CATEGORIES[number];
@@ -33,6 +34,9 @@ const fileTypeIcons: Record<FileType, React.ElementType> = {
 
 export default function ContentManager() {
   const { user } = useAuth();
+  const settings=useProgramSettings();
+  const [editing,setEditing]=useState<ContentItem|null>(null);
+  const saveLock=useRef(false);
   const [content, setContent] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -81,21 +85,24 @@ export default function ContentManager() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !user) return;
+    if ((!file && !editing) || !user || saveLock.current) return;
+    if(editing && fileType!==editing.file_type && !file){toast.error('Select a new file when changing file type.');return;}
+    saveLock.current=true;
 
     setUploading(true);
     try {
-      const fileUrl = await uploadFile(file, fileType === 'video' ? 'videos' : 'images');
+      const fileUrl = file ? await uploadFile(file, fileType === 'video' ? 'videos' : 'images') : editing?.file_url;
       if (!fileUrl) return;
 
-      let thumbnailUrl: string | null = null;
+      let thumbnailUrl: string | null = editing?.thumbnail_url ?? null;
       if (thumbnail) {
         thumbnailUrl = await uploadFile(thumbnail, 'thumbnails');
+        if(!thumbnailUrl)return;
       }
 
       const tagsArray = tags.split(',').map(t => t.trim()).filter(Boolean);
 
-      const { error } = await supabase.from('program_content').insert({
+      const values={
         title,
         description: description || null,
         program_category: category,
@@ -105,22 +112,24 @@ export default function ContentManager() {
         tags: tagsArray,
         publish_date: publishDate,
         published,
-        created_by: user.id,
-      });
+      };
+      const {data,error}=editing?await supabase.from('program_content').update(values).eq('id',editing.id).select('*').single():await supabase.from('program_content').insert({...values,created_by:user.id}).select('*').single();
 
-      if (error) {
-        toast.error(`Failed to save: ${error.message}`);
+      if (error || !data) {
+        toast.error('Unable to save content. Please try again.');
       } else {
         toast.success(published ? 'Content published successfully.' : 'Draft saved. Publish it to make it visible on the website.');
+        setContent(prev=>editing?prev.map(item=>item.id===editing.id?data:item):[data,...prev]);
         resetForm();
-        fetchContent();
       }
     } finally {
+      saveLock.current=false;
       setUploading(false);
     }
   };
 
   const resetForm = () => {
+    setEditing(null);
     setTitle('');
     setDescription('');
     setCategory('Digital Skills');
@@ -154,7 +163,15 @@ export default function ContentManager() {
     }
   };
 
-  const filtered = filter === 'all' ? content : content.filter(c => c.program_category === filter);
+  const startEdit=(item:ContentItem)=>{
+    setEditing(item);setTitle(item.title);setDescription(item.description??'');
+    const cat=resolveProgramCategory(item.program_category);
+    setCategory(cat==='all'?'Digital Skills':cat);
+    setFileType(item.file_type as FileType);setTags((item.tags??[]).join(', '));
+    setPublishDate((item.publish_date??new Date().toISOString()).slice(0,16));
+    setPublished(!!item.published);setFile(null);setThumbnail(null);setShowForm(true);
+  };
+  const filtered = filter === 'all' ? content : content.filter(c => resolveProgramCategory(c.program_category) === filter);
 
   const acceptTypes = fileType === 'video'
     ? 'video/mp4'
@@ -164,7 +181,7 @@ export default function ContentManager() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading font-bold text-foreground text-lg">Program Content</h3>
-        <button onClick={() => setShowForm(!showForm)} className="btn-accent text-sm flex items-center gap-2">
+        <button disabled={uploading} onClick={() => showForm?resetForm():setShowForm(true)} className="btn-accent text-sm flex items-center gap-2">
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? 'Cancel' : 'Add Content'}
         </button>
@@ -172,7 +189,9 @@ export default function ContentManager() {
 
       {/* Add Form */}
       {showForm && (
-        <form onSubmit={handleSubmit} className="braf-card p-3 sm:p-4 space-y-3">
+        <form key={editing?.id??"new"} onSubmit={handleSubmit} className="braf-card p-3 sm:p-4 space-y-3">
+          <h4 className="font-semibold">{editing?"Edit content":"Add content"}</h4>
+          <fieldset disabled={uploading} className="space-y-3">
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Title *</label>
@@ -183,7 +202,7 @@ export default function ContentManager() {
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Program *</label>
               <select value={category} onChange={e => setCategory(e.target.value as ProgramCategory)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
-                {PROGRAM_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                {PROGRAM_CATEGORIES.map(c => <option key={c} value={c}>{settings.name(c)}</option>)}
               </select>
             </div>
           </div>
@@ -211,8 +230,8 @@ export default function ContentManager() {
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-heading font-semibold text-foreground mb-1">File *</label>
-              <input type="file" required accept={acceptTypes} onChange={e => setFile(e.target.files?.[0] || null)}
+              <label className="block text-sm font-heading font-semibold text-foreground mb-1">{editing?'Replace file (optional)':'File *'}</label>
+              <input type="file" required={!editing || fileType!==editing.file_type} accept={acceptTypes} onChange={e => setFile(e.target.files?.[0] || null)}
                 className="w-full min-w-0 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-1.5 file:text-sm file:text-accent file:font-semibold" />
             </div>
             <div>
@@ -235,10 +254,11 @@ export default function ContentManager() {
             </div>
           </div>
 
-          <button type="submit" disabled={uploading || !file} className="btn-accent flex items-center gap-2">
+          <button type="submit" disabled={uploading || (!file && !editing)} className="btn-accent flex items-center gap-2">
             <Upload size={14} />
-            {uploading ? 'Uploading...' : 'Upload & Save'}
+            {uploading ? 'Saving...' : editing?'Save changes':'Upload & Save'}
           </button>
+          </fieldset>
         </form>
       )}
 
@@ -251,7 +271,7 @@ export default function ContentManager() {
         {PROGRAM_CATEGORIES.map(c => (
           <button key={c} onClick={() => setFilter(c)}
             className={`px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition-colors ${filter === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
-            {c}
+            {settings.name(c)}
           </button>
         ))}
       </div>
@@ -287,7 +307,7 @@ export default function ContentManager() {
                 </div>
                 <div className="p-3">
                   <h4 className="font-heading font-semibold text-foreground text-sm truncate">{item.title}</h4>
-                  <p className="text-xs text-muted-foreground mt-1">{item.program_category}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{settings.name(resolveProgramCategory(item.program_category)==='all'?item.program_category:resolveProgramCategory(item.program_category))}</p>
                   {item.tags && item.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {item.tags.slice(0, 3).map(tag => (
@@ -296,10 +316,11 @@ export default function ContentManager() {
                     </div>
                   )}
                   <div className="flex items-center gap-2 mt-2">
-                    <button onClick={() => togglePublish(item.id, item.published)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.published ? "Unpublish" : "Publish"} title={item.published ? 'Unpublish' : 'Publish'}>
+                    <button type="button" disabled={showForm||uploading} onClick={()=>startEdit(item)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground" aria-label="Edit content" title="Edit"><Pencil size={14}/></button>
+                    <button disabled={uploading||!!editing} onClick={() => togglePublish(item.id, item.published)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-foreground transition-colors" aria-label={item.published ? "Unpublish" : "Publish"} title={item.published ? 'Unpublish' : 'Publish'}>
                       {item.published ? <EyeOff size={14} /> : <Eye size={14} />}
                     </button>
-                    <button onClick={() => deleteItem(item.id)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete" title="Delete">
+                    <button disabled={uploading||!!editing} onClick={() => deleteItem(item.id)} className="inline-flex items-center justify-center min-h-10 min-w-10 text-muted-foreground hover:text-destructive transition-colors" aria-label="Delete" title="Delete">
                       <Trash2 size={14} />
                     </button>
                   </div>

@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      program_settings: {
+        Row: { category: string; name: string; headline: string; description: string; duration: string | null; frequency: string | null; total_sessions: string | null; updated_at: string }
+        Insert: { category: string; name: string; headline: string; description: string; duration?: string | null; frequency?: string | null; total_sessions?: string | null }
+        Update: { name?: string; headline?: string; description?: string; duration?: string | null; frequency?: string | null; total_sessions?: string | null }
+        Relationships: []
+      }
       site_settings: {
         Row: { id: number; hero_title: string; hero_description: string; contact_location: string; contact_email: string; contact_phone: string; updated_at: string }
         Insert: { id?: number; hero_title: string; hero_description: string; contact_location: string; contact_email: string; contact_phone: string; updated_at?: string }
