@@ -200,3 +200,8 @@ section[id], footer[id] { scroll-margin-top: 4.5rem; }
 :root { --brand-chrome: #111827; }
 .brand-chrome { background-color: var(--brand-chrome); color: #fff; }
 .brand-chrome a:focus-visible, .brand-chrome button:focus-visible { outline: 2px solid #F59E0B; outline-offset: 3px; }
+
+@keyframes hero-reveal {
+ from { opacity: 0.65; transform: translateY(5px); }
+ to { opacity: 1; transform: translateY(0); }
+}
