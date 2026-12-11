@@ -267,3 +267,20 @@ html.braf-public-scroll .brand-chrome .container { max-width: 1280px; }
 @media (prefers-reduced-motion: no-preference) {
   .braf-back-to-top { animation: public-soft-reveal 180ms ease-out; transition: background-color 150ms ease; }
 }
+
+
+/* Keep a full-height native range interaction area with a slimmer, consistent track. */
+.braf-assessment-range { appearance: none; -webkit-appearance: none; background: transparent; margin: 0; }
+.braf-assessment-range::-webkit-slider-runnable-track {
+ height: 6px; border-radius: 999px;
+ background: linear-gradient(to right, hsl(var(--accent)) 0%, hsl(var(--accent)) var(--rating), hsl(var(--border)) var(--rating), hsl(var(--border)) 100%);
+}
+.braf-assessment-range::-webkit-slider-thumb {
+ -webkit-appearance: none; appearance: none; width: 17px; height: 17px; margin-top: -5.5px;
+ border-radius: 50%; background: hsl(var(--accent)); border: 1px solid hsl(var(--accent-foreground) / .2);
+}
+.braf-assessment-range::-moz-range-track { height: 6px; border-radius: 999px; background: hsl(var(--border)); }
+.braf-assessment-range::-moz-range-progress { height: 6px; border-radius: 999px; background: hsl(var(--accent)); }
+.braf-assessment-range::-moz-range-thumb { width: 17px; height: 17px; border-radius: 50%; background: hsl(var(--accent)); border: 1px solid hsl(var(--accent-foreground) / .2); }
+.braf-assessment-range:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 4px; }
+.braf-assessment-range:disabled { opacity: .6; cursor: not-allowed; }

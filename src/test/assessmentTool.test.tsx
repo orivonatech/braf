@@ -7,6 +7,7 @@ describe('public preliminary assessment',()=>{
  it('labels all sliders and updates the weighted score without signing in',()=>{
   render(<MemoryRouter><AssessmentTool/></MemoryRouter>);
   expect(screen.getAllByRole('slider')).toHaveLength(4);
+  expect(screen.getByRole('slider',{name:'Skill level'})).toHaveClass('braf-assessment-range');
   expect(screen.getByRole('status')).toHaveTextContent('50 out of 100');
   fireEvent.change(screen.getByRole('slider',{name:'Skill level'}),{target:{value:'100'}});
   expect(screen.getByRole('status')).toHaveTextContent('65 out of 100');
