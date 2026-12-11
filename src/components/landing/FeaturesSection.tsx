@@ -1,20 +1,40 @@
-import { Target, Lightbulb, HandHeart, BookOpen } from 'lucide-react';
-const objectives=[
- {icon:Target,title:'Talent identification',desc:'Help young people identify interests, strengths and areas for improvement.'},
- {icon:BookOpen,title:'Practical development',desc:'Encourage structured learning, hands-on practice and responsible use of technology.'},
- {icon:Lightbulb,title:'Innovation and opportunity',desc:'Promote problem-solving, creativity, entrepreneurship and preparation for future work.'},
- {icon:HandHeart,title:'Responsible growth',desc:'Support inclusive learning, continuous improvement and honest evidence of achievement.'}
+import { Target, Eye, Lightbulb, ShieldCheck, Award, Users } from 'lucide-react';
+
+const values=[
+ {icon:Lightbulb,title:'Innovation'},
+ {icon:ShieldCheck,title:'Integrity'},
+ {icon:Award,title:'Excellence'},
+ {icon:Users,title:'Inclusion'}
 ];
+
 export default function FeaturesSection(){
- return <section id="features" className="py-6 sm:py-8 bg-card border-y border-border scroll-mt-16">
-  <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-   <header className="max-w-3xl space-y-2"><h2 className="font-heading font-bold text-xl sm:text-2xl">About BRAF Ltd</h2><p className="text-sm leading-relaxed text-muted-foreground">BRAF Ltd is a youth talent development initiative in Rwanda focused on identifying potential, developing practical skills and preparing young people for opportunities in work, business and creative fields.</p></header>
-   <div className="grid sm:grid-cols-2 gap-3">
-    <section className="rounded-lg border border-border bg-background p-4"><h3 className="font-heading font-semibold mb-2">Our mission</h3><p className="text-sm leading-relaxed text-muted-foreground">To help young people discover their abilities and develop useful skills through assessment, learning and practical experience.</p></section>
-    <section className="rounded-lg border border-border bg-background p-4"><h3 className="font-heading font-semibold mb-2">Our vision</h3><p className="text-sm leading-relaxed text-muted-foreground">A Rwanda where young people can recognize their potential, grow their capabilities and contribute meaningfully to their communities and the economy.</p></section>
+ return <section id="features" aria-labelledby="about-braf-heading" className="py-6 sm:py-8 lg:py-10 bg-card border-y border-border scroll-mt-16">
+  <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-6">
+   <header className="max-w-3xl mx-auto text-center space-y-2">
+    <p className="text-xs uppercase tracking-widest font-semibold text-amber-700">Who we are</p>
+    <h2 id="about-braf-heading" className="font-heading font-bold text-xl sm:text-3xl text-foreground">About BRAF Ltd</h2>
+    <p className="text-sm sm:text-base leading-relaxed text-muted-foreground">Discovering potential, developing practical skills and preparing Rwanda's youth for future opportunities.</p>
+   </header>
+   <div className="grid sm:grid-cols-2 gap-3 sm:gap-4 items-stretch">
+    <section aria-labelledby="mission-heading" className="rounded-xl bg-[#111827] text-white p-4 sm:p-6 flex flex-col items-start gap-3 min-w-0">
+     <div className="w-11 h-11 rounded-lg bg-[#F59E0B] text-[#111827] grid place-items-center"><Target size={25} aria-hidden="true"/></div>
+     <h3 id="mission-heading" className="font-heading font-bold text-lg sm:text-xl text-white">Our Mission</h3>
+     <span aria-hidden="true" className="h-0.5 w-10 rounded-full bg-[#F59E0B]"/>
+     <p className="text-sm sm:text-base leading-relaxed text-white">To empower young people to discover, develop and apply their talents through quality learning, practical experience and meaningful opportunities.</p>
+    </section>
+    <section aria-labelledby="vision-heading" className="rounded-xl border border-amber-200 bg-[#FFF7E6] text-[#111827] p-4 sm:p-6 flex flex-col items-start gap-3 min-w-0">
+     <div className="w-11 h-11 rounded-lg bg-[#111827] text-[#FBBF24] grid place-items-center"><Eye size={25} aria-hidden="true"/></div>
+     <h3 id="vision-heading" className="font-heading font-bold text-lg sm:text-xl text-[#111827]">Our Vision</h3>
+     <span aria-hidden="true" className="h-0.5 w-10 rounded-full bg-[#F59E0B]"/>
+     <p className="text-sm sm:text-base leading-relaxed text-[#1F2937]">A future where every young person can unlock their potential, become innovative and contribute meaningfully to Rwanda's social and economic development.</p>
+    </section>
    </div>
-   <h3 className="font-heading font-semibold text-base">Our focus areas</h3>
-   <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">{objectives.map(o=><section key={o.title} className="space-y-1.5 p-3 border rounded-lg bg-background"><o.icon size={20} className="text-primary" aria-hidden="true"/><h4 className="text-sm font-semibold">{o.title}</h4><p className="text-sm leading-relaxed text-muted-foreground">{o.desc}</p></section>)}</div>
+   <div className="border-t border-border pt-4">
+    <h3 className="font-heading font-semibold text-base text-center text-foreground mb-4">Our Core Values</h3>
+    <ul className="grid grid-cols-2 sm:grid-cols-4 gap-x-3 gap-y-4 max-w-3xl mx-auto">
+     {values.map(item=><li key={item.title} className="flex flex-col items-center text-center gap-2 min-w-0"><item.icon size={26} className="text-amber-700" aria-hidden="true"/><span className="text-sm font-semibold text-foreground">{item.title}</span></li>)}
+    </ul>
+   </div>
   </div>
  </section>;
 }

@@ -1,0 +1,3 @@
+# About BRAF design
+
+Implements the approved public design proposal: centered introduction, equal-height Mission and Vision panels on wider screens, navy and warm cream backgrounds, meaningful icons and a compact row of four core values. Panels stack on mobile. Existing #features anchor, homepage position immediately before Our Community, and shared reduced-motion-aware reveal remain unchanged. The proposed mission, vision and values replace the old focus-area cards. These organizational statements require management confirmation as official wording. No database, access or private workspace changes. Browser visual verification remains required.
