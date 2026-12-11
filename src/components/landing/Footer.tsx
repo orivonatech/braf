@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import brafLogo from '@/assets/braf-logo.png';
+import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
 
 export default function Footer() {
+  const { data = defaultSiteSettings } = useSiteSettings();
   return (
     <footer id="footer" className="bg-foreground text-primary-foreground pt-16 pb-8">
       <div className="container mx-auto px-4">
@@ -45,9 +47,9 @@ export default function Footer() {
           <div>
             <h4 className="font-heading font-semibold mb-3 text-sm">Contact</h4>
             <ul className="space-y-2 text-sm text-primary-foreground/60 font-body">
-              <li>Kigali, Rwanda</li>
-              <li>info@brafltd.rw</li>
-              <li>+250 787 390 252</li>
+              <li>{data.contact_location}</li>
+              <li>{data.contact_email}</li>
+              <li>{data.contact_phone}</li>
             </ul>
           </div>
         </div>
