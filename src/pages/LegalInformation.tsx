@@ -12,7 +12,7 @@ export default function LegalInformation({ kind }: { kind: 'privacy' | 'terms' }
   const [optOut,setOptOut]=useState(()=>{try{return localStorage.getItem(visitorOptOutKey)==='1';}catch{return true;}});
   function toggleTracking(){try{if(optOut)localStorage.removeItem(visitorOptOutKey);else{localStorage.setItem(visitorOptOutKey,'1');localStorage.removeItem(visitorStorageKey);}setOptOut(!optOut);}catch{/* Storage unavailable. */}}
   return <>
-    <main className="min-h-[60vh] bg-background">
+    <main className="public-motion public-page-entry min-h-[60vh] bg-background">
       <article className="max-w-3xl mx-auto px-4 py-10 sm:py-14 space-y-5 text-foreground">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/>Back to home</Link>
         <h1 className="font-heading text-3xl font-bold">{privacy?'Privacy Policy':'Terms of Service'}</h1>

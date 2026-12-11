@@ -47,7 +47,7 @@ export default function ProgramArticle(){
       {(!item||query.isError)&&<meta name="robots" content="noindex"/>}
     </Helmet>
     <Navbar/>
-    <main className="flex-1 w-full pt-20 pb-10 sm:pt-24 sm:pb-14">
+    <main className="public-motion public-page-entry flex-1 w-full pt-20 pb-10 sm:pt-24 sm:pb-14">
       <div className="max-w-[800px] mx-auto px-4 sm:px-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-6">
           <Link to="/programs" className="hover:underline">Programs</Link>

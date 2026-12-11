@@ -51,7 +51,7 @@ export default function Programs() {
         <meta property="og:url" content="https://braf.vercel.app/programs" />
       </Helmet>
       <Navbar />
-      <main className="bg-background pt-16 program-catalog">
+      <main className="public-motion public-page-entry bg-background pt-16 program-catalog">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5">
           <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1">Explore our {CATEGORIES.length} talent development programs.</p></header>
           <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 lg:gap-4 items-start">

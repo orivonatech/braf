@@ -210,3 +210,29 @@ section[id], footer[id] { scroll-margin-top: 4.5rem; }
 }
 
 @keyframes hero-image-reveal { from { opacity: .6; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }
+
+
+/* Public marketing motion only. Content is always visible before an observer fires. */
+@media (prefers-reduced-motion: no-preference) {
+  .public-section-reveal { animation: public-soft-reveal 480ms ease-out; }
+  .public-page-entry { animation: public-soft-reveal 240ms ease-out; }
+  .hero-photo-enter { animation: hero-crossfade 850ms ease-out both, hero-gentle-zoom 5s ease-out both; }
+  .public-motion a:not([aria-disabled="true"]), .public-motion button:not(:disabled) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform, filter;
+    transition-duration: 180ms;
+    transition-timing-function: ease-out;
+  }
+  .public-motion .btn-accent:active, .public-motion .bg-accent:active { transform: translateY(1px); }
+  .public-motion a svg { transition: transform 180ms ease-out; }
+  @media (hover: hover) {
+    .public-motion a.group:hover svg:last-child { transform: translateX(2px); }
+    .public-motion article:has(>a.group):hover { border-color: hsl(var(--primary) / .4); transition: border-color 180ms ease-out; }
+  }
+}
+@keyframes public-soft-reveal { from { opacity: .72; } to { opacity: 1; } }
+@keyframes hero-crossfade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes hero-gentle-zoom { from { transform: scale(1); } to { transform: scale(1.025); } }
+@media (prefers-reduced-motion: reduce) {
+  .public-motion a, .public-motion button { transition: none; }
+  .public-motion .btn-accent:hover { transform: none; }
+}

@@ -19,7 +19,7 @@ export default function TrainingModule(){
  const back=category==='all'?'/programs':programLink(category);
  useEffect(()=>{window.scrollTo(0,0);},[id]);
  return <div className="min-h-screen flex flex-col bg-background"><Navbar/><Helmet><title>{module?module.title+' | BRAF Ltd':'Training module | BRAF Ltd'}</title>{module&&<link rel="canonical" href={'https://braf.vercel.app'+modulePath(module.id)}/>}</Helmet>
- <main className="flex-1 w-full max-w-[900px] mx-auto px-4 sm:px-6 pt-20 pb-10">
+ <main className="public-motion public-page-entry flex-1 w-full max-w-[900px] mx-auto px-4 sm:px-6 pt-20 pb-10">
   <Link to={back} className="inline-flex items-center gap-2 text-sm text-primary font-medium mb-4"><ArrowLeft size={16}/>Back to {module?.category??'programs'}</Link>
   {!valid?<p>Module unavailable.</p>:query.isLoading?<p role="status">Loading module…</p>:query.isError?<p role="alert">Unable to load module. <button onClick={()=>query.refetch()} className="underline">Retry</button></p>:!module?<p>This module is unavailable or unpublished.</p>:<article className="space-y-5">
    <header className="border-b border-border pb-4"><p className="text-sm font-semibold text-primary mb-2">{module.category} · Module {module.position}</p><h1 className="text-2xl sm:text-3xl font-heading font-bold">{module.title}</h1><p className="mt-2 text-sm text-muted-foreground">{module.sessions} training {module.sessions===1?'session':'sessions'}</p></header>

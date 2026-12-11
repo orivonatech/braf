@@ -13,6 +13,18 @@ describe('homepage highlights',()=>{
   expect(screen.queryByRole('button',{name:'Previous slide'})).not.toBeInTheDocument();
   expect(screen.getByRole('button',{name:'Pause slideshow'})).toBeInTheDocument();
  });
+ it('retains the outgoing photo underneath the next photo for a crossfade',()=>{
+  vi.useFakeTimers();
+  const {container}=render(<MemoryRouter><HeroSection/></MemoryRouter>);
+  expect(container.querySelectorAll('[data-hero-image]')).toHaveLength(1);
+  act(()=>vi.advanceTimersByTime(5000));
+  expect(container.querySelectorAll('[data-hero-image]')).toHaveLength(2);
+  const incoming=container.querySelector('[data-hero-image="active"]')!;
+  expect(incoming).toHaveClass('opacity-0');
+  fireEvent.load(incoming);
+  expect(incoming).toHaveClass('hero-photo-enter');
+  expect(container.querySelector('[data-hero-image="previous"]')).toBeInTheDocument();
+ });
  it('loops continuously, and retains a compact pause control',()=>{
   vi.useFakeTimers();
   render(<MemoryRouter><HeroSection/></MemoryRouter>);

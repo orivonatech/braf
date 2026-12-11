@@ -18,7 +18,8 @@ export default function HeroSection(){
   {image:presentation,kicker:'Creativity and innovation',title:'Turn ideas into practical projects',description:'Explore website development, STEM, arts and other areas of talent development. Discover published projects and learning opportunities.',action:'Discover programs',to:'/programs',position:'center'},
   {image:students,kicker:'Discover your potential',title:'Find your next step',description:'Reflect on your strengths and areas for development with the free preliminary talent assessment. No account is required.',action:'Try free assessment',to:'/#assessment',position:'center'}
  ];
- const [active,setActive]=useState(0);
+ const [{active,previous},setSlideFrame]=useState<{active:number;previous:number|null}>({active:0,previous:null});
+ const [loaded,setLoaded]=useState<number[]>([]);
  const [playing,setPlaying]=useState(()=>typeof window!=='undefined'&&!window.matchMedia(motionQuery).matches);
  const [contentFocused,setContentFocused]=useState(false);
  const [visible,setVisible]=useState(()=>typeof document!=='undefined'&&!document.hidden);
@@ -32,7 +33,7 @@ export default function HeroSection(){
  },[]);
  useEffect(()=>{
   if(!playing||contentFocused||!visible)return;
-  const timer=window.setTimeout(()=>setActive(i=>nextSlide(i,1,slides.length)),interval);
+  const timer=window.setTimeout(()=>setSlideFrame(frame=>({active:nextSlide(frame.active,1,slides.length),previous:frame.active})),interval);
   return()=>window.clearTimeout(timer);
  },[active,playing,contentFocused,visible,slides.length]);
  useEffect(()=>{
@@ -43,11 +44,14 @@ export default function HeroSection(){
  const slide=slides[active];
  return <section id="home" aria-label="BRAF highlights" aria-roledescription="carousel" className="relative overflow-hidden bg-slate-900 text-white scroll-mt-16">
   <div className="absolute inset-0" aria-hidden="true">
-   <img key={slide.image} src={slide.image} alt="" fetchPriority={active===0?'high':'auto'} style={{objectPosition:slide.position}} className="w-full h-full object-cover motion-safe:animate-[hero-image-reveal_800ms_ease-out]"/>
-   <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/75 to-slate-900/20"/>
-   <div className="absolute inset-0 bg-slate-950/20 sm:hidden"/>
+   {(previous===null?[active]:[previous,active]).map(index=>{
+    const isActive=index===active,ready=loaded.includes(index);
+    return <img key={slides[index].image} src={slides[index].image} alt="" data-hero-image={isActive?'active':'previous'} fetchPriority={previous===null?'high':'auto'} onLoad={()=>setLoaded(items=>items.includes(index)?items:[...items,index])} style={{objectPosition:slides[index].position,zIndex:isActive?1:0}} className={'absolute inset-0 w-full h-full object-cover '+(isActive&&previous!==null?(ready?'hero-photo-enter':'opacity-0'):'')}/>;
+   })}
+   <div className="absolute inset-0 z-[2] bg-gradient-to-r from-slate-950/95 via-slate-900/75 to-slate-900/20"/>
+   <div className="absolute inset-0 z-[2] bg-slate-950/20 sm:hidden"/>
   </div>
-  <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-10">
+  <div className="container relative z-10 mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 lg:pt-32 pb-8 sm:pb-10">
    <div className="grid items-center min-h-[340px] sm:min-h-[390px] lg:min-h-[440px]">
     <div key={active} role="group" aria-roledescription="slide" aria-label={(active+1)+' of '+slides.length} aria-live={playing?'off':'polite'} onFocusCapture={()=>setContentFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setContentFocused(false);}} className="max-w-3xl space-y-4 motion-safe:animate-[hero-reveal_450ms_ease-out]">
      <p className="text-sm font-semibold text-amber-300">{slide.kicker}</p>

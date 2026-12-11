@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from '@/components/landing/Navbar';
 import HeroSection from '@/components/landing/HeroSection';
+import PublicReveal from '@/components/landing/PublicReveal';
 import ImpactSection from '@/components/landing/ImpactSection';
 import SolutionSection from '@/components/landing/SolutionSection';
 import AssessmentSection from '@/components/landing/AssessmentSection';
@@ -23,16 +24,16 @@ const Index = () => {
   return (
   <>
     <Navbar />
-    <main id="main-content">
+    <main id="main-content" className="public-motion">
       <HeroSection />
-      <ProgramsSection />
+      <PublicReveal><ProgramsSection /></PublicReveal>
       <ImpactSection/>
-      <SolutionSection />
-      <AssessmentSection />
-      <ProjectsSection />
-      <FeaturesSection />
+      <PublicReveal><SolutionSection /></PublicReveal>
+      <PublicReveal><AssessmentSection /></PublicReveal>
+      <PublicReveal><ProjectsSection /></PublicReveal>
+      <PublicReveal><FeaturesSection /></PublicReveal>
       <CommunitySection />
-      <CTASection />
+      <PublicReveal><CTASection /></PublicReveal>
     </main>
     <Footer />
   </>
