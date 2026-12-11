@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { WebsiteProjects } from '@/components/landing/ProjectsSection';
+import { WEBSITE_DEVELOPMENT } from '@/lib/projectPortfolio';
 import { Helmet } from 'react-helmet-async';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
@@ -215,6 +217,7 @@ export default function Programs() {
             </motion.div>
           )}
 
+          {activeCategory === WEBSITE_DEVELOPMENT && <WebsiteProjects/>}
           {/* Content Grid */}
           {loading ? (
             <div className="flex justify-center py-6 lg:py-8">

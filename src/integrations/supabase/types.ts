@@ -21,9 +21,9 @@ export type Database = {
         Relationships: []
       }
       projects: {
-        Row: { id: string; title: string; description: string; category: string; status: 'draft' | 'published' | 'archived'; created_at: string; updated_at: string; created_by: string | null }
-        Insert: { title: string; description: string; category: string; status?: 'draft' | 'published' | 'archived' }
-        Update: { title?: string; description?: string; category?: string; status?: 'draft' | 'published' | 'archived' }
+        Row: { id: string; title: string; description: string; category: string; website_url: string | null; status: 'draft' | 'published' | 'archived'; created_at: string; updated_at: string; created_by: string | null }
+        Insert: { title: string; description: string; category: string; website_url?: string | null; status?: 'draft' | 'published' | 'archived' }
+        Update: { title?: string; description?: string; category?: string; website_url?: string | null; status?: 'draft' | 'published' | 'archived' }
         Relationships: []
       }
       assessments: {

@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { WebsiteProjects } from '@/components/landing/ProjectsSection';
+import { WEBSITE_DEVELOPMENT } from '@/lib/projectPortfolio';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
@@ -199,6 +201,7 @@ export default function ProgramsSection() {
           </motion.div>
         )}
 
+        {activeCategory === WEBSITE_DEVELOPMENT && <WebsiteProjects/>}
         {/* Content Preview */}
         {filtered.length === 0 ? (
           <div className="text-center py-6 lg:py-8">

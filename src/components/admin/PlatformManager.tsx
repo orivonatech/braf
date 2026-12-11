@@ -6,14 +6,16 @@ import { toast } from 'sonner';
 import { Save, Plus, Pencil, Globe, FolderKanban, ClipboardCheck } from 'lucide-react';
 import { useSiteSettings, siteQueryKey, SITE_FIELDS, type SiteFields } from '@/hooks/useSiteSettings';
 import { projectQueryKey } from '@/components/landing/ProjectsSection';
+import { safeProjectUrl, WEBSITE_DEVELOPMENT } from '@/lib/projectPortfolio';
+import { useAuth } from '@/hooks/useAuth';
 import { calculateTIS, getTier } from '@/lib/tis';
 
 const fieldClass = 'w-full min-w-0 rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent';
 const panelClass = 'braf-card p-3 sm:p-4 space-y-3';
 const secondaryButton = 'rounded-lg border border-border px-3 py-2 min-h-10 sm:min-h-9 text-sm font-semibold hover:bg-muted/10 disabled:opacity-50';
-type Project = Pick<Tables<'projects'>,'id'|'title'|'description'|'category'|'status'|'created_at'|'updated_at'>;
-const projectFields = 'id,title,description,category,status,created_at,updated_at' as const;
-const emptyProject = { title: '', description: '', category: '', status: 'draft' as Project['status'] };
+type Project = Pick<Tables<'projects'>,'id'|'title'|'description'|'category'|'website_url'|'status'|'created_at'|'updated_at'>;
+const projectFields = 'id,title,description,category,website_url,status,created_at,updated_at' as const;
+const emptyProject = { title: '', description: '', category: '', website_url: '', status: 'draft' as Project['status'] };
 const scoreLabels = ['Potential','Skill level','Consistency','Market value'] as const;
 
 function WebsiteEditor() {
@@ -53,8 +55,9 @@ function WebsiteEditor() {
   </form>;
 }
 function ProjectManager() {
+  const {user}=useAuth();
   const client = useQueryClient();
-  const key = ['braf-admin-projects'];
+  const key = ['braf-admin-projects',user?.id];
   const projects = useQuery({queryKey:key,queryFn:async()=>{
     const {data,error}=await supabase.from('projects').select(projectFields).order('created_at',{ascending:false}).limit(200);
     if(error) throw error;
@@ -68,8 +71,10 @@ function ProjectManager() {
   async function save(e:React.FormEvent) {
     e.preventDefault();
     if(lock.current) return;
+    const website_url=safeProjectUrl(form.website_url);
+    if(form.website_url.trim() && !website_url){toast.error('Enter a valid HTTPS website URL without credentials.');return;}
     lock.current=true;setSaving(true);
-    const values={title:form.title.trim(),description:form.description.trim(),category:form.category.trim(),status:form.status};
+    const values={title:form.title.trim(),description:form.description.trim(),category:form.category.trim(),website_url,status:form.status};
     try {
       const {data,error}=editing
         ? await supabase.from('projects').update(values).eq('id',editing).select('id').single()
@@ -86,8 +91,10 @@ function ProjectManager() {
       <h3 className="font-heading font-semibold text-lg">{editing?'Edit project':'Create project'}</h3>
       <div className="grid sm:grid-cols-2 gap-2 sm:gap-3">
         <label className="block text-sm font-medium">Project name<input required maxLength={160} className={fieldClass} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
-        <label className="block text-sm font-medium">Category<input required maxLength={100} className={fieldClass} value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/></label>
+        <label className="block text-sm font-medium">Category<input required list="project-categories" maxLength={100} className={fieldClass} value={form.category} onChange={e=>setForm({...form,category:e.target.value})}/><datalist id="project-categories"><option value={WEBSITE_DEVELOPMENT}/></datalist></label>
       </div>
+      <button type="button" className={secondaryButton} onClick={()=>setForm({...form,category:WEBSITE_DEVELOPMENT})}>Website Development project</button>
+      <label className="block text-sm font-medium">Website URL (optional)<input type="url" placeholder="https://example.com" maxLength={2048} className={fieldClass} value={form.website_url} onChange={e=>setForm({...form,website_url:e.target.value})}/></label>
       <label className="block text-sm font-medium">Description<textarea required maxLength={2000} rows={3} className={fieldClass} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
       <label className="block text-sm font-medium">Status<select className={fieldClass} value={form.status} onChange={e=>setForm({...form,status:e.target.value as Project['status']})}><option value="draft">Draft — private</option><option value="published">Published — public</option><option value="archived">Archived — private</option></select></label>
       <div className="flex flex-wrap gap-2"><button type="submit" className="btn-accent inline-flex gap-2 items-center disabled:opacity-50" disabled={saving}><Plus size={16}/>{saving?'Saving…':editing?'Save project':'Create project'}</button>{editing && <button type="button" className={secondaryButton} onClick={reset} disabled={saving}>Cancel</button>}</div>
@@ -95,7 +102,7 @@ function ProjectManager() {
     <section className={panelClass}><h3 className="font-heading font-semibold">Projects</h3>
       {projects.isLoading?<p role="status">Loading projects…</p>:projects.isError?<p role="alert">Unable to load projects. <button onClick={()=>projects.refetch()} className={secondaryButton}>Retry</button></p>:!projects.data?.length?<p className="text-sm text-muted-foreground">No projects yet.</p>:projects.data.map(p=><div key={p.id} className="flex items-start gap-3 justify-between border-b border-border pb-3 last:border-0">
         <div className="min-w-0"><p className="font-medium break-words">{p.title}</p><p className="text-sm text-muted-foreground break-words">{p.category} · {p.status}</p></div>
-        <button type="button" className={secondaryButton+' inline-flex gap-1 items-center shrink-0'} disabled={saving} onClick={()=>{setEditing(p.id);setForm({title:p.title,description:p.description,category:p.category,status:p.status});}}><Pencil size={14}/>Edit</button>
+        <button type="button" className={secondaryButton+' inline-flex gap-1 items-center shrink-0'} disabled={saving} onClick={()=>{setEditing(p.id);setForm({title:p.title,description:p.description,category:p.category,website_url:p.website_url??'',status:p.status});}}><Pencil size={14}/>Edit</button>
       </div>)}
     </section>
   </div>;

@@ -555,3 +555,8 @@ CREATE INDEX projects_created_by_idx ON public.projects(created_by);
 
 -- braf_website_development_program: allow a dedicated Website Development content category.
 ALTER TABLE public.program_content DROP CONSTRAINT program_content_program_category_check, ADD CONSTRAINT program_content_program_category_check CHECK (program_category IN ('Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM', 'Website Development'));
+
+-- braf_project_website_url
+ALTER TABLE public.projects ADD COLUMN website_url text CHECK (website_url IS NULL OR (length(website_url) <= 2048 AND website_url ~ '^https://[A-Za-z0-9][^[:space:]<>]*$'));
+GRANT SELECT(website_url) ON public.projects TO anon,authenticated;
+GRANT INSERT(website_url),UPDATE(website_url) ON public.projects TO authenticated;
