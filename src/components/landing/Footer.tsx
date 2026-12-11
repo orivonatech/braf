@@ -36,7 +36,7 @@ const programs = [
   { label: 'Sports & Athletics', category: 'Sports (Volleyball & Basketball)' },
   { label: 'Business', category: 'Business / Financial Literacy' },
 ] as const;
-const linkClass = 'inline-flex min-h-7 items-center rounded-sm text-slate-300 hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors';
+const linkClass = 'inline-flex min-h-7 items-center rounded-sm text-white hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors';
 const headingClass = 'font-heading font-semibold mb-2 text-sm text-white';
 
 export default function Footer() {
@@ -52,7 +52,7 @@ export default function Footer() {
               <img src={brafLogo} alt="" className="h-11 w-11 shrink-0 rounded-md object-contain bg-white/95 p-0.5" />
               <span className="font-heading text-lg font-bold"><span className="text-accent">B</span>RAF Ltd</span>
             </Link>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-slate-300 font-body">Helping young people in Rwanda discover their abilities, build practical skills and prepare for future opportunities.</p>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-white font-body">Helping young people in Rwanda discover their abilities, build practical skills and prepare for future opportunities.</p>
             <nav aria-label="Social media" className="flex flex-wrap gap-1 mt-2 -ml-1">
               {socialLinks.map(({ label, href, icon: Icon, brand }) => (
                 <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label + ' (opens in a new tab)'} title={label} className="h-11 w-11 shrink-0 inline-flex items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-[#111827] group">
@@ -78,14 +78,14 @@ export default function Footer() {
           </nav>
           <div className="min-w-0">
             <h2 className={headingClass}>Contact</h2>
-            <address className="not-italic space-y-1 text-sm text-slate-300 font-body">
+            <address className="not-italic space-y-1 text-sm text-white font-body">
               <div className="flex items-start gap-2 min-h-7 py-1"><MapPin size={16} className="shrink-0 text-accent mt-0.5" aria-hidden="true"/><span className="break-words min-w-0">{data.contact_location}</span></div>
               <a href={'mailto:'+data.contact_email} className={linkClass+' gap-2 !items-start py-1 max-w-full'}><Mail size={16} className="shrink-0 text-accent mt-0.5" aria-hidden="true"/><span className="break-all">{data.contact_email}</span></a>
               <div><a href={'tel:'+phone} className={linkClass+' gap-2 !items-start py-1'}><Phone size={16} className="shrink-0 text-accent mt-0.5" aria-hidden="true"/><span className="break-words">{data.contact_phone}</span></a></div>
             </address>
           </div>
         </div>
-        <div className="border-t border-white/15 pt-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs text-slate-300 font-body">
+        <div className="border-t border-white/15 pt-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs text-white font-body">
           <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p>
           <nav aria-label="Legal information" className="flex flex-wrap gap-4">
             <Link to="/privacy" className={linkClass}>Privacy Policy</Link>

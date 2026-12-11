@@ -41,7 +41,7 @@ export default function Navbar() {
 
         <div className="hidden lg:flex items-center gap-3 xl:gap-4">
           {navLinks.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={l.href==='/programs'&&location.pathname.startsWith('/programs')?'page':undefined} className={'text-sm font-body hover:text-accent transition-colors '+(l.href==='/programs'&&location.pathname.startsWith('/programs')?'text-accent font-semibold':'text-slate-200')}>
+            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={l.href==='/programs'&&location.pathname.startsWith('/programs')?'page':undefined} className={'text-sm font-body hover:text-accent transition-colors '+(l.href==='/programs'&&location.pathname.startsWith('/programs')?'text-accent font-semibold':'text-white')}>
               {l.label}
             </button>
           ))}
@@ -64,7 +64,7 @@ export default function Navbar() {
           >
             <div className="container mx-auto flex flex-col gap-2 px-4 sm:px-6 lg:px-8 py-3">
               {navLinks.map(l => (
-                <button key={l.label} onClick={() => scrollTo(l.href)} className="min-h-10 text-sm font-body text-slate-200 hover:text-accent text-left">
+                <button key={l.label} onClick={() => scrollTo(l.href)} className="min-h-10 text-sm font-body text-white hover:text-accent text-left">
                   {l.label}
                 </button>
               ))}

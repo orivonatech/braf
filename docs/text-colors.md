@@ -1,0 +1,3 @@
+# Shared text contrast
+
+Light surfaces now use near-black navy headings/explicit foreground, dark charcoal body text, and dark slate secondary text. Updated the shared muted surface to a light neutral so its dark labels stay readable on selected/hovered controls. Dark theme uses light body and secondary text. Navigation, slideshow, footer and dashboard dark header keep white text; certificate caption uses darker slate. Accent orange, primary links, status colors, borders, existing background, fonts and layout otherwise retained. Contrast tests cover standard light and dark theme surfaces and orange button text (4.5:1 minimum); not a full accessibility certification. No database or feature changes. Real-browser visual review remains outstanding.

@@ -203,16 +203,16 @@ export default function Dashboard() {
           <div className="contents">
             {isAdmin && (
               <div className="flex order-last w-full md:order-none md:w-auto min-w-0 overflow-x-auto gap-1 pb-0.5" role="group" aria-label="Administrator sections">
-                <button onClick={() => setActiveTab('overview')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}>Overview</button>
-                <button onClick={() => setActiveTab('users')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}><Users size={12} /> Members</button>
-                <button onClick={() => setActiveTab('content')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}><Shield size={12} /> Content</button>
-                <button onClick={() => setActiveTab('platform')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}>Platform</button>
+                <button onClick={() => setActiveTab('overview')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}>Overview</button>
+                <button onClick={() => setActiveTab('users')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}><Users size={12} /> Members</button>
+                <button onClick={() => setActiveTab('content')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}><Shield size={12} /> Content</button>
+                <button onClick={() => setActiveTab('platform')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}>Platform</button>
               </div>
             )}
             {!isAdmin&&<div className="flex gap-1 order-last w-full md:order-none md:w-auto" aria-label="Participant sections"><button onClick={()=>setActiveTab('overview')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='overview'?'bg-accent text-accent-foreground':'text-white')}>Overview</button><button onClick={()=>setActiveTab('learning')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='learning'?'bg-accent text-accent-foreground':'text-white')}>My learning</button></div>}
             <span className="text-xs sm:text-sm font-body text-white truncate max-w-[35vw] sm:max-w-[13rem] ml-auto md:ml-0">{isAdmin ? "Administrator" : profile?.full_name}</span>
             {tier && <span className="text-xs px-2 py-0.5 rounded-full font-heading" style={{ backgroundColor: `${tier.color}30`, color: "#F8FAFC" }}>{tier.label}</span>}
-            <button onClick={signOut} aria-label="Sign out" title="Sign out" className="inline-flex items-center justify-center min-w-10 min-h-10 text-slate-200 hover:text-accent transition-colors"><LogOut size={18} /></button>
+            <button onClick={signOut} aria-label="Sign out" title="Sign out" className="inline-flex items-center justify-center min-w-10 min-h-10 text-white hover:text-accent transition-colors"><LogOut size={18} /></button>
           </div>
         </div>
       </nav>

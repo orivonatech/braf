@@ -53,7 +53,7 @@ export default function HeroSection(){
     <div key={active} role="group" aria-roledescription="slide" aria-label={(active+1)+' of '+slides.length} aria-live={playing?'off':'polite'} className="max-w-3xl space-y-4 motion-safe:animate-[hero-reveal_450ms_ease-out]">
      <p className="text-sm font-semibold text-amber-300">{slide.kicker}</p>
      <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight break-words">{slide.title}</h1>
-     <p className="text-base sm:text-lg leading-relaxed text-slate-100 max-w-2xl break-words">{slide.description}</p>
+     <p className="text-base sm:text-lg leading-relaxed text-white max-w-2xl break-words">{slide.description}</p>
      <div className="flex flex-wrap gap-2 pt-2">
       <Link to={slide.to} className="inline-flex items-center gap-2 bg-accent text-accent-foreground font-semibold rounded-md px-4 min-h-11 hover:opacity-90">{slide.action}<ArrowRight size={17}/></Link>
       {active===0&&<Link to="/#assessment" className="inline-flex items-center rounded-md border border-white/50 px-4 min-h-11 font-semibold hover:bg-white/10">Try free assessment</Link>}
@@ -63,7 +63,7 @@ export default function HeroSection(){
    <div className="flex items-center justify-between gap-2 pt-4 mt-3 border-t border-white/20">
     <div className="flex items-center gap-1" aria-label="Choose highlight">{slides.map((s,i)=><button type="button" key={s.kicker} aria-label={'Show slide '+(i+1)+': '+s.kicker} aria-current={active===i?'true':undefined} onClick={()=>select(i)} className="min-w-9 min-h-10 flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><span aria-hidden="true" className={'h-1.5 rounded-full '+(active===i?'w-7 bg-accent':'w-2 bg-white/65')}/></button>)}</div>
     <div className="flex items-center gap-1">
-     <span className="text-xs text-slate-200 tabular-nums mr-1">{active+1} / {slides.length}</span>
+     <span className="text-xs text-white tabular-nums mr-1">{active+1} / {slides.length}</span>
      <button type="button" aria-label={playing?'Pause slideshow':'Play slideshow'} onClick={()=>setPlaying(v=>!v)} className="w-10 h-10 rounded-md border border-white/35 hover:bg-white/10 flex items-center justify-center">{playing?<Pause size={17}/>:<Play size={17}/>}</button>
      <button type="button" aria-label="Previous slide" onClick={()=>select(nextSlide(active,-1,slides.length))} className="w-10 h-10 rounded-md border border-white/35 hover:bg-white/10 flex items-center justify-center"><ChevronLeft size={20}/></button>
      <button type="button" aria-label="Next slide" onClick={()=>select(nextSlide(active,1,slides.length))} className="w-10 h-10 rounded-md border border-white/35 hover:bg-white/10 flex items-center justify-center"><ChevronRight size={20}/></button>
