@@ -10,7 +10,7 @@ export default function ProgramOverview({category,settings}:{category:string;set
  if(!info)return null;
  return <section className="rounded-lg border border-border bg-card p-4 space-y-2 min-w-0" aria-label={settings.name(category)+' overview'}>
   <header className="space-y-1"><h2 className="font-heading font-bold text-lg sm:text-xl text-foreground break-words">{settings.name(category)}</h2>{category!=='Digital Skills'&&info.headline!==settings.name(category)&&<p className="text-sm font-semibold text-foreground break-words">{info.headline}</p>}</header>
-  <p className="text-sm leading-relaxed text-muted-foreground max-w-3xl whitespace-pre-line break-words public-prose">{info.body}</p>
+  <p className="text-sm leading-relaxed text-black dark:text-foreground max-w-3xl whitespace-pre-line break-words public-prose">{info.body}</p>
   {timeline?<div className="flex flex-wrap gap-x-3 gap-y-2 border-t border-border pt-2.5 text-sm text-muted-foreground">
    <span className="inline-flex items-center gap-1.5"><Calendar size={15} className="shrink-0" aria-hidden="true"/>{timeline.duration}</span>
    <span className="inline-flex items-center gap-1.5"><Clock size={15} className="shrink-0" aria-hidden="true"/>{timeline.frequency}</span>

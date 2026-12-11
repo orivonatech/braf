@@ -38,7 +38,7 @@ export default function StemProjectCard({item,heading='h4'}:{item:StemItem;headi
     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary"><span className="h-0.5 w-6 bg-accent" aria-hidden="true"/>STEM innovation</div>
     <Heading className="font-heading font-bold text-xl sm:text-2xl tracking-tight text-foreground break-words">{title}</Heading>
     {subtitle&&<p className="font-medium text-sm sm:text-base text-foreground leading-snug">{subtitle}</p>}
-    {summary&&<p className="border-t border-border pt-3 text-sm sm:text-[15px] leading-relaxed text-muted-foreground public-prose">{summary}</p>}
+    {summary&&<p className="border-t border-border pt-3 text-sm sm:text-[15px] leading-relaxed text-black dark:text-foreground public-prose">{summary}</p>}
    </div>
    {!!images.length&&<ProjectGallery key={JSON.stringify(images)} title={title} images={images}/>}
   </div>
