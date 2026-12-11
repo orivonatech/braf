@@ -14,6 +14,8 @@ export type Database = {
   }
   public: {
     Tables: {
+      website_visit_events: {Row:{visit_day:string;visit_token:string};Insert:{visit_token:string};Update:never;Relationships:[]}
+      website_visit_totals: {Row:{id:number;total_visits:number;latest_day:string;daily_visits:number};Insert:never;Update:never;Relationships:[]}
       training_topic_progress: {
         Row: {user_id:string;module_id:string;topic_key:string;completed_at:string}
         Insert: {user_id?:string;module_id:string;topic_key:string}

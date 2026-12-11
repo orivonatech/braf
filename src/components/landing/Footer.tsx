@@ -1,3 +1,4 @@
+import WebsiteVisitCounter from '@/components/landing/WebsiteVisitCounter';
 import { Link } from 'react-router-dom';
 import { Linkedin, Instagram, Youtube, MapPin, Mail, Phone, ArrowUpRight } from 'lucide-react';
 import brafLogo from '@/assets/braf-logo.png';
@@ -86,7 +87,7 @@ export default function Footer() {
           </div>
         </div>
         <div className="border-t border-white/15 pt-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2 text-xs text-white font-body">
-          <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p><WebsiteVisitCounter/>
           <nav aria-label="Legal information" className="flex flex-wrap gap-4">
             <Link to="/privacy" className={linkClass}>Privacy Policy</Link>
             <Link to="/terms" className={linkClass}>Terms of Service</Link>

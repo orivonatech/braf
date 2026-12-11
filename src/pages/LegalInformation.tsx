@@ -1,3 +1,5 @@
+import {useState} from 'react';
+import {visitorOptOutKey,visitorStorageKey} from '@/lib/websiteVisits';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
@@ -7,6 +9,8 @@ import Footer from '@/components/landing/Footer';
 export default function LegalInformation({ kind }: { kind: 'privacy' | 'terms' }) {
   const { data = defaultSiteSettings } = useSiteSettings();
   const privacy = kind === 'privacy';
+  const [optOut,setOptOut]=useState(()=>{try{return localStorage.getItem(visitorOptOutKey)==='1';}catch{return true;}});
+  function toggleTracking(){try{if(optOut)localStorage.removeItem(visitorOptOutKey);else{localStorage.setItem(visitorOptOutKey,'1');localStorage.removeItem(visitorStorageKey);}setOptOut(!optOut);}catch{/* Storage unavailable. */}}
   return <>
     <main className="min-h-[60vh] bg-background">
       <article className="max-w-3xl mx-auto px-4 py-10 sm:py-14 space-y-5 text-foreground">
@@ -16,6 +20,7 @@ export default function LegalInformation({ kind }: { kind: 'privacy' | 'terms' }
         {privacy ? <>
           <section className="space-y-2"><h2 className="font-heading text-xl font-semibold">Information requested by the platform</h2><p className="leading-relaxed text-muted-foreground">The registration form asks for your name, age, education, location, talent interests, email and password. Gender and phone number may also be provided. Talent assessment scores and account approval status are stored in your member profile and assessment records.</p></section>
           <section className="space-y-2"><h2 className="font-heading text-xl font-semibold">Account and assessment information</h2><p className="leading-relaxed text-muted-foreground">The platform uses member information for registration, account approval and talent assessment. Authorized administrators can manage registrations and view assessment records. The website links to external social platforms, which have their own privacy practices.</p></section>
+          <section className="space-y-2"><h2 className="font-heading text-xl font-semibold">Website visit measurement</h2><p className="leading-relaxed text-muted-foreground">BRAF records approximate public website visits using a random browser token that changes daily (Rwanda time). This counter does not store names, account identifiers, IP address fields or page histories. Only aggregated counts are displayed. Browser privacy signals are respected. You can turn off this measurement in your current browser; previously counted visits remain in the totals.</p><button type="button" onClick={toggleTracking} className="border rounded-md px-3 py-2 text-sm font-semibold">{optOut?"Enable visit measurement":"Disable visit measurement"}</button></section>
           <section className="space-y-2"><h2 className="font-heading text-xl font-semibold">Privacy questions</h2><p className="leading-relaxed text-muted-foreground">Contact BRAF Ltd for details about handling personal information, including questions from young participants and their parents or guardians.</p></section>
         </> : <>
           <section className="space-y-2"><h2 className="font-heading text-xl font-semibold">Platform purpose</h2><p className="leading-relaxed text-muted-foreground">BRAF Ltd provides youth talent assessment, development information, programs and member accounts. Registration currently accepts ages 15–35; access to the member dashboard is subject to account approval.</p></section>

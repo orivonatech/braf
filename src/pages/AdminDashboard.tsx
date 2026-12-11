@@ -14,6 +14,7 @@ import TrainingSubmissionManager from '@/components/admin/TrainingSubmissionMana
 import EnrollmentManager from '@/components/admin/EnrollmentManager';
 import FinanceRegister from '@/components/admin/FinanceRegister';
 import CertificateRegister from '@/components/admin/CertificateRegister';
+import WebsiteVisitCounter from '@/components/landing/WebsiteVisitCounter';
 const icons=[LayoutDashboard,Globe,GraduationCap,Users,Wallet,Award,ClipboardCheck];
 function Overview(){
  const {user}=useAuth();
@@ -28,7 +29,7 @@ function Overview(){
   return rows.map(row=>row.count??0);
  },retry:false,staleTime:0,gcTime:0});
  const items=[{label:'Accounts awaiting approval',section:'users',icon:Users},{label:'Enrollment requests',section:'enrollments',icon:GraduationCap},{label:'Assignments awaiting review',section:'submissions',icon:ClipboardCheck},{label:'Active certificates',section:'certificates',icon:Award}];
- return <section className="space-y-4"><h2 className="text-xl font-heading font-bold">Administration overview</h2>{q.isError&&<p role="alert" className="text-sm">Unable to load overview counts. <button onClick={()=>q.refetch()} className="underline">Retry</button></p>}<div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">{items.map((item,i)=><Link to={adminPath(item.section)} key={item.section} className="rounded-lg border bg-card p-4 space-y-2 hover:border-primary"><item.icon size={20}/><p className="text-2xl font-bold tabular-nums">{q.isSuccess?q.data[i]:'—'}</p><p className="text-sm text-muted-foreground">{item.label}</p></Link>)}</div><div className="rounded-lg border bg-card p-4"><h3 className="font-semibold mb-2">Manage BRAF</h3><p className="text-sm text-muted-foreground">Use the sections above to update the public website, manage training, review members and payments, and issue completion certificates.</p></div></section>;
+ return <section className="space-y-4"><h2 className="text-xl font-heading font-bold">Administration overview</h2>{q.isError&&<p role="alert" className="text-sm">Unable to load overview counts. <button onClick={()=>q.refetch()} className="underline">Retry</button></p>}<div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">{items.map((item,i)=><Link to={adminPath(item.section)} key={item.section} className="rounded-lg border bg-card p-4 space-y-2 hover:border-primary"><item.icon size={20}/><p className="text-2xl font-bold tabular-nums">{q.isSuccess?q.data[i]:'—'}</p><p className="text-sm text-muted-foreground">{item.label}</p></Link>)}</div><WebsiteVisitCounter admin/><div className="rounded-lg border bg-card p-4"><h3 className="font-semibold mb-2">Manage BRAF</h3><p className="text-sm text-muted-foreground">Use the sections above to update the public website, manage training, review members and payments, and issue completion certificates.</p></div></section>;
 }
 export default function AdminDashboard(){
  const {signOut}=useAuth(),[params]=useSearchParams();

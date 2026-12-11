@@ -208,3 +208,5 @@ section[id], footer[id] { scroll-margin-top: 4.5rem; }
  from { opacity: 0.65; transform: translateY(5px); }
  to { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes hero-image-reveal { from { opacity: .6; transform: scale(1.015); } to { opacity: 1; transform: scale(1); } }

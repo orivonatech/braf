@@ -8,6 +8,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import WorkspaceRoute from "@/components/WorkspaceRoute";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Index from "./pages/Index";
+import WebsiteVisitTracker from "@/components/WebsiteVisitTracker";
 
 
 
@@ -37,6 +38,7 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <AuthProvider>
+          <WebsiteVisitTracker/>
           <Suspense fallback={<div role="status" className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>}>
           <Routes>
             <Route path="/" element={<Index />} />
