@@ -230,9 +230,12 @@ export default function Programs() {
               <p className="text-muted-foreground font-body">No content available yet. Check back soon!</p>
             </div>
           ) : (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <section aria-label="Program articles" className="space-y-3">
+              <h2 className="font-heading text-xl font-semibold text-foreground">{activeCategory==="all"?"Latest Articles":settings.name(activeCategory)+" Articles"}</h2>
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
               {filtered.map(item=><ProgramContentCard key={item.id} item={item} categoryName={settings.name(resolveProgramCategory(item.program_category)==='all'?item.program_category:resolveProgramCategory(item.program_category))}/>)}
-            </div>
+              </div>
+            </section>
           )}
         </div>
       </div>
