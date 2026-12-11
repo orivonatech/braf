@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useArticleCatalog } from '@/hooks/useArticleCatalog';
 import { ARTICLE_PAGE_SIZE, articlePage } from '@/lib/articleCatalog';
+import EnrollNow from '@/components/landing/EnrollNow';
 import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
@@ -160,12 +161,12 @@ export default function Programs() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
-              className="braf-card p-4 md:p-5 mb-4"
+              className={activeCategory==='Digital Skills'?'rounded-lg border border-border bg-card p-4 mb-4':'braf-card p-4 md:p-5 mb-4'}
             >
               <h2 className="text-xl md:text-2xl font-heading font-bold text-foreground mb-3">
-                {activeInfo.headline}
+                {activeCategory==='Digital Skills'?settings.name(activeCategory):activeInfo.headline}
               </h2>
-              <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
+              <p className="text-sm text-muted-foreground font-body leading-relaxed max-w-3xl">
                 {activeInfo.body}
               </p>
 
@@ -194,7 +195,7 @@ export default function Programs() {
                 </div>
               )}
 
-              <button
+              {activeCategory==='Digital Skills'?<EnrollNow/>:(<button
                 onClick={() => {
                   localStorage.setItem('braf_selected_program', activeCategory);
                   navigate('/#assessment');
@@ -203,7 +204,8 @@ export default function Programs() {
               >
                 <ClipboardCheck size={16} />
                 Start Assessment for this Program
-              </button>
+              </button>)}
+
             </motion.div>
           )}
 

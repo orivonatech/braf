@@ -39,9 +39,9 @@ export type Database = {
         Relationships: []
       }
       training_enrollments: {
-        Row: {user_id:string;category:string;status:'pending'|'approved'|'rejected'|'revoked';requested_at:string;updated_at:string}
+        Row: {user_id:string;category:string;status:'pending'|'approved'|'rejected'|'revoked';requested_at:string;updated_at:string;fee_rwf:number;payment_instructions:string|null;payment_reference:string|null;payment_verified_at:string|null;payment_verified_by:string|null}
         Insert: {category:string}
-        Update: {status:'approved'|'rejected'|'revoked'}
+        Update: {status:'approved'|'rejected'|'revoked';payment_reference?:string}
         Relationships: []
       }
       training_module_catalog: {
@@ -69,9 +69,9 @@ export type Database = {
         Relationships: []
       }
       program_settings: {
-        Row: { category: string; name: string; headline: string; description: string; duration: string | null; frequency: string | null; total_sessions: string | null; updated_at: string }
-        Insert: { category: string; name: string; headline: string; description: string; duration?: string | null; frequency?: string | null; total_sessions?: string | null }
-        Update: { name?: string; headline?: string; description?: string; duration?: string | null; frequency?: string | null; total_sessions?: string | null }
+        Row: { category: string; name: string; headline: string; description: string; duration: string | null; frequency: string | null; total_sessions: string | null; fee_rwf:number; payment_instructions:string|null; updated_at: string }
+        Insert: { category: string; name: string; headline: string; description: string; duration?: string | null; frequency?: string | null; total_sessions?: string | null; fee_rwf?:number; payment_instructions?:string|null }
+        Update: { name?: string; headline?: string; description?: string; duration?: string | null; frequency?: string | null; total_sessions?: string | null; fee_rwf?:number; payment_instructions?:string|null }
         Relationships: []
       }
       site_settings: {

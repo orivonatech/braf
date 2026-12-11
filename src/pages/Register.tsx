@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { resolveProgramCategory } from '@/lib/programLinks';
-import { useNavigate, Link } from 'react-router-dom';
+import {digitalEnrollmentPath,digitalEnrollmentParam} from '@/lib/enrollmentPricing';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 
@@ -12,9 +13,11 @@ export default function Register() {
   const settings=useProgramSettings();
   const interestLabel=(cat:string)=>{const key=resolveProgramCategory(cat);return key==='all'?cat:settings.name(key);};
   const navigate = useNavigate();
+  const [params]=useSearchParams();
+  const enrolling=params.get('enroll')==='digital-skills';
   const [form, setForm] = useState({
     full_name: '', age: '', gender: '', education_level: '', location: '',
-    talent_categories: [] as string[], email: '', phone: '', password: '',
+    talent_categories: (enrolling?['Digital Skills']:[]) as string[], email: '', phone: '', password: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -89,10 +92,10 @@ export default function Register() {
     setLoading(false);
 
     if (authData.session) {
-      navigate('/dashboard');
+      navigate(enrolling?digitalEnrollmentPath:'/dashboard');
     } else {
       setServerError('');
-      navigate('/login?registered=1');
+      navigate('/login?registered=1'+(enrolling?'&'+digitalEnrollmentParam:''));
     }
   };
 
@@ -207,7 +210,7 @@ export default function Register() {
         </form>
 
         <p className="text-center text-sm text-muted-foreground mt-4 font-body">
-          Already have an account? <Link to="/login" className="text-secondary hover:underline">Sign in</Link>
+          Already have an account? <Link to={enrolling?"/login?"+digitalEnrollmentParam:"/login"} className="text-secondary hover:underline">Sign in</Link>
         </p>
       </motion.div>
     </div>

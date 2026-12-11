@@ -1,3 +1,4 @@
+import {digitalEnrollmentPath,digitalEnrollmentParam} from '@/lib/enrollmentPricing';
 import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,6 +7,7 @@ import { motion } from 'framer-motion';
 export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const enrolling=searchParams.get('enroll')==='digital-skills';
   const justRegistered = searchParams.get('registered') === '1';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,7 +25,7 @@ export default function Login() {
       setLoading(false);
       return;
     }
-    navigate('/dashboard');
+    navigate(enrolling?digitalEnrollmentPath:'/dashboard');
   };
 
   const inputClass = 'w-full px-4 py-2.5 rounded-lg border border-border font-body text-sm bg-card text-foreground outline-none focus:ring-2 focus:ring-accent';
@@ -58,7 +60,7 @@ export default function Login() {
         </form>
 
         <p className="text-center text-sm text-muted-foreground mt-4 font-body">
-          Don't have an account? <Link to="/register" className="text-secondary hover:underline">Sign up</Link>
+          Don't have an account? <Link to={enrolling?"/register?"+digitalEnrollmentParam:"/register"} className="text-secondary hover:underline">Sign up</Link>
         </p>
       </motion.div>
     </div>

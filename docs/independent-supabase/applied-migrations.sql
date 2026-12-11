@@ -1381,3 +1381,37 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION braf_private.stamp_certificate_revocation() FROM PUBLIC,anon,authenticated;
 CREATE TRIGGER stamp_certificate_revocation BEFORE UPDATE ON public.training_certificates FOR EACH ROW EXECUTE FUNCTION braf_private.stamp_certificate_revocation();
+
+-- braf_program_enrollment_fees
+ALTER TABLE public.program_settings ADD COLUMN fee_rwf integer NOT NULL DEFAULT 0 CHECK(fee_rwf BETWEEN 0 AND 100000000), ADD COLUMN payment_instructions text CHECK(payment_instructions IS NULL OR length(btrim(payment_instructions)) BETWEEN 1 AND 2000);
+ALTER TABLE public.program_settings ADD CONSTRAINT program_payment_terms CHECK((fee_rwf=0 AND payment_instructions IS NULL) OR (fee_rwf>0 AND payment_instructions IS NOT NULL));
+GRANT SELECT(fee_rwf,payment_instructions) ON public.program_settings TO anon,authenticated;
+GRANT UPDATE(fee_rwf,payment_instructions) ON public.program_settings TO authenticated;
+UPDATE public.program_settings SET description='Learn essential computer, office, internet and digital business skills through practical training.' WHERE category='Digital Skills' AND description='Develop everyday computer skills, office productivity, online collaboration, responsible AI use, digital marketing, cybersecurity and freelancing through practical assignments. Website Development and STEM are separate specialized programs.';
+ALTER TABLE public.training_enrollments ADD COLUMN fee_rwf integer NOT NULL DEFAULT 0 CHECK(fee_rwf BETWEEN 0 AND 100000000), ADD COLUMN payment_instructions text, ADD COLUMN payment_reference text CHECK(payment_reference IS NULL OR length(btrim(payment_reference)) BETWEEN 1 AND 150), ADD COLUMN payment_verified_at timestamptz, ADD COLUMN payment_verified_by uuid REFERENCES auth.users(id) ON DELETE SET NULL;
+ALTER TABLE public.training_enrollments ADD CONSTRAINT enrollment_payment_integrity CHECK(
+ (fee_rwf=0 AND payment_reference IS NULL AND payment_verified_at IS NULL)
+ OR (fee_rwf>0 AND ((payment_reference IS NULL AND payment_verified_at IS NULL AND status<>'approved') OR (payment_reference IS NOT NULL AND payment_verified_at IS NOT NULL)))
+);
+CREATE UNIQUE INDEX training_payment_reference_unique ON public.training_enrollments(lower(btrim(payment_reference))) WHERE payment_reference IS NOT NULL;
+GRANT UPDATE(payment_reference) ON public.training_enrollments TO authenticated;
+CREATE FUNCTION braf_private.apply_enrollment_fee() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+BEGIN
+ SELECT p.fee_rwf,p.payment_instructions INTO NEW.fee_rwf,NEW.payment_instructions FROM public.program_settings p WHERE p.category=NEW.category;
+ IF NOT FOUND THEN RAISE EXCEPTION 'Program unavailable'; END IF;
+ NEW.payment_reference:=NULL;NEW.payment_verified_at:=NULL;NEW.payment_verified_by:=NULL;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION braf_private.apply_enrollment_fee() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER apply_enrollment_fee BEFORE INSERT ON public.training_enrollments FOR EACH ROW EXECUTE FUNCTION braf_private.apply_enrollment_fee();
+CREATE FUNCTION braf_private.verify_enrollment_payment() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+BEGIN
+ IF NEW.payment_reference IS DISTINCT FROM OLD.payment_reference THEN
+  IF NOT braf_private.is_admin() OR auth.uid() IS NULL OR OLD.fee_rwf<=0 OR OLD.payment_verified_at IS NOT NULL OR NEW.status<>'approved' OR NEW.payment_reference IS NULL OR length(btrim(NEW.payment_reference))=0 THEN RAISE EXCEPTION 'Invalid payment confirmation' USING ERRCODE='42501'; END IF;
+  NEW.payment_reference:=btrim(NEW.payment_reference);NEW.payment_verified_at:=now();NEW.payment_verified_by:=auth.uid();
+ END IF;
+ IF NEW.status='approved' AND NOT EXISTS (SELECT 1 FROM public.profiles p WHERE p.user_id=NEW.user_id AND p.status='approved') THEN RAISE EXCEPTION 'Member account must be approved'; END IF;
+ RETURN NEW;
+END $$;
+REVOKE ALL ON FUNCTION braf_private.verify_enrollment_payment() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER verify_enrollment_payment BEFORE UPDATE ON public.training_enrollments FOR EACH ROW EXECUTE FUNCTION braf_private.verify_enrollment_payment();

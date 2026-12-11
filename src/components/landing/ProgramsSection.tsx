@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import EnrollNow from '@/components/landing/EnrollNow';
 import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
@@ -158,13 +159,13 @@ export default function ProgramsSection() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.3 }}
-            className="braf-card p-4 md:p-5 mb-5 lg:mb-6 border-l-4"
+            className={activeCategory==='Digital Skills'?'rounded-lg border border-border bg-card p-4 mb-4':'braf-card p-4 md:p-5 mb-5 lg:mb-6 border-l-4'}
             style={{ borderLeftColor: categoryColors[activeCategory] }}
           >
             <h3 className="text-xl md:text-2xl font-heading font-bold text-foreground mb-3">
-              {activeInfo.headline}
+              {activeCategory==='Digital Skills'?settings.name(activeCategory):activeInfo.headline}
             </h3>
-            <p className="text-muted-foreground font-body leading-relaxed max-w-3xl">
+            <p className="text-sm text-muted-foreground font-body leading-relaxed max-w-3xl">
               {activeInfo.body}
             </p>
 
@@ -193,7 +194,7 @@ export default function ProgramsSection() {
               </div>
             )}
 
-            <button
+              {activeCategory==='Digital Skills'?<EnrollNow/>:(<button
               onClick={() => {
                 localStorage.setItem('braf_selected_program', activeCategory);
                 document.getElementById('assessment')?.scrollIntoView({ behavior: 'smooth' });
@@ -202,7 +203,8 @@ export default function ProgramsSection() {
             >
               <ClipboardCheck size={16} />
               Start Assessment for this Program
-            </button>
+            </button>)}
+
           </motion.div>
         )}
 
