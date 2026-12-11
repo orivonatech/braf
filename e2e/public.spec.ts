@@ -21,8 +21,8 @@ test('homepage layout and grouped full mobile footer',async({page},info)=>{
  await expect(footer.locator('a[href^="tel:"]')).toBeVisible();
  if(mobile){
   const groups=footer.getByRole('navigation',{name:'Mobile footer navigation'});
-  const quick=groups.locator('details').filter({has:groups.locator('summary',{hasText:'Quick Links'})});
-  const programs=groups.locator('details').filter({has:groups.locator('summary',{hasText:'Programs'})});
+  const quick=groups.locator('details').filter({has:page.locator('summary',{hasText:'Quick Links'})});
+  const programs=groups.locator('details').filter({has:page.locator('summary',{hasText:'Programs'})});
   await expect(quick).not.toHaveAttribute('open','');
   await expect(programs).not.toHaveAttribute('open','');
   await quick.locator('summary').click();
