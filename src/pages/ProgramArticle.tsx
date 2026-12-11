@@ -11,7 +11,7 @@ import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
-import { programLink, resolveProgramCategory, isProgramArticleId, programArticleLink } from '@/lib/programLinks';
+import { programLink, resolveProgramCategory, isProgramArticleId, programArticleLink, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
 
 export default function ProgramArticle(){
   const {id}=useParams();
@@ -31,9 +31,10 @@ export default function ProgramArticle(){
     },
   });
   const item=query.data;
+  const isStem=item?.program_category===STEM_PROJECT_CATEGORY;
   const category=resolveProgramCategory(item?.program_category??null);
   const categoryName=category==='all'?(item?.program_category??'Programs'):settings.name(category);
-  const back=category==='all'?'/programs':programLink(category);
+  const back=isStem?STEM_PROJECT_LINK:category==='all'?'/programs':programLink(category);
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[id]);
   async function copyLink(){
     if(!item)return;
@@ -50,7 +51,7 @@ export default function ProgramArticle(){
     <main className="public-motion public-page-entry flex-1 w-full public-inner-page pb-6 sm:pb-8">
       <div className="public-reading-shell">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-3">
-          <Link to="/programs" className="hover:underline">Programs</Link>
+          <Link to={isStem?"/#projects":"/programs"} className="hover:underline">{isStem?"Projects":"Programs"}</Link>
           {item&&<><ChevronRight size={14} aria-hidden="true"/><Link to={back} className="hover:underline">{categoryName}</Link></>}
         </nav>
         {!valid?<section className="py-8"><h1 className="font-heading text-2xl font-bold">Article not found</h1><p className="mt-2 text-muted-foreground">This article is unavailable.</p><Link className="inline-flex mt-4 text-primary font-semibold" to="/programs">Browse programs</Link></section>
@@ -69,7 +70,7 @@ export default function ProgramArticle(){
           {item.description&&<div className="mt-4"><ArticleBody text={item.description} title={item.title} images={item.additional_images??[]}/></div>}
           {!!item.additional_images?.length&&<section aria-label="Article image gallery" className="mt-5 space-y-3 max-w-3xl mx-auto"><h2 className="font-heading text-xl font-semibold border-b border-border pb-3">Gallery</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">{item.additional_images.map((url,i)=><figure key={url+i} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card"><ArticleImage src={url} loading="lazy" alt={item.title+' — image '+(i+2)} className="block w-full h-36 sm:h-40 lg:h-44 object-contain p-1"/><figcaption className="sr-only">Image {i+2} of {item.additional_images.length+1}</figcaption></figure>)}</div></section>}
           {!!item.tags?.length&&<div className="max-w-prose mx-auto mt-6 flex flex-wrap gap-2">{item.tags.map((tag,i)=><span key={i} className="rounded-md bg-card border border-border px-2 py-1 text-xs">{tag}</span>)}</div>}
-          <div className="mt-5 border-t border-border pt-3"><Link to={back} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11"><ArrowLeft size={16}/>Back to {category==='all'?'programs':categoryName}</Link></div>
+          <div className="mt-5 border-t border-border pt-3"><Link to={back} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11"><ArrowLeft size={16}/>Back to {isStem?'STEM projects':category==='all'?'programs':categoryName}</Link></div>
         </article>}
       </div>
     </main>

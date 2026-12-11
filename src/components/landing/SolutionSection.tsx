@@ -3,7 +3,7 @@ import { Search, ClipboardCheck, UserPlus, BookOpen, Award } from 'lucide-react'
 import { Link } from 'react-router-dom';
 
 const steps=[
- {icon:Search,title:'Explore your interests',desc:'Explore the eleven development areas and consider the activities that match your interests. Compare program objectives and examples of project work before choosing a direction.'},
+ {icon:Search,title:'Explore your interests',desc:'Explore the ten development programs and consider the activities that match your interests. Compare program objectives and examples of project work before choosing a direction.'},
  {icon:ClipboardCheck,title:'Assess your starting point',desc:'Use the free Talent Index Score to reflect on potential, skill level, consistency and market relevance. The result offers a starting point for personal development, not a formal competency grade.'},
  {icon:UserPlus,title:'Enroll in available training',desc:'For available online training, create an account and request enrollment. BRAF reviews requests before granting access to private lessons. Where a fee applies, payment must be confirmed.'},
  {icon:BookOpen,title:'Learn and practice',desc:'Work through structured topics at your own pace, practice with relevant exercises and submit assignments for review. Use feedback to identify improvements and build confidence through repetition.'},

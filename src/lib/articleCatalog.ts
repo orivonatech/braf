@@ -1,4 +1,4 @@
-import { PROGRAM_CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
+import { PROGRAM_CATEGORIES, STEM_PROJECT_CATEGORY, resolveProgramCategory } from '@/lib/programLinks';
 export const ARTICLE_PAGE_SIZE=10;
 export function articlePage(value:string|null):number {
   if(!value||!/^\d+$/.test(value))return 1;
@@ -7,8 +7,10 @@ export function articlePage(value:string|null):number {
 }
 export function articleRange(page:number){const from=(page-1)*ARTICLE_PAGE_SIZE;return [from,from+ARTICLE_PAGE_SIZE-1] as const;}
 export function categoryValues(category:string):string[]{
-  if(category==='all')return [];
-  return [...PROGRAM_CATEGORIES,'Arts & Design','Sports & Athletics','Business'].filter(value=>resolveProgramCategory(value)===category);
+  const values=[...PROGRAM_CATEGORIES,'Arts & Design','Sports & Athletics','Business'];
+  if(category===STEM_PROJECT_CATEGORY)return [STEM_PROJECT_CATEGORY];
+  if(category==='all')return values;
+  return values.filter(value=>resolveProgramCategory(value)===category);
 }
 export function titleSearchPattern(value:string):string {
   // PostgREST uses * as an alias for %, so remove it rather than allow unintentional wildcard expansion.

@@ -20,16 +20,6 @@ export const programDetails:Record<string,ProgramDetail>={
     "practice": "Possible projects include a personal portfolio, an informational website or a simple business landing page.",
     "pathways": "Web design, front-end development, website maintenance and digital freelance services."
   },
-  "STEM": {
-    "intro": "Science, Technology, Engineering and Mathematics encourage young people to ask questions, investigate problems and develop practical solutions. The focus is on connecting scientific understanding with creative technical ideas that address everyday needs.",
-    "objectives": [
-      "Explore scientific inquiry and evidence-based problem-solving.",
-      "Understand basic engineering, programming, AI and connected-device concepts.",
-      "Develop an approach to designing, testing and improving solutions."
-    ],
-    "practice": "Possible projects include simple prototypes, sensor-based demonstrations and research into community challenges.",
-    "pathways": "Further study in science and engineering, technology projects and innovation activities."
-  },
   "Arts": {
     "intro": "Creative arts offer ways to communicate ideas, express identity and explore culture. This area encourages observation, experimentation and the development of a personal creative style through visual work.",
     "objectives": [
@@ -111,3 +101,14 @@ export const programDetails:Record<string,ProgramDetail>={
     "pathways": "Community sport support, further coaching education and recognized officiating training where available."
   }
 };
+
+export const stemProjectDetails:ProgramDetail={
+    "intro": "Science, Technology, Engineering and Mathematics encourage young people to ask questions, investigate problems and develop practical solutions. The focus is on connecting scientific understanding with creative technical ideas that address everyday needs.",
+    "objectives": [
+      "Explore scientific inquiry and evidence-based problem-solving.",
+      "Understand basic engineering, programming, AI and connected-device concepts.",
+      "Develop an approach to designing, testing and improving solutions."
+    ],
+    "practice": "Possible projects include simple prototypes, sensor-based demonstrations and research into community challenges.",
+    "pathways": "Further study in science and engineering, technology projects and innovation activities."
+  };

@@ -1,6 +1,14 @@
+import {useState} from 'react';
+import {useArticleCatalog} from '@/hooks/useArticleCatalog';
+import {useProgramSettings} from '@/hooks/useProgramSettings';
+import {ARTICLE_PAGE_SIZE} from '@/lib/articleCatalog';
+import {STEM_PROJECT_CATEGORY} from '@/lib/programLinks';
+import {stemProjectOverview} from '@/lib/programPresentation';
+import {stemProjectDetails} from '@/lib/programDetails';
+import ProgramContentCard from './ProgramContentCard';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { ExternalLink, Code2 } from 'lucide-react';
+import { ExternalLink, Code2, Atom, ChevronLeft, ChevronRight } from 'lucide-react';
 import { safeProjectUrl } from '@/lib/projectPortfolio';
 
 export const projectQueryKey = ['braf-published-projects'] as const;
@@ -40,14 +48,29 @@ export function ProgramProjects({category,name}:{category:string;name:string}) {
     {query.isError && !query.data ? <div role="alert" className="text-sm py-3">Unable to load projects. <button onClick={()=>query.refetch()} className="font-semibold underline">Retry</button></div> : <ProjectCards projects={query.data??[]}/>}
   </section>;
 }
+function StemProjects({projects}:{projects:Project[]}){
+ const settings=useProgramSettings(),configured=settings.find(STEM_PROJECT_CATEGORY);
+ const [page,setPage]=useState(1);
+ const query=useArticleCatalog(STEM_PROJECT_CATEGORY,'','newest',page);
+ const total=query.data?.count??0,articles=query.data?.items??[];
+ const pages=Math.max(1,Math.ceil(total/ARTICLE_PAGE_SIZE));
+ return <section id="stem-projects" aria-labelledby="stem-projects-heading" className="scroll-mt-20 rounded-xl border border-border bg-card p-4 sm:p-5 space-y-4">
+  <header className="flex items-start gap-3"><div className="rounded-md bg-primary/10 text-primary p-2 shrink-0"><Atom size={23} aria-hidden="true"/></div><div className="min-w-0"><h3 id="stem-projects-heading" className="font-heading text-lg font-bold">STEM projects</h3><p className="text-sm text-muted-foreground">{configured?.headline??stemProjectOverview.headline}</p></div></header>
+  <div className="space-y-2 text-sm leading-relaxed text-muted-foreground"><p className="public-prose">{configured?.description??stemProjectOverview.body}</p><p className="public-prose">{stemProjectDetails.intro}</p></div>
+  <details className="rounded-lg border border-border p-3 text-sm"><summary className="cursor-pointer font-semibold">Project focus and possible activities</summary><ul className="list-disc pl-5 mt-2 space-y-1 text-muted-foreground">{stemProjectDetails.objectives.map(item=><li key={item}>{item}</li>)}</ul><p className="mt-2 text-muted-foreground">{stemProjectDetails.practice}</p><p className="mt-2 text-muted-foreground">{stemProjectDetails.pathways}</p></details>
+  {!!projects.length&&<ProjectCards projects={projects}/>}
+  {query.isError?<p role="alert" className="text-sm">Unable to load STEM project articles. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading STEM projects…</p>:articles.length?<div className="space-y-3"><h4 className="font-heading font-semibold text-base">Published project articles</h4><div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">{articles.map(item=><ProgramContentCard key={item.id} item={item} categoryName="STEM projects"/>)}</div>{pages>1&&<nav aria-label="STEM project article pages" className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-10 disabled:opacity-40"><ChevronLeft size={15}/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-10 disabled:opacity-40">Next<ChevronRight size={15}/></button></nav>}</div>:null}
+ </section>;
+}
 export default function ProjectsSection() {
   const query=usePublishedProjects();
   const data=query.data??[];
-  if(!query.isError&&!data.length) return null;
+  const stem=data.filter(p=>p.category===STEM_PROJECT_CATEGORY),other=data.filter(p=>p.category!==STEM_PROJECT_CATEGORY);
   return <section id="projects" className="py-6 sm:py-8 bg-background scroll-mt-16">
-    <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-      <header className="mb-3"><h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">Projects and innovations</h2><p className="mt-1 text-sm text-muted-foreground public-prose">Practical projects help connect knowledge with real-world challenges. Explore published work across BRAF programs to discover ideas, approaches and examples of how skills can be applied. Each project reflects its own objectives and scope.</p></header>
-      {query.isError&&!data.length?<p role="alert" className="text-sm">Unable to load projects. <button type="button" onClick={()=>query.refetch()} className="underline font-semibold">Retry</button></p>:<ProjectCards projects={data}/>}
+    <div className="container mx-auto px-4 sm:px-6 lg:px-8 space-y-3">
+      <header><h2 className="font-heading text-xl sm:text-2xl font-bold text-foreground">Projects and innovations</h2><p className="mt-1 text-sm text-muted-foreground public-prose">Practical projects help connect knowledge with real-world challenges. Explore STEM innovation and published work from BRAF to discover ideas, approaches and examples of how skills can be applied. Each project reflects its own objectives and scope.</p></header>
+      <StemProjects projects={stem}/>
+      {query.isError&&!data.length?<p role="alert" className="text-sm">Unable to load other projects. <button type="button" onClick={()=>query.refetch()} className="underline font-semibold">Retry</button></p>:other.length>0&&<section aria-label="Other projects" className="space-y-2"><h3 className="font-heading font-semibold text-lg">Other projects</h3><ProjectCards projects={other}/></section>}
     </div>
   </section>;
 }

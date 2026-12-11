@@ -1,8 +1,4 @@
 export const categoryDescriptions: Record<string, { headline: string; body: string }> = {
-  'STEM': {
-    headline: 'Science, Technology, Engineering and Mathematics',
-    body: 'Explore practical science and technology projects, including artificial intelligence, Internet of Things, engineering, and problem-solving for real-world needs.',
-  },
   'Website Development': {
     headline: 'Build Modern, Responsive Websites',
     body: 'Explore website design and development through HTML, CSS, JavaScript, responsive layouts, accessibility, Git version control, hosting and deployment. Build practical portfolio projects and develop skills for freelance work and digital careers.',
@@ -61,3 +57,8 @@ export const categoryTimelines: Record<string, { duration: string; frequency: st
 export function showArticleSection(status:string,count:number,search:string){
  return status!=='success'||count>0||!!search.trim();
 }
+
+export const stemProjectOverview={
+    headline: 'Science, Technology, Engineering and Mathematics',
+    body: 'Explore practical science and technology projects, including artificial intelligence, Internet of Things, engineering, and problem-solving for real-world needs.',
+  };

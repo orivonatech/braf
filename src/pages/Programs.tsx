@@ -11,8 +11,8 @@ import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { Helmet } from 'react-helmet-async';
 import { ArrowRight, Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory, programLink } from '@/lib/programLinks';
+import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory, programLink, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 
@@ -41,11 +41,12 @@ export default function Programs() {
     if(query.isSuccess&&page>pages)change({page:pages===1?null:String(pages)},true);
   },[query.isSuccess,page,pages]);
   const jump=(next:number)=>{change({page:next===1?null:String(next)});document.getElementById('program-articles')?.scrollIntoView({block:'start'});};
+  if(searchParams.get('category')===STEM_PROJECT_CATEGORY)return <Navigate to={STEM_PROJECT_LINK} replace/>;
   return (
     <>
       <Helmet>
         <title>Talent Programs — Digital, Arts, Sports, Business & More | BRAF Ltd</title>
-        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Website Development, STEM, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
+        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Website Development, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
         <link rel="canonical" href="https://braf.vercel.app/programs" />
         <meta property="og:title" content="Talent Programs | BRAF Ltd" />
         <meta property="og:description" content="Digital Skills, Website Development, Arts, Languages, Sports, Martial Arts, Business, and Coaching programs for Rwandan youth." />

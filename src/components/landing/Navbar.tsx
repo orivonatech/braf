@@ -9,6 +9,7 @@ import brafLogo from '@/assets/braf-logo.png';
 const navLinks = [
   { label: 'Home', href: '#home' },
   { label: 'Programs', href: '/programs' },
+  { label: 'Projects', href: '#projects' },
   { label: 'How It Works', href: '#solution' },
   { label: 'Assessment', href: '#assessment' },
   { label: 'About', href: '#features' },

@@ -5,11 +5,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { Pencil, Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { PROGRAM_CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
+import { CONTENT_CATEGORIES, resolveContentCategory, STEM_PROJECT_CATEGORY } from '@/lib/programLinks';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 const FILE_TYPES = ['video', 'image', 'gif', 'sticker'] as const;
 
-type ProgramCategory = typeof PROGRAM_CATEGORIES[number];
+type ProgramCategory = typeof CONTENT_CATEGORIES[number];
 type FileType = typeof FILE_TYPES[number];
 
 interface ContentItem {
@@ -37,6 +37,7 @@ const fileTypeIcons: Record<FileType, React.ElementType> = {
 export default function ContentManager() {
   const { user } = useAuth();
   const settings=useProgramSettings();
+  const contentName=(category:string)=>category===STEM_PROJECT_CATEGORY?'STEM projects':settings.name(category);
   const [editing,setEditing]=useState<ContentItem|null>(null);
   const saveLock=useRef(false);
   const [content, setContent] = useState<ContentItem[]>([]);
@@ -194,13 +195,13 @@ export default function ContentManager() {
 
   const startEdit=(item:ContentItem)=>{
     setEditing(item);setSavedImages(item.additional_images??[]);setNewImages([]);uploadedImages.current.clear();setTitle(item.title);setDescription(item.description??'');
-    const cat=resolveProgramCategory(item.program_category);
+    const cat=resolveContentCategory(item.program_category);
     setCategory(cat==='all'?'Digital Skills':cat);
     setFileType(item.file_type as FileType);setTags((item.tags??[]).join(', '));
     setPublishDate((item.publish_date??new Date().toISOString()).slice(0,16));
     setPublished(!!item.published);setFile(null);setThumbnail(null);setShowForm(true);
   };
-  const filtered = filter === 'all' ? content : content.filter(c => resolveProgramCategory(c.program_category) === filter);
+  const filtered = filter === 'all' ? content : content.filter(c => resolveContentCategory(c.program_category) === filter);
 
   const acceptTypes = fileType === 'video'
     ? 'video/mp4'
@@ -209,7 +210,7 @@ export default function ContentManager() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading font-bold text-foreground text-lg">Program Content</h3>
+        <h3 className="font-heading font-bold text-foreground text-lg">Program and Project Content</h3>
         <button disabled={uploading} onClick={() => showForm?resetForm():setShowForm(true)} className="btn-accent text-sm flex items-center gap-2">
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? 'Cancel' : 'Add Content'}
@@ -228,10 +229,10 @@ export default function ContentManager() {
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
             </div>
             <div>
-              <label className="block text-sm font-heading font-semibold text-foreground mb-1">Program *</label>
+              <label className="block text-sm font-heading font-semibold text-foreground mb-1">Content category *</label>
               <select value={category} onChange={e => setCategory(e.target.value as ProgramCategory)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
-                {PROGRAM_CATEGORIES.map(c => <option key={c} value={c}>{settings.name(c)}</option>)}
+                {CONTENT_CATEGORIES.map(c => <option key={c} value={c}>{contentName(c)}</option>)}
               </select>
             </div>
           </div>
@@ -300,10 +301,10 @@ export default function ContentManager() {
           className={`px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition-colors ${filter === 'all' ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
           All
         </button>
-        {PROGRAM_CATEGORIES.map(c => (
+        {CONTENT_CATEGORIES.map(c => (
           <button key={c} onClick={() => setFilter(c)}
             className={`px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition-colors ${filter === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
-            {settings.name(c)}
+            {contentName(c)}
           </button>
         ))}
       </div>
@@ -339,7 +340,7 @@ export default function ContentManager() {
                 </div>
                 <div className="p-3">
                   <h4 className="font-heading font-semibold text-foreground text-sm truncate">{item.title}</h4>
-                  <p className="text-xs text-muted-foreground mt-1">{settings.name(resolveProgramCategory(item.program_category)==='all'?item.program_category:resolveProgramCategory(item.program_category))}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{settings.name(resolveContentCategory(item.program_category)==='all'?item.program_category:resolveContentCategory(item.program_category))}</p>
                   {item.tags && item.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {item.tags.slice(0, 3).map(tag => (

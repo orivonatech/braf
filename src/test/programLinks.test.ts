@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAM_CATEGORIES, programLink, resolveProgramCategory, programArticleLink, isProgramArticleId } from '@/lib/programLinks';
+import { PROGRAM_CATEGORIES, programLink, resolveProgramCategory, programArticleLink, isProgramArticleId, resolveContentCategory, STEM_PROJECT_LINK } from '@/lib/programLinks';
 describe('footer program links', () => {
   it.each(PROGRAM_CATEGORIES)('round trips %s',category=>{
     const url=new URL(programLink(category),'https://braf.vercel.app');
@@ -14,7 +14,10 @@ describe('footer program links', () => {
   });
   it('safely falls back for unknown categories',()=>{
     expect(resolveProgramCategory(null)).toBe('all');
-    expect(resolveProgramCategory('STEM')).toBe('STEM');
+    expect(resolveProgramCategory('STEM')).toBe('all');
+    expect(PROGRAM_CATEGORIES).toHaveLength(10);
+    expect(resolveContentCategory('STEM')).toBe('STEM');
+    expect(STEM_PROJECT_LINK).toBe('/#stem-projects');
     expect(resolveProgramCategory('<script>')).toBe('all');
   });
 });

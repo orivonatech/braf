@@ -1,9 +1,17 @@
 export const PROGRAM_CATEGORIES = [
-  'Digital Skills', 'Website Development', 'STEM', 'Arts', 'Languages', 'Photography', 'Videography',
+  'Digital Skills', 'Website Development', 'Arts', 'Languages', 'Photography', 'Videography',
   'Sports (Volleyball & Basketball)', 'Martial Arts (KungFu & Karate)',
   'Business / Financial Literacy', 'Coaching & Refereeing',
 ] as const;
 export type ProgramCategory = typeof PROGRAM_CATEGORIES[number];
+// Retain the database category for existing project articles and admin editing.
+export const STEM_PROJECT_CATEGORY='STEM' as const;
+export const STEM_PROJECT_LINK='/#stem-projects';
+export const CONTENT_CATEGORIES=[...PROGRAM_CATEGORIES,STEM_PROJECT_CATEGORY] as const;
+export type ContentCategory=typeof CONTENT_CATEGORIES[number];
+export function resolveContentCategory(value:string|null):ContentCategory|'all'{
+ return value===STEM_PROJECT_CATEGORY?STEM_PROJECT_CATEGORY:resolveProgramCategory(value);
+}
 export function programLink(category: ProgramCategory) {
   return '/programs?'+new URLSearchParams({category}).toString();
 }
