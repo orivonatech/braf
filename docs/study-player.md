@@ -1,0 +1,3 @@
+# Dedicated study workspace
+
+The public module overview no longer renders full lessons or quizzes. The enrolled learning screen at /learn/:id presents a single topic, with lesson groups, other modules, previous/next navigation, separate practice and quiz pages, and worksheet download. Existing access checks and database restrictions are unchanged. Resume position is saved in the current browser per account/module, not across devices; it is not official completion. Existing assignment reviews remain the completion measure. Long notes are split at headings and paragraph boundaries. No database migration is required.

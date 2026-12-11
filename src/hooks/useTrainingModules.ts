@@ -19,3 +19,5 @@ export function useTrainingModules(category:string){
  },retry:false,staleTime:0,gcTime:0});
 }
 export const modulePath=(id:string)=>'/programs/modules/'+encodeURIComponent(id);
+
+export const studyPath=(id:string)=>'/learn/'+encodeURIComponent(id);

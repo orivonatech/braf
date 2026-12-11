@@ -1,0 +1,74 @@
+import {useState,useEffect} from 'react';
+import {Link,useParams,useSearchParams} from 'react-router-dom';
+import {Helmet} from 'react-helmet-async';
+import {useQuery} from '@tanstack/react-query';
+import {ArrowLeft,ChevronLeft,ChevronRight,ChevronDown,List,BookOpen,Download} from 'lucide-react';
+import {supabase} from '@/integrations/supabase/client';
+import {useLearningAccess} from '@/hooks/useLearningAccess';
+import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
+import {modulesKey,modulePath,studyPath,useTrainingModules,type TrainingModule} from '@/hooks/useTrainingModules';
+import {useTrainingLessons} from '@/hooks/useTrainingLessons';
+import {isProgramArticleId} from '@/lib/programLinks';
+import LessonText from '@/components/learning/LessonText';
+import PracticeQuiz from '@/components/learning/PracticeQuiz';
+import {worksheetText} from '@/lib/lessonContent';
+import {studyPages,validStep,readCursor,saveCursor} from '@/lib/studyPages';
+import {safeProjectUrl} from '@/lib/projectPortfolio';
+function Reader({module,account,admin}:{module:TrainingModule;account:string;admin:boolean}){
+ const lessons=useTrainingLessons(module.id),modules=useTrainingModules(module.category);
+ const quiz=useQuery({queryKey:['braf-player-quiz-count',account,module.id],queryFn:async()=>{const {count,error}=await supabase.from('training_practice_questions').select('id',{count:'exact',head:true}).eq('module_id',module.id).eq('status','published');if(error)throw error;return count??0;},retry:false,gcTime:0,staleTime:0});
+ const [params,setParams]=useSearchParams();
+ const [resume]=useState(()=>admin?null:readCursor(account,module.id));
+ const [menu,setMenu]=useState(false),[expanded,setExpanded]=useState<string|null>(null);
+ const resource=safeProjectUrl(module.resource_url);
+ const rows=lessons.data??[];
+ const steps=rows.flatMap(l=>[
+  {id:l.id+'-objective',lesson:l.id,title:'Learning objectives',text:l.objective,kind:'study'},
+  ...studyPages(l.lesson_body,'Study notes').map(p=>({id:l.id+'-study-'+p.key,lesson:l.id,title:p.title,text:p.text,kind:'study'})),
+  ...studyPages(l.practice,'Practice exercise').map(p=>({id:l.id+'-practice-'+p.key,lesson:l.id,title:p.title,text:p.text,kind:'practice'})),
+  {id:l.id+'-review',lesson:l.id,title:'Knowledge review',text:l.check_question,kind:'review'}
+ ]);
+ if(quiz.data)steps.push({id:'quiz',lesson:'',title:'Practice quiz',text:'',kind:'quiz'});
+ if(resource)steps.push({id:'resource',lesson:'',title:'Learning resource',text:'',kind:'resource'});
+ steps.push({id:'assignment',lesson:'',title:'Module assignment',text:module.practical_task,kind:'assignment'});
+ const ready=lessons.isSuccess&&quiz.isSuccess;
+ const requested=params.get('topic');
+ const index=validStep(requested??resume,steps.length),step=steps[index];
+ const current=rows.find(l=>l.id===step?.lesson);
+ useEffect(()=>{if(ready&&step){if(!admin)saveCursor(account,module.id,String(index+1));if(requested!==String(index+1))setParams({topic:String(index+1)},{replace:true});}},[ready,index,requested,account,module.id,admin,setParams]);
+ useEffect(()=>{if(ready&&step){setExpanded(step.lesson||null);window.scrollTo(0,0);}},[ready,step?.id]);
+ function go(n:number){setParams({topic:String(n+1)});setMenu(false);}
+ if(!ready)return <main className="p-6">{lessons.isError||quiz.isError?<p role="alert">Unable to load learning materials. <button className="underline" onClick={()=>{lessons.refetch();quiz.refetch();}}>Retry</button></p>:<p role="status">Loading topics…</p>}</main>;
+ const nextModule=modules.data?.[(modules.data?.findIndex(m=>m.id===module.id)??-1)+1];
+ return <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] max-w-screen-2xl mx-auto min-h-[calc(100dvh-64px)]">
+ <div className="lg:hidden border-b p-3"><button type="button" aria-expanded={menu} className="flex w-full items-center justify-between font-semibold min-h-10" onClick={()=>setMenu(!menu)}><span className="flex items-center gap-2"><List size={18}/>Course contents</span><ChevronDown size={16}/></button></div>
+ <aside className={(menu?'block':'hidden')+' lg:block bg-card border-r border-border lg:sticky lg:top-16 lg:max-h-[calc(100dvh-64px)] lg:overflow-y-auto self-start'}>
+ <nav className="p-3 space-y-3" aria-label="Course contents"><div className="border-b pb-3"><p className="text-xs text-muted-foreground">{module.category}</p><h2 className="font-heading font-bold text-lg">{module.title}</h2></div>
+ {rows.map((l,i)=><div key={l.id} className="border-b pb-1"><button type="button" aria-expanded={expanded===l.id} onClick={()=>setExpanded(expanded===l.id?null:l.id)} className="flex items-center gap-2 w-full text-left p-2 py-3 text-sm font-semibold"><span className="flex-1">{i+1}. {l.title}</span><ChevronDown size={14}/></button>{expanded===l.id&&<div className="pl-3 pb-2 space-y-1">{steps.map((s,n)=>s.lesson===l.id?<button key={s.id} type="button" aria-current={index===n?'step':undefined} className={'w-full rounded-md p-2 text-sm text-left '+(index===n?'bg-accent text-accent-foreground font-semibold':'hover:bg-muted text-muted-foreground')} onClick={()=>go(n)}>{s.title}</button>:null)}</div>}</div>)}
+ {steps.map((s,n)=>!s.lesson?<button key={s.id} type="button" aria-current={index===n?'step':undefined} onClick={()=>go(n)} className={'w-full p-2 text-left rounded-md text-sm font-semibold '+(index===n?'bg-accent text-accent-foreground':'hover:bg-muted')}>{s.title}</button>:null)}
+ <div className="border-t pt-3 space-y-1"><p className="text-xs text-muted-foreground font-semibold">Other modules</p>{modules.data?.filter(m=>m.id!==module.id).map(m=><Link key={m.id} to={studyPath(m.id)} className="block p-2 rounded-md text-sm hover:bg-muted">{m.position}. {m.title}</Link>)}</div>
+ </nav></aside>
+ <main className="min-w-0 px-4 sm:px-6 lg:px-10 py-6"><div className="max-w-[760px] mx-auto flex flex-col gap-5 min-h-[calc(100dvh-112px)]">
+ <header className="space-y-3"><div className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground"><span>{current?.title??module.title}</span><span>Topic {index+1} of {steps.length}</span></div><progress max={steps.length} value={index+1} aria-label="Current topic position" className="w-full h-1.5 accent-primary"/><h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight">{step.title}</h1></header>
+ <div className="flex-1 min-w-0 space-y-4" key={step.id}>
+ {step.kind==='quiz'?<PracticeQuiz moduleId={module.id}/>:step.kind==='resource'?resource&&<a href={resource} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-primary">Open learning resource</a>:<><LessonText text={step.text}/>
+ {step.kind==='review'&&current&&<details className="border rounded-lg p-4"><summary className="cursor-pointer font-semibold">Reveal answers</summary><div className="mt-3"><LessonText text={current.check_answer}/></div></details>}
+ {step.kind==='practice'&&current&&<a href={"data:text/plain;charset=utf-8,"+encodeURIComponent(worksheetText(current))} download={"BRAF-Lesson-"+current.position+"-worksheet.txt"} className="inline-flex gap-2 items-center border rounded-lg px-3 py-2 text-sm font-semibold"><Download size={16}/>Download worksheet</a>}
+ {step.kind==='assignment'&&<><p className="text-sm text-muted-foreground">Completion is based on administrator approval of your practical assignment.</p><Link to={admin?'/dashboard?tab=platform&section=modules':'/dashboard?tab=learning'} className="btn-accent inline-flex">{admin?'Manage module':'Submit assignment in My learning'}</Link></>}</>}
+ </div>
+ <footer className="flex flex-wrap items-center justify-between gap-3 border-t pt-4"><button type="button" disabled={index===0} onClick={()=>go(index-1)} className="inline-flex items-center gap-2 border rounded-lg px-4 min-h-11 text-sm font-semibold disabled:opacity-40"><ChevronLeft size={16}/>Previous</button>{index<steps.length-1?<button type="button" onClick={()=>go(index+1)} className="btn-accent inline-flex gap-2 items-center">Next topic<ChevronRight size={16}/></button>:nextModule?<Link to={studyPath(nextModule.id)} className="btn-accent">Next module</Link>:<Link to={admin?'/dashboard?tab=platform&section=modules':'/dashboard?tab=learning'} className="btn-accent">Return to dashboard</Link>}</footer>
+ </div></main></div>;
+}
+function PrivatePlayer({id,category,account,admin}:{id:string;category:string;account:string;admin:boolean}){
+ const q=useQuery({queryKey:[...modulesKey,'player',account,id],queryFn:async()=>{const {data,error}=await supabase.from('training_modules').select('*').eq('id',id).eq('category',category).eq('status','published').maybeSingle();if(error)throw error;return data;},retry:false,gcTime:0,staleTime:0});
+ return q.isLoading?<p className="p-5" role="status">Loading module…</p>:q.isError?<p className="p-5" role="alert">Unable to load module. <button className="underline" onClick={()=>q.refetch()}>Retry</button></p>:q.data?<Reader key={account+':'+id} module={q.data} account={account} admin={admin}/>:<p className="p-5">Module unavailable or access denied.</p>;
+}
+export default function StudyPlayer(){
+ const {id}=useParams(),valid=isProgramArticleId(id);
+ const q=useQuery({queryKey:[...modulesKey,'public-detail',id],enabled:valid,queryFn:async()=>{const {data,error}=await supabase.from('training_module_catalog').select('*').eq('id',id!).maybeSingle();if(error)throw error;return data;},retry:false,staleTime:0});
+ const module=q.data,access=useLearningAccess(module?.category??'Digital Skills');
+ const exit=access.allowed?(access.isAdmin?'/dashboard?tab=platform&section=modules':'/dashboard?tab=learning'):module?modulePath(module.id):'/programs';
+ return <div className="min-h-screen bg-background"><Helmet><title>BRAF Learning</title><meta name="robots" content="noindex,nofollow"/></Helmet><header className="sticky top-0 z-40 brand-chrome min-h-16 flex items-center justify-between gap-3 px-4 sm:px-6"><Link to={exit} className="text-white text-sm inline-flex items-center gap-2 min-h-11"><ArrowLeft size={18}/>Exit learning</Link><span className="text-white font-heading font-semibold flex gap-2 items-center"><BookOpen size={18}/>BRAF Learning</span>{access.isAdmin&&<span className="text-white text-xs hidden sm:inline">Admin preview</span>}</header>
+ {!valid?<p className="p-5">Module unavailable.</p>:q.isLoading?<p className="p-5" role="status">Loading…</p>:q.isError?<p className="p-5" role="alert">Unable to load module. <button onClick={()=>q.refetch()} className="underline">Retry</button></p>:!module?<p className="p-5">Module unavailable.</p>:access.allowed&&access.user?<PrivatePlayer key={access.user.id+':'+module.id} id={module.id} category={module.category} account={access.user.id} admin={access.isAdmin}/>:<main className="max-w-xl mx-auto p-5"><EnrollmentPanel category={module.category} access={access}/></main>}
+ </div>;
+}

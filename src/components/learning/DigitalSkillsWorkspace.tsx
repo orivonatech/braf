@@ -1,4 +1,5 @@
 import {useState,useRef} from 'react';
+import {lastModule} from '@/lib/studyPages';
 import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
 import {useLearningAccess} from '@/hooks/useLearningAccess';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
@@ -6,7 +7,7 @@ import {Link} from 'react-router-dom';
 import {BookOpen,Send,CheckCircle2,Clock,ChevronDown} from 'lucide-react';
 import {supabase} from '@/integrations/supabase/client';
 import {useAuth} from '@/hooks/useAuth';
-import {useTrainingModules,DIGITAL_SKILLS,modulePath,type TrainingModule} from '@/hooks/useTrainingModules';
+import {useTrainingModules,DIGITAL_SKILLS,studyPath,type TrainingModule} from '@/hooks/useTrainingModules';
 import {safeProjectUrl} from '@/lib/projectPortfolio';
 import {trainingProgress,latestSubmissions,statusLabel} from '@/lib/trainingProgress';
 import type {Tables} from '@/integrations/supabase/types';
@@ -55,16 +56,19 @@ function EnrolledWorkspace(){
  if(modules.isLoading||query.isLoading)return <p role="status" className="py-4 text-sm">Loading your learning workspace…</p>;
  if(modules.isError||query.isError)return <p role="alert" className="py-4 text-sm">Unable to load learning workspace. <button type="button" className="underline" onClick={()=>{modules.refetch();query.refetch();}}>Retry</button></p>;
  const list=modules.data??[],rows=query.data??[],latest=latestSubmissions(rows),progress=trainingProgress(list,rows);
+ const last=list.find(m=>m.id===lastModule(user!.id));
+ const resume=last??list.find(m=>latest.get(m.id)?.status!=='approved')??list[0];
  const onSaved=(row:Submission)=>{client.setQueryData<Submission[]>(key,old=>[row,...(old??[]).filter(s=>s.id!==row.id)]);void client.invalidateQueries({queryKey:key});};
  return <section className="space-y-3">
   <div className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="font-heading font-bold text-xl">My learning · Digital Skills</h1><p className="text-sm text-muted-foreground">Complete practical assignments and receive feedback from BRAF.</p></div><Link to="/programs?category=Digital+Skills" className="text-sm font-semibold text-primary">View curriculum</Link></div>
   <div className="rounded-lg border border-border bg-card p-4 space-y-2"><div className="flex justify-between gap-2"><span className="font-semibold">Course progress</span><strong className="tabular-nums">{progress.percent}%</strong></div><progress aria-label="Digital Skills progress" max={100} value={progress.percent} className="w-full h-2 accent-primary"/><p className="text-sm text-muted-foreground">{progress.completed} of {progress.total} published modules approved. Progress is based on reviewed assignments, not time spent.</p><button className="text-xs underline" type="button" onClick={()=>{modules.refetch();query.refetch();}}>Refresh progress</button></div>
+  {resume&&<div className="flex flex-wrap items-center justify-between gap-3 border rounded-lg bg-card p-4"><div><p className="text-xs text-muted-foreground">{last?'Last studied module':'Start learning'}</p><p className="font-semibold">{resume.title}</p></div><Link to={studyPath(resume.id)} className="btn-accent inline-flex items-center gap-2"><BookOpen size={16}/>{last?'Continue learning':'Start learning'}</Link></div>}
   {!list.length&&<p className="text-sm">No training modules are currently published.</p>}
   {list.map(m=>{
    const current=latest.get(m.id),expanded=open===m.id,history=rows.filter(s=>s.module_id===m.id),work=safeProjectUrl(current?.work_url);
    return <article key={m.id} className="rounded-lg border border-border bg-card overflow-hidden"><button type="button" aria-expanded={expanded} onClick={()=>setOpen(expanded?null:m.id)} className="w-full flex items-center gap-3 p-3 text-left hover:bg-muted/20"><span className="w-8 h-8 rounded bg-muted grid place-items-center text-sm font-bold">{m.position}</span><span className="flex-1 min-w-0"><span className="block font-semibold text-sm">{m.title}</span><span className="block text-xs text-muted-foreground">{m.sessions} sessions</span></span><span className="text-xs font-medium flex items-center gap-1">{current?.status==='approved'?<CheckCircle2 size={14} className="text-green-700"/>:current?.status==='submitted'?<Clock size={14}/>:null}{statusLabel(current?.status)}</span><ChevronDown size={16} className={expanded?'rotate-180':''}/></button>
    {expanded&&<div className="border-t border-border p-3 sm:p-4 space-y-4">
-    <Link to={modulePath(m.id)} className="inline-flex gap-2 text-sm text-primary font-semibold"><BookOpen size={16}/>Study lessons</Link>
+    <Link to={studyPath(m.id)} className="inline-flex gap-2 text-sm text-primary font-semibold"><BookOpen size={16}/>Study lessons</Link>
     <div><h2 className="font-semibold mb-1">Practical assignment</h2><p className="text-sm whitespace-pre-wrap break-words">{m.practical_task}</p></div>
     {current&&<div className="rounded-md border border-border p-3 space-y-2"><p className="text-sm font-semibold">Latest submission · {statusLabel(current.status)}</p><p className="text-sm whitespace-pre-wrap break-words">{current.response}</p>{work&&<a href={work} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">Open submitted work</a>}{current.feedback&&<div className="border-t pt-2"><p className="text-sm font-semibold">Reviewer feedback</p><p className="text-sm whitespace-pre-wrap break-words">{current.feedback}</p></div>}</div>}
     {(!current||current.status==='revision_requested')&&<AssignmentForm key={current?.id??m.id} module={m} previous={current} onSaved={onSaved}/>}
