@@ -1,0 +1,3 @@
+# Public talent assessment
+
+Compact responsive public self-assessment with a live SVG score, labeled native range controls, reset, expandable instructions and formula, and optional save. Preserve TIS weights, tier thresholds, stored score fields and existing registration/member save workflows. Remove duplicate next-step cards and unsupported job/placement promises. Public users need no account to explore scores or programs. Initial scores are examples, and saving requires a slider interaction. The member modal uses the same tool with its existing save callback. This is preliminary self-reporting, not verified competency; program-specific scored questions and observed practical assessments are separate future work. No database changes.
