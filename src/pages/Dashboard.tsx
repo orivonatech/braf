@@ -10,6 +10,7 @@ import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
 import ContentManager from '@/components/admin/ContentManager';
 import UserManager from '@/components/admin/UserManager';
+import DigitalSkillsWorkspace from '@/components/learning/DigitalSkillsWorkspace';
 import PlatformManager from '@/components/admin/PlatformManager';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { toast } from 'sonner';
@@ -38,7 +39,7 @@ export default function Dashboard() {
   const userId = user?.id;
   const navigate = useNavigate();
   const [params,setParams]=useSearchParams();
-  const activeTab = ['users','content','platform'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview';
+  const activeTab = ['users','content','platform','learning'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview';
   const setActiveTab = (tab:string) => setParams(previous=>{const next=new URLSearchParams(previous); if(tab==='overview')next.delete('tab');else next.set('tab',tab); if(tab!=='platform')next.delete('section'); return next;});
   const [profile, setProfile] = useState<Profile | null>(null);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
@@ -207,6 +208,7 @@ export default function Dashboard() {
                 <button onClick={() => setActiveTab('platform')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}>Platform</button>
               </div>
             )}
+            {!isAdmin&&<div className="flex gap-1 order-last w-full md:order-none md:w-auto" aria-label="Participant sections"><button onClick={()=>setActiveTab('overview')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='overview'?'bg-accent text-accent-foreground':'text-white')}>Overview</button><button onClick={()=>setActiveTab('learning')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='learning'?'bg-accent text-accent-foreground':'text-white')}>My learning</button></div>}
             <span className="text-xs sm:text-sm font-body text-white truncate max-w-[35vw] sm:max-w-[13rem] ml-auto md:ml-0">{isAdmin ? "Administrator" : profile?.full_name}</span>
             {tier && <span className="text-xs px-2 py-0.5 rounded-full font-heading" style={{ backgroundColor: `${tier.color}30`, color: "#F8FAFC" }}>{tier.label}</span>}
             <button onClick={signOut} aria-label="Sign out" title="Sign out" className="inline-flex items-center justify-center min-w-10 min-h-10 text-slate-200 hover:text-accent transition-colors"><LogOut size={18} /></button>
@@ -277,7 +279,9 @@ export default function Dashboard() {
           )}
         </AnimatePresence>
 
-        {activeTab === 'platform' && isAdmin ? (
+        {activeTab === 'learning' && !isAdmin ? (
+          <DigitalSkillsWorkspace />
+        ) : activeTab === 'platform' && isAdmin ? (
           <PlatformManager />
         ) : activeTab === 'content' && isAdmin ? (
           <ContentManager />

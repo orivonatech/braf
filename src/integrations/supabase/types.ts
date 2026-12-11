@@ -14,6 +14,12 @@ export type Database = {
   }
   public: {
     Tables: {
+      training_submissions: {
+        Row: { id:string; user_id:string; module_id:string; response:string; work_url:string|null; status:'submitted'|'approved'|'revision_requested'; feedback:string|null; reviewed_at:string|null; reviewed_by:string|null; submitted_at:string }
+        Insert: { module_id:string; response:string; work_url?:string|null }
+        Update: { status?:'approved'|'revision_requested'; feedback?:string|null }
+        Relationships: []
+      }
       training_modules: {
         Row: { id:string; category:string; position:number; title:string; sessions:number; topics:string; outcomes:string; practical_task:string; resource_url:string|null; status:'draft'|'published'|'archived'; created_at:string; updated_at:string }
         Insert: { category:string; position:number; title:string; sessions:number; topics:string; outcomes:string; practical_task:string; resource_url?:string|null; status?:'draft'|'published'|'archived' }

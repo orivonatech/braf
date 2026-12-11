@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import TrainingSubmissionManager from '@/components/admin/TrainingSubmissionManager';
 import TrainingModuleManager from '@/components/admin/TrainingModuleManager';
 import ProgramManager from '@/components/admin/ProgramManager';
 import { PROGRAM_CATEGORIES } from '@/lib/programLinks';
@@ -160,12 +161,12 @@ function AssessmentManager() {
 }
 export default function PlatformManager() {
   const [params,setParams]=useSearchParams();
-  const section=params.get('section')==='modules'?'modules':params.get('section')==='programs'?'programs':params.get('section')==='projects'?'projects':params.get('section')==='assessments'?'assessments':'website';
+  const section=params.get('section')==='submissions'?'submissions':params.get('section')==='modules'?'modules':params.get('section')==='programs'?'programs':params.get('section')==='projects'?'projects':params.get('section')==='assessments'?'assessments':'website';
   const setSection=(value:string)=>setParams(previous=>{const next=new URLSearchParams(previous);next.set('section',value);return next;});
-  const tabs=[{id:'website',label:'Website',icon:Globe},{id:'programs',label:'Programs',icon:Globe},{id:'modules',label:'Training modules',icon:ClipboardCheck},{id:'projects',label:'Projects',icon:FolderKanban},{id:'assessments',label:'Assessments',icon:ClipboardCheck}] as const;
+  const tabs=[{id:'website',label:'Website',icon:Globe},{id:'programs',label:'Programs',icon:Globe},{id:'modules',label:'Training modules',icon:ClipboardCheck},{id:'submissions',label:'Training submissions',icon:ClipboardCheck},{id:'projects',label:'Projects',icon:FolderKanban},{id:'assessments',label:'Assessments',icon:ClipboardCheck}] as const;
   return <section className="space-y-3 min-w-0">
     <div><h2 className="font-heading font-bold text-lg">Platform management</h2><p className="text-sm text-muted-foreground">Manage public content, projects and member assessments.</p></div>
     <nav className="flex flex-wrap gap-1.5" aria-label="Platform management">{tabs.map(t=><button key={t.id} type="button" aria-pressed={section===t.id} onClick={()=>setSection(t.id)} className={secondaryButton+' inline-flex gap-2 items-center '+(section===t.id?'bg-accent text-accent-foreground':'')}><t.icon size={16}/>{t.label}</button>)}</nav>
-    {section==='website'?<WebsiteEditor/>:section==='programs'?<ProgramManager/>:section==='modules'?<TrainingModuleManager/>:section==='projects'?<ProjectManager/>:<AssessmentManager/>}
+    {section==='website'?<WebsiteEditor/>:section==='programs'?<ProgramManager/>:section==='modules'?<TrainingModuleManager/>:section==='submissions'?<TrainingSubmissionManager/>:section==='projects'?<ProjectManager/>:<AssessmentManager/>}
   </section>;
 }

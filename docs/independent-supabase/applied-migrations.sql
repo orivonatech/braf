@@ -635,3 +635,48 @@ INSERT INTO public.training_modules(category,position,title,sessions,topics,outc
 ('Digital Skills',9,'Cybersecurity',2,'Strong passwords; multifactor authentication; phishing; safe browsing and personal data protection.','Recognize common online threats and apply everyday security practices.','Create a personal digital safety checklist and identify warning signs in sample phishing messages.','published'),
 ('Digital Skills',10,'Freelancing',3,'Professional profiles; portfolios; proposals; scope and pricing; client communication and safe payments.','Prepare for freelance work with realistic expectations and safe client practices.','Create a sample freelance profile, service proposal and portfolio of course assignments.','published');
 UPDATE public.program_settings SET headline='Build Practical Digital Skills for Work and Business',description='Develop everyday computer skills, office productivity, online collaboration, responsible AI use, digital marketing, cybersecurity and freelancing through practical assignments. Website Development and STEM are separate specialized programs.' WHERE category='Digital Skills' AND headline='Master the Tools of Tomorrow';
+
+-- braf_digital_skills_submissions
+CREATE TABLE public.training_submissions (
+ id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+ user_id uuid NOT NULL DEFAULT auth.uid() REFERENCES auth.users(id) ON DELETE CASCADE,
+ module_id uuid NOT NULL REFERENCES public.training_modules(id) ON DELETE RESTRICT,
+ response text NOT NULL CHECK(length(btrim(response)) BETWEEN 1 AND 20000),
+ work_url text CHECK(work_url IS NULL OR (length(work_url)<=2048 AND work_url ~ '^https://[A-Za-z0-9][^[:space:]<>]*$')),
+ status text NOT NULL DEFAULT 'submitted' CHECK(status IN ('submitted','approved','revision_requested')),
+ feedback text CHECK(feedback IS NULL OR length(feedback)<=5000),
+ reviewed_at timestamptz,
+ reviewed_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
+ submitted_at timestamptz NOT NULL DEFAULT now(),
+ CHECK ((status='submitted' AND reviewed_at IS NULL AND feedback IS NULL AND reviewed_by IS NULL) OR (status IN ('approved','revision_requested') AND reviewed_at IS NOT NULL)),
+ CHECK (status<>'revision_requested' OR (feedback IS NOT NULL AND length(btrim(feedback))>0))
+);
+ALTER TABLE public.training_submissions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.training_submissions FROM PUBLIC,anon,authenticated;
+GRANT SELECT ON public.training_submissions TO authenticated;
+GRANT INSERT(module_id,response,work_url) ON public.training_submissions TO authenticated;
+GRANT UPDATE(status,feedback) ON public.training_submissions TO authenticated;
+CREATE UNIQUE INDEX training_submissions_active_unique ON public.training_submissions(user_id,module_id) WHERE status IN ('submitted','approved');
+CREATE INDEX training_submissions_member_idx ON public.training_submissions(user_id,submitted_at DESC,id);
+CREATE INDEX training_submissions_review_idx ON public.training_submissions(status,submitted_at DESC,id);
+CREATE POLICY "Members read own training submissions" ON public.training_submissions FOR SELECT TO authenticated USING (user_id=(SELECT auth.uid()) AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.user_id=(SELECT auth.uid()) AND p.status='approved'));
+CREATE POLICY "Admins read training submissions" ON public.training_submissions FOR SELECT TO authenticated USING ((SELECT braf_private.is_admin()));
+CREATE POLICY "Approved members submit training assignments" ON public.training_submissions FOR INSERT TO authenticated WITH CHECK (
+ user_id=(SELECT auth.uid()) AND status='submitted' AND NOT (SELECT braf_private.is_admin())
+ AND EXISTS (SELECT 1 FROM public.profiles p WHERE p.user_id=(SELECT auth.uid()) AND p.status='approved')
+ AND EXISTS (SELECT 1 FROM public.training_modules m WHERE m.id=module_id AND m.category='Digital Skills' AND m.status='published')
+);
+CREATE POLICY "Admins review pending training submissions" ON public.training_submissions FOR UPDATE TO authenticated USING ((SELECT braf_private.is_admin()) AND status='submitted') WITH CHECK ((SELECT braf_private.is_admin()) AND status IN ('approved','revision_requested'));
+CREATE FUNCTION braf_private.stamp_training_review() RETURNS trigger LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+BEGIN
+ IF OLD.status <> 'submitted' OR NEW.status NOT IN ('approved','revision_requested') OR NOT braf_private.is_admin() OR auth.uid() IS NULL THEN
+  RAISE EXCEPTION 'Invalid training review' USING ERRCODE='42501';
+ END IF;
+ NEW.reviewed_at:=now();
+ NEW.reviewed_by:=auth.uid();
+ NEW.feedback:=nullif(btrim(NEW.feedback),'');
+ RETURN NEW;
+END;
+$$;
+REVOKE ALL ON FUNCTION braf_private.stamp_training_review() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER training_submission_review BEFORE UPDATE ON public.training_submissions FOR EACH ROW EXECUTE FUNCTION braf_private.stamp_training_review();

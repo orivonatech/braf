@@ -1,0 +1,3 @@
+# Digital Skills participant workflow
+
+Approved non-admin members can submit written work and optional HTTPS evidence links against published Digital Skills modules. No separate enrolment gate yet. Member submissions are private to the owner and admins; one pending or approved attempt per module and member. Admin reviews are final on each attempt; request revision with feedback to allow another attempt. Attempt history is retained. Progress uses distinct approved currently published modules; not attendance, exam scores or certificates. No direct document upload or automated grading yet. Existing talent assessment remains separate. Validate with distinct approved member and admin accounts before formal acceptance.
