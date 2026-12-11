@@ -7,7 +7,7 @@ import presentation from '@/assets/photo-presentation.jpg';
 import students from '@/assets/photo-students.jpg';
 import {useSiteSettings,defaultSiteSettings} from '@/hooks/useSiteSettings';
 
-const interval=7000;
+const interval=5000;
 const motionQuery='(prefers-reduced-motion: reduce)';
 export function nextSlide(index:number,delta:number,count:number){return (index+delta+count)%count;}
 export default function HeroSection(){
@@ -20,7 +20,7 @@ export default function HeroSection(){
  ];
  const [active,setActive]=useState(0);
  const [playing,setPlaying]=useState(()=>typeof window!=='undefined'&&!window.matchMedia(motionQuery).matches);
- const [hovered,setHovered]=useState(false),[focused,setFocused]=useState(false);
+ const [contentFocused,setContentFocused]=useState(false);
  const [visible,setVisible]=useState(()=>typeof document!=='undefined'&&!document.hidden);
  useEffect(()=>{
   const media=window.matchMedia(motionQuery);
@@ -31,18 +31,18 @@ export default function HeroSection(){
   return()=>{media.removeEventListener('change',change);document.removeEventListener('visibilitychange',visibility);};
  },[]);
  useEffect(()=>{
-  if(!playing||hovered||focused||!visible)return;
+  if(!playing||contentFocused||!visible)return;
   const timer=window.setTimeout(()=>setActive(i=>nextSlide(i,1,slides.length)),interval);
   return()=>window.clearTimeout(timer);
- },[active,playing,hovered,focused,visible,slides.length]);
+ },[active,playing,contentFocused,visible,slides.length]);
  useEffect(()=>{
   if(!playing)return;
   const image=new Image();
   image.src=slides[nextSlide(active,1,slides.length)].image;
  },[active,playing]);
- function select(index:number){setPlaying(false);setActive(index);}
+ function select(index:number){setActive(index);}
  const slide=slides[active];
- return <section id="home" aria-label="BRAF highlights" aria-roledescription="carousel" className="relative overflow-hidden bg-slate-900 text-white scroll-mt-16" onMouseEnter={()=>setHovered(true)} onMouseLeave={()=>setHovered(false)} onFocusCapture={()=>setFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setFocused(false);}}>
+ return <section id="home" aria-label="BRAF highlights" aria-roledescription="carousel" className="relative overflow-hidden bg-slate-900 text-white scroll-mt-16">
   <div className="absolute inset-0" aria-hidden="true">
    <img key={slide.image} src={slide.image} alt="" fetchPriority={active===0?'high':'auto'} style={{objectPosition:slide.position}} className="w-full h-full object-cover"/>
    <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-900/85 to-slate-900/45"/>
@@ -50,7 +50,7 @@ export default function HeroSection(){
   </div>
   <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 pt-24 sm:pt-28 lg:pt-32 pb-5">
    <div className="grid items-center min-h-[330px] sm:min-h-[360px] lg:min-h-[390px]">
-    <div key={active} role="group" aria-roledescription="slide" aria-label={(active+1)+' of '+slides.length} aria-live={playing?'off':'polite'} className="max-w-3xl space-y-4 motion-safe:animate-[hero-reveal_450ms_ease-out]">
+    <div key={active} role="group" aria-roledescription="slide" aria-label={(active+1)+' of '+slides.length} aria-live={playing?'off':'polite'} onFocusCapture={()=>setContentFocused(true)} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setContentFocused(false);}} className="max-w-3xl space-y-4 motion-safe:animate-[hero-reveal_450ms_ease-out]">
      <p className="text-sm font-semibold text-amber-300">{slide.kicker}</p>
      <h1 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight break-words">{slide.title}</h1>
      <p className="text-base sm:text-lg leading-relaxed text-white max-w-2xl break-words">{slide.description}</p>
