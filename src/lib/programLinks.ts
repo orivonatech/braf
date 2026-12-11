@@ -1,5 +1,5 @@
 export const PROGRAM_CATEGORIES = [
-  'Digital Skills', 'Website Development', 'Arts', 'Languages', 'Photography', 'Videography',
+  'Digital Skills', 'Website Development', 'STEM', 'Arts', 'Languages', 'Photography', 'Videography',
   'Sports (Volleyball & Basketball)', 'Martial Arts (KungFu & Karate)',
   'Business / Financial Literacy', 'Coaching & Refereeing',
 ] as const;
@@ -8,5 +8,6 @@ export function programLink(category: ProgramCategory) {
   return '/programs?'+new URLSearchParams({category}).toString();
 }
 export function resolveProgramCategory(value: string | null): ProgramCategory | 'all' {
-  return PROGRAM_CATEGORIES.find(category=>category===value) ?? 'all';
+  const aliases: Record<string,ProgramCategory> = {'Arts & Design':'Arts','Sports & Athletics':'Sports (Volleyball & Basketball)','Business':'Business / Financial Literacy'};
+  return PROGRAM_CATEGORIES.find(category=>category===value) ?? (value && Object.prototype.hasOwnProperty.call(aliases,value) ? aliases[value] : 'all');
 }

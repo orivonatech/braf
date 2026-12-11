@@ -30,6 +30,10 @@ const fileTypeIcons: Record<string, React.ElementType> = {
 };
 
 const categoryDescriptions: Record<string, { headline: string; body: string }> = {
+  'STEM': {
+    headline: 'Science, Technology, Engineering and Mathematics',
+    body: 'Explore practical science and technology projects, including artificial intelligence, Internet of Things, engineering, and problem-solving for real-world needs.',
+  },
   'Website Development': {
     headline: 'Build Modern, Responsive Websites',
     body: 'Explore website design and development through HTML, CSS, JavaScript, responsive layouts, accessibility, Git version control, hosting and deployment. Build practical portfolio projects and develop skills for freelance work and digital careers.',
@@ -75,6 +79,7 @@ const categoryDescriptions: Record<string, { headline: string; body: string }> =
 const categoryColors: Record<string, string> = {
   'Digital Skills': '#3B82F6',
   'Website Development': '#0F766E',
+  'STEM': '#4338CA',
   'Arts': '#F59E0B',
   'Languages': '#EC4899',
   'Photography': '#8B5CF6',
@@ -123,7 +128,7 @@ export default function Programs() {
     fetchContent();
   }, []);
 
-  const filtered = activeCategory === 'all' ? content : content.filter(c => c.program_category === activeCategory);
+  const filtered = activeCategory === 'all' ? content : content.filter(c => resolveProgramCategory(c.program_category) === activeCategory);
   const activeInfo = activeCategory !== 'all' ? categoryDescriptions[activeCategory] : null;
   const activeTimeline = activeCategory !== 'all' ? categoryTimelines[activeCategory] : null;
 
@@ -131,7 +136,7 @@ export default function Programs() {
     <>
       <Helmet>
         <title>Talent Programs — Digital, Arts, Sports, Business & More | BRAF Ltd</title>
-        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Website Development, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
+        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Website Development, STEM, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
         <link rel="canonical" href="https://braf.lovable.app/programs" />
         <meta property="og:title" content="Talent Programs | BRAF Ltd" />
         <meta property="og:description" content="Digital Skills, Website Development, Arts, Languages, Sports, Martial Arts, Business, and Coaching programs for Rwandan youth." />
@@ -180,7 +185,7 @@ export default function Programs() {
                 {activeInfo.body}
               </p>
 
-              {activeCategory === 'Website Development' && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
+              {(activeCategory === 'Website Development' || activeCategory === 'STEM') && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
               {/* Program Timeline */}
               {activeTimeline && (
                 <div className="mt-5 flex flex-wrap gap-3">

@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-import { PROGRAM_CATEGORIES as CATEGORIES } from '@/lib/programLinks';
+import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory } from '@/lib/programLinks';
 
 interface ContentItem {
   id: string;
@@ -28,6 +28,7 @@ const fileTypeIcons: Record<string, React.ElementType> = {
 const categoryColors: Record<string, string> = {
   'Digital Skills': '#3B82F6',
   'Website Development': '#0F766E',
+  'STEM': '#4338CA',
   'Arts': '#F59E0B',
   'Languages': '#EC4899',
   'Photography': '#8B5CF6',
@@ -39,6 +40,10 @@ const categoryColors: Record<string, string> = {
 };
 
 const categoryDescriptions: Record<string, { headline: string; body: string }> = {
+  'STEM': {
+    headline: 'Science, Technology, Engineering and Mathematics',
+    body: 'Explore practical science and technology projects, including artificial intelligence, Internet of Things, engineering, and problem-solving for real-world needs.',
+  },
   'Website Development': {
     headline: 'Build Modern, Responsive Websites',
     body: 'Explore website design and development through HTML, CSS, JavaScript, responsive layouts, accessibility, Git version control, hosting and deployment. Build practical portfolio projects and develop skills for freelance work and digital careers.',
@@ -104,14 +109,14 @@ export default function ProgramsSection() {
         .select('id, title, description, program_category, file_url, file_type, thumbnail_url')
         .eq('published', true)
         .order('publish_date', { ascending: false })
-        .limit(12);
+        .limit(1000);
       setContent(data || []);
     };
     fetchContent();
   }, []);
 
-  const filtered = content.filter(c => c.program_category === activeCategory);
-  const categoryCounts = CATEGORIES.map(c => ({ name: c, count: content.filter(i => i.program_category === c).length }));
+  const filtered = content.filter(c => resolveProgramCategory(c.program_category) === activeCategory);
+  const categoryCounts = CATEGORIES.map(c => ({ name: c, count: content.filter(i => resolveProgramCategory(i.program_category) === c).length }));
   const activeInfo = categoryDescriptions[activeCategory];
   const activeTimeline = categoryTimelines[activeCategory];
 
@@ -163,7 +168,7 @@ export default function ProgramsSection() {
               {activeInfo.body}
             </p>
 
-            {activeCategory === 'Website Development' && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
+            {(activeCategory === 'Website Development' || activeCategory === 'STEM') && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
               {/* Program Timeline */}
             {activeTimeline && (
               <div className="mt-3 flex flex-wrap gap-2">

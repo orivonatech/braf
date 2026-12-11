@@ -6,9 +6,15 @@ describe('footer program links', () => {
     expect(url.pathname).toBe('/programs');
     expect(resolveProgramCategory(url.searchParams.get('category'))).toBe(category);
   });
+  it('maps existing administrator categories to public program categories',()=>{
+    expect(resolveProgramCategory('Arts & Design')).toBe('Arts');
+    expect(resolveProgramCategory('Sports & Athletics')).toBe('Sports (Volleyball & Basketball)');
+    expect(resolveProgramCategory('Business')).toBe('Business / Financial Literacy');
+    expect(resolveProgramCategory('constructor')).toBe('all');
+  });
   it('safely falls back for unknown categories',()=>{
     expect(resolveProgramCategory(null)).toBe('all');
-    expect(resolveProgramCategory('STEM')).toBe('all');
+    expect(resolveProgramCategory('STEM')).toBe('STEM');
     expect(resolveProgramCategory('<script>')).toBe('all');
   });
 });

@@ -111,7 +111,7 @@ export default function ContentManager() {
       if (error) {
         toast.error(`Failed to save: ${error.message}`);
       } else {
-        toast.success('Content added successfully!');
+        toast.success(published ? 'Content published successfully.' : 'Draft saved. Publish it to make it visible on the website.');
         resetForm();
         fetchContent();
       }
@@ -134,11 +134,12 @@ export default function ContentManager() {
   };
 
   const togglePublish = async (id: string, current: boolean) => {
-    const { error } = await supabase.from('program_content').update({ published: !current }).eq('id', id);
-    if (error) {
-      toast.error('Failed to update');
+    const {data,error} = await supabase.from('program_content').update({ published: !current }).eq('id', id).select('id,published').single();
+    if (error || !data) {
+      toast.error('Unable to update publication status. Please try again.');
     } else {
-      fetchContent();
+      setContent(prev=>prev.map(item=>item.id===id?{...item,published:data.published}:item));
+      toast.success(data.published?'Published on the website.':'Unpublished. Content is now a draft.');
     }
   };
 
