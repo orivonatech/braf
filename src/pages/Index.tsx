@@ -25,8 +25,8 @@ const Index = () => {
     <Navbar />
     <main id="main-content">
       <HeroSection />
-      <ImpactSection/>
       <ProgramsSection />
+      <ImpactSection/>
       <SolutionSection />
       <AssessmentSection />
       <ProjectsSection />
