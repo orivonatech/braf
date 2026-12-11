@@ -192,21 +192,21 @@ export default function Dashboard() {
   return (
     <div className="min-h-screen bg-background workspace-compact">
       {/* Top nav */}
-      <nav className="sticky top-0 z-40 bg-card border-b border-border px-3 sm:px-4 py-2">
+      <nav className="sticky top-0 z-40 brand-chrome border-b border-white/15 px-3 sm:px-4 py-2">
         <div className="w-full max-w-screen-2xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <span className="font-heading font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</span>
+          <span className="font-heading font-bold text-white"><span className="text-accent">B</span>RAF Ltd</span>
           <div className="contents">
             {isAdmin && (
               <div className="flex order-last w-full md:order-none md:w-auto min-w-0 overflow-x-auto gap-1 pb-0.5" role="group" aria-label="Administrator sections">
-                <button onClick={() => setActiveTab('overview')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Overview</button>
-                <button onClick={() => setActiveTab('users')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Users size={12} /> Members</button>
-                <button onClick={() => setActiveTab('content')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}><Shield size={12} /> Content</button>
-                <button onClick={() => setActiveTab('platform')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:text-foreground'}`}>Platform</button>
+                <button onClick={() => setActiveTab('overview')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}>Overview</button>
+                <button onClick={() => setActiveTab('users')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}><Users size={12} /> Members</button>
+                <button onClick={() => setActiveTab('content')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}><Shield size={12} /> Content</button>
+                <button onClick={() => setActiveTab('platform')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-slate-200 hover:text-accent'}`}>Platform</button>
               </div>
             )}
-            <span className="text-xs sm:text-sm font-body text-foreground truncate max-w-[35vw] sm:max-w-[13rem] ml-auto md:ml-0">{isAdmin ? "Administrator" : profile?.full_name}</span>
-            {tier && <span className="text-xs px-2 py-0.5 rounded-full font-heading" style={{ backgroundColor: `${tier.color}20`, color: tier.color }}>{tier.label}</span>}
-            <button onClick={signOut} aria-label="Sign out" title="Sign out" className="inline-flex items-center justify-center min-w-10 min-h-10 text-muted-foreground hover:text-foreground transition-colors"><LogOut size={18} /></button>
+            <span className="text-xs sm:text-sm font-body text-white truncate max-w-[35vw] sm:max-w-[13rem] ml-auto md:ml-0">{isAdmin ? "Administrator" : profile?.full_name}</span>
+            {tier && <span className="text-xs px-2 py-0.5 rounded-full font-heading" style={{ backgroundColor: `${tier.color}30`, color: "#F8FAFC" }}>{tier.label}</span>}
+            <button onClick={signOut} aria-label="Sign out" title="Sign out" className="inline-flex items-center justify-center min-w-10 min-h-10 text-slate-200 hover:text-accent transition-colors"><LogOut size={18} /></button>
           </div>
         </div>
       </nav>

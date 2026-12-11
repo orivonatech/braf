@@ -195,3 +195,8 @@
   .public-section .section-subheading { margin-bottom: 1.5rem; }
 }
 section[id], footer[id] { scroll-margin-top: 4.5rem; }
+
+/* One brand surface for public navigation, authenticated navigation and footer. */
+:root { --brand-chrome: #111827; }
+.brand-chrome { background-color: var(--brand-chrome); color: #fff; }
+.brand-chrome a:focus-visible, .brand-chrome button:focus-visible { outline: 2px solid #F59E0B; outline-offset: 3px; }
