@@ -28,6 +28,10 @@ const fileTypeIcons: Record<string, React.ElementType> = {
 };
 
 const categoryDescriptions: Record<string, { headline: string; body: string }> = {
+  'Website Development': {
+    headline: 'Build Modern, Responsive Websites',
+    body: 'Explore website design and development through HTML, CSS, JavaScript, responsive layouts, accessibility, Git version control, hosting and deployment. Build practical portfolio projects and develop skills for freelance work and digital careers.',
+  },
   'Digital Skills': {
     headline: 'Master the Tools of Tomorrow',
     body: 'From basic computer literacy and internet navigation to coding, web development, and online safety — our Digital Skills program equips youth with the competencies needed for Rwanda\'s growing digital economy and the modern workplace.',
@@ -68,6 +72,7 @@ const categoryDescriptions: Record<string, { headline: string; body: string }> =
 
 const categoryColors: Record<string, string> = {
   'Digital Skills': '#3B82F6',
+  'Website Development': '#0F766E',
   'Arts': '#F59E0B',
   'Languages': '#EC4899',
   'Photography': '#8B5CF6',
@@ -123,10 +128,10 @@ export default function Programs() {
     <>
       <Helmet>
         <title>Talent Programs — Digital, Arts, Sports, Business & More | BRAF Ltd</title>
-        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
+        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Website Development, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
         <link rel="canonical" href="https://braf.lovable.app/programs" />
         <meta property="og:title" content="Talent Programs | BRAF Ltd" />
-        <meta property="og:description" content="Digital Skills, Arts, Languages, Sports, Martial Arts, Business, and Coaching programs for Rwandan youth." />
+        <meta property="og:description" content="Digital Skills, Website Development, Arts, Languages, Sports, Martial Arts, Business, and Coaching programs for Rwandan youth." />
         <meta property="og:url" content="https://braf.lovable.app/programs" />
       </Helmet>
       <Navbar />
@@ -138,7 +143,7 @@ export default function Programs() {
             </Link>
             <h1 className="text-3xl md:text-4xl font-heading font-bold text-foreground mb-2">Programs</h1>
             <p className="text-muted-foreground font-body max-w-xl mb-4">
-              Explore curated content across our nine talent development programs.
+              Explore curated content across our {CATEGORIES.length} talent development programs.
             </p>
           </motion.div>
 
@@ -172,6 +177,7 @@ export default function Programs() {
                 {activeInfo.body}
               </p>
 
+              {activeCategory === 'Website Development' && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
               {/* Program Timeline */}
               {activeTimeline && (
                 <div className="mt-5 flex flex-wrap gap-3">

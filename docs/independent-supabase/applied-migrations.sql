@@ -552,3 +552,6 @@ ALTER POLICY "Users can create their own assessments" ON public.assessments WITH
 
 -- Migration 20261211091417: braf_projects_creator_index
 CREATE INDEX projects_created_by_idx ON public.projects(created_by);
+
+-- braf_website_development_program: allow a dedicated Website Development content category.
+ALTER TABLE public.program_content DROP CONSTRAINT program_content_program_category_check, ADD CONSTRAINT program_content_program_category_check CHECK (program_category IN ('Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM', 'Website Development'));

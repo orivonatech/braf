@@ -1,5 +1,5 @@
 export const PROGRAM_CATEGORIES = [
-  'Digital Skills', 'Arts', 'Languages', 'Photography', 'Videography',
+  'Digital Skills', 'Website Development', 'Arts', 'Languages', 'Photography', 'Videography',
   'Sports (Volleyball & Basketball)', 'Martial Arts (KungFu & Karate)',
   'Business / Financial Literacy', 'Coaching & Refereeing',
 ] as const;

@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { motion } from 'framer-motion';
 
 const educationLevels = ['Primary', 'Secondary', 'Vocational/TVET', 'University', 'Other'];
-const talentCategories = ['Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business & Entrepreneurship', 'Agriculture', 'STEM', 'Media'];
+const talentCategories = ['Digital Skills', 'Website Development', 'Arts & Design', 'Sports & Athletics', 'Business & Entrepreneurship', 'Agriculture', 'STEM', 'Media'];
 
 export default function Register() {
   const navigate = useNavigate();

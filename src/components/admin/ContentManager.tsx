@@ -4,7 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
-const PROGRAM_CATEGORIES = ['Digital Skills', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM'] as const;
+const PROGRAM_CATEGORIES = ['Digital Skills', 'Website Development', 'Arts & Design', 'Sports & Athletics', 'Business', 'STEM'] as const;
 const FILE_TYPES = ['video', 'image', 'gif', 'sticker'] as const;
 
 type ProgramCategory = typeof PROGRAM_CATEGORIES[number];

@@ -27,6 +27,7 @@ const quickLinks = [
 ];
 const programs = [
   { label: 'Digital Skills', category: 'Digital Skills' },
+  { label: 'Website Development', category: 'Website Development' },
   { label: 'Arts & Design', category: 'Arts' },
   { label: 'Sports & Athletics', category: 'Sports (Volleyball & Basketball)' },
   { label: 'Business', category: 'Business / Financial Literacy' },

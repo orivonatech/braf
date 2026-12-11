@@ -4,17 +4,7 @@ import { motion } from 'framer-motion';
 import { Film, Image, Sparkles, ArrowRight, ClipboardCheck, Calendar, Clock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
-const CATEGORIES = [
-  'Digital Skills',
-  'Arts',
-  'Languages',
-  'Photography',
-  'Videography',
-  'Sports (Volleyball & Basketball)',
-  'Martial Arts (KungFu & Karate)',
-  'Business / Financial Literacy',
-  'Coaching & Refereeing',
-] as const;
+import { PROGRAM_CATEGORIES as CATEGORIES } from '@/lib/programLinks';
 
 interface ContentItem {
   id: string;
@@ -35,6 +25,7 @@ const fileTypeIcons: Record<string, React.ElementType> = {
 
 const categoryColors: Record<string, string> = {
   'Digital Skills': '#3B82F6',
+  'Website Development': '#0F766E',
   'Arts': '#F59E0B',
   'Languages': '#EC4899',
   'Photography': '#8B5CF6',
@@ -46,6 +37,10 @@ const categoryColors: Record<string, string> = {
 };
 
 const categoryDescriptions: Record<string, { headline: string; body: string }> = {
+  'Website Development': {
+    headline: 'Build Modern, Responsive Websites',
+    body: 'Explore website design and development through HTML, CSS, JavaScript, responsive layouts, accessibility, Git version control, hosting and deployment. Build practical portfolio projects and develop skills for freelance work and digital careers.',
+  },
   'Digital Skills': {
     headline: 'Master the Tools of Tomorrow',
     body: 'From basic computer literacy and internet navigation to coding, web development, and online safety — our Digital Skills program equips youth with the competencies needed for Rwanda\'s growing digital economy and the modern workplace.',
@@ -124,7 +119,7 @@ export default function ProgramsSection() {
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
           <h2 className="section-heading text-center">Our Programs</h2>
           <p className="section-subheading text-center mb-6 lg:mb-8">
-            Explore curated content across nine talent development tracks
+            Explore curated content across {CATEGORIES.length} talent development tracks
           </p>
         </motion.div>
 
@@ -166,7 +161,8 @@ export default function ProgramsSection() {
               {activeInfo.body}
             </p>
 
-            {/* Program Timeline */}
+            {activeCategory === 'Website Development' && <p className="mt-3 text-sm text-muted-foreground">Training schedule to be announced.</p>}
+              {/* Program Timeline */}
             {activeTimeline && (
               <div className="mt-3 flex flex-wrap gap-2">
                 <span
