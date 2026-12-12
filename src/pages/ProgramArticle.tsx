@@ -1,3 +1,5 @@
+import PublicSeo from '@/components/landing/PublicSeo';
+import SharePage from '@/components/landing/SharePage';
 import StemProjectCard from '@/components/landing/StemProjectCard';
 import {stemSummary} from '@/lib/stemProjects';
 import { useEffect } from 'react';
@@ -5,10 +7,8 @@ import ArticleImage from '@/components/landing/ArticleImage';
 import ArticleBody from '@/components/landing/ArticleBody';
 import { articleExcerpt } from '@/lib/articleFormatting';
 import { Link,useParams } from 'react-router-dom';
-import { Helmet } from 'react-helmet-async';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ChevronRight, Link2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import { supabase } from '@/integrations/supabase/client';
@@ -38,17 +38,8 @@ export default function ProgramArticle(){
   const categoryName=category==='all'?(item?.program_category??'Programs'):settings.name(category);
   const back=isStem?STEM_PROJECT_LINK:category==='all'?'/programs':programLink(category);
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[id]);
-  async function copyLink(){
-    if(!item)return;
-    try{await navigator.clipboard.writeText(new URL(programArticleLink(item.id),window.location.origin).href);toast.success('Article link copied.');}
-    catch{toast.error('Copy the article link from your browser address bar.');}
-  }
   return <div className="min-h-screen flex flex-col bg-background">
-    <Helmet><title>{item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'}</title>
-      {item&&<meta name="description" content={((isStem?stemSummary(item):articleExcerpt(item.description??'',item.title))||item.title).slice(0,160)}/>}
-      {item&&<link rel="canonical" href={'https://braf.vercel.app'+programArticleLink(item.id)}/>}
-      {(!item||query.isError)&&<meta name="robots" content="noindex"/>}
-    </Helmet>
+    <PublicSeo title={item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'} description={item?((isStem?stemSummary(item):articleExcerpt(item.description??'',item.title))||item.title).slice(0,160):'BRAF program article'} path={programArticleLink(id??'')} noindex={!item||query.isError} image={item?.file_type==='video'?item.thumbnail_url??undefined:item?.file_url}/>
     <Navbar/>
     <main className="public-motion public-page-entry flex-1 w-full public-inner-page pb-6 sm:pb-8">
       <div className="public-reading-shell">
@@ -60,12 +51,12 @@ export default function ProgramArticle(){
         :query.isLoading?<p role="status" className="py-8 text-muted-foreground">Loading article…</p>
         :query.isError?<section role="alert" className="py-8"><h1 className="font-heading text-2xl font-bold">Unable to load article</h1><button type="button" className="btn-accent mt-4" onClick={()=>query.refetch()}>Try again</button></section>
         :!item?<section className="py-8"><h1 className="font-heading text-2xl font-bold">Article not found</h1><p className="mt-2 text-muted-foreground">This article is unavailable or has not been published.</p><Link className="inline-flex mt-4 text-primary font-semibold" to="/programs">Browse programs</Link></section>
-        :isStem?<><StemProjectCard item={item} heading="h1"/><Link to={STEM_PROJECT_LINK} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11 mt-3"><ArrowLeft size={16}/>Back to STEM projects</Link></>:<article className="min-w-0">
+        :isStem?<><StemProjectCard item={item} heading="h1"/><SharePage title={item.title} path={programArticleLink(item.id)}/><Link to={STEM_PROJECT_LINK} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11 mt-3"><ArrowLeft size={16}/>Back to STEM projects</Link></>:<article className="min-w-0">
           <p className="text-sm font-semibold text-primary mb-2">{categoryName}</p>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight tracking-tight break-words">{item.title}</h1>
           <div className="mt-3 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <span className="text-sm text-muted-foreground">BRAF Ltd{item.publish_date&&Number.isFinite(Date.parse(item.publish_date))?' · '+new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Kigali'}).format(new Date(item.publish_date)):''}</span>
-            <button type="button" onClick={copyLink} className="inline-flex items-center gap-2 min-h-10 px-3 rounded-md border border-border text-sm font-medium hover:bg-card"><Link2 size={16}/>Copy link</button>
+            <SharePage title={item.title} path={programArticleLink(item.id)}/>
           </div>
           {item.file_type==='video'?<video src={item.file_url} controls playsInline preload="metadata" className="block w-full max-w-2xl mx-auto max-h-[360px] rounded-lg object-contain bg-black"/>
             :<ArticleImage src={item.file_url} alt={item.title} wrapperClassName="max-w-xl mx-auto" className="block w-full h-auto max-h-[280px] sm:max-h-[320px] rounded-lg object-contain"/>}

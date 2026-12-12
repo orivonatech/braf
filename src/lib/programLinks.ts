@@ -12,9 +12,11 @@ export type ContentCategory=typeof CONTENT_CATEGORIES[number];
 export function resolveContentCategory(value:string|null):ContentCategory|'all'{
  return value===STEM_PROJECT_CATEGORY?STEM_PROJECT_CATEGORY:resolveProgramCategory(value);
 }
-export function programLink(category: ProgramCategory) {
-  return '/programs?'+new URLSearchParams({category}).toString();
-}
+export const programSlugs:Record<ProgramCategory,string>={
+ 'Digital Skills':'digital-skills','Website Development':'website-development','Arts':'arts','Languages':'languages','Photography':'photography','Videography':'videography','Sports (Volleyball & Basketball)':'sports','Martial Arts (KungFu & Karate)':'martial-arts','Business / Financial Literacy':'business-financial-literacy','Coaching & Refereeing':'coaching-refereeing'
+};
+export function programLink(category: ProgramCategory){return '/programs/'+programSlugs[category];}
+export function categoryFromSlug(slug:string|undefined){return PROGRAM_CATEGORIES.find(c=>programSlugs[c]===slug)??'all';}
 export function resolveProgramCategory(value: string | null): ProgramCategory | 'all' {
   const aliases: Record<string,ProgramCategory> = {'Arts & Design':'Arts','Sports & Athletics':'Sports (Volleyball & Basketball)','Business':'Business / Financial Literacy'};
   return PROGRAM_CATEGORIES.find(category=>category===value) ?? (value && Object.prototype.hasOwnProperty.call(aliases,value) ? aliases[value] : 'all');

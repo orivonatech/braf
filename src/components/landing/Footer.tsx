@@ -24,6 +24,7 @@ const socialLinks = [
 const quickLinks = [
   { label: 'Home', href: '/#home' },
   { label: 'Programs', href: '/programs' },
+  { label: 'Free resources', href: '/resources' },
   { label: 'Projects', href: '/#projects' },
   { label: 'STEM projects', href: '/#stem-projects' },
   { label: 'How It Works', href: '/#solution' },

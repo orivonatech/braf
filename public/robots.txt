@@ -3,5 +3,8 @@ Allow: /
 Disallow: /dashboard
 Disallow: /login
 Disallow: /register
+Disallow: /admin
+Disallow: /learn/
+Disallow: /learning/
 
 Sitemap: https://braf.vercel.app/sitemap.xml

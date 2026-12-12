@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PROGRAM_CATEGORIES, programLink, resolveProgramCategory, programArticleLink, isProgramArticleId, resolveContentCategory, STEM_PROJECT_LINK } from '@/lib/programLinks';
+import { PROGRAM_CATEGORIES, programLink, categoryFromSlug, resolveProgramCategory, programArticleLink, isProgramArticleId, resolveContentCategory, STEM_PROJECT_LINK } from '@/lib/programLinks';
 describe('footer program links', () => {
   it.each(PROGRAM_CATEGORIES)('round trips %s',category=>{
     const url=new URL(programLink(category),'https://braf.vercel.app');
-    expect(url.pathname).toBe('/programs');
-    expect(resolveProgramCategory(url.searchParams.get('category'))).toBe(category);
+    expect(url.pathname).toMatch(/^\/programs\/[a-z-]+$/);
+    expect(categoryFromSlug(url.pathname.split('/')[2])).toBe(category);
   });
   it('maps existing administrator categories to public program categories',()=>{
     expect(resolveProgramCategory('Arts & Design')).toBe('Arts');

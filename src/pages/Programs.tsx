@@ -9,10 +9,12 @@ import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
-import { Helmet } from 'react-helmet-async';
+import PublicSeo from '@/components/landing/PublicSeo';
+import SharePage from '@/components/landing/SharePage';
+import {programSeo,directorySeo} from '@/lib/publicSeo';
 import { ArrowRight, Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory, programLink, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
+import { Link, Navigate, useSearchParams, useParams, useNavigate } from 'react-router-dom';
+import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory, categoryFromSlug, programLink, type ProgramCategory, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 
@@ -21,7 +23,9 @@ import Footer from '@/components/landing/Footer';
 export default function Programs() {
   const settings=useProgramSettings();
   const [searchParams,setSearchParams]=useSearchParams();
-  const activeCategory=resolveProgramCategory(searchParams.get('category'));
+  const {slug}=useParams(),navigate=useNavigate();
+  const activeCategory=slug?categoryFromSlug(slug):resolveProgramCategory(searchParams.get('category'));
+  const seo=activeCategory==='all'?directorySeo:programSeo(activeCategory);
   const search=(searchParams.get('q')??'').slice(0,150);
   const sort=searchParams.get('sort')==='oldest'?'oldest':'newest';
   const page=articlePage(searchParams.get('page'));
@@ -32,7 +36,7 @@ export default function Programs() {
     Object.entries(changes).forEach(([key,value])=>value?next.set(key,value):next.delete(key));
     return next;
   },{replace});
-  const setActiveCategory=(category:string)=>change({category:category==='all'?null:category,page:null,q:null});
+  const setActiveCategory=(category:ProgramCategory|'all')=>navigate(category==='all'?'/programs':programLink(category));
   const query=useArticleCatalog(activeCategory,search,sort,page);
   const total=query.data?.count??0;
   const pages=Math.max(1,Math.ceil(total/ARTICLE_PAGE_SIZE));
@@ -42,24 +46,20 @@ export default function Programs() {
   },[query.isSuccess,page,pages]);
   const jump=(next:number)=>{change({page:next===1?null:String(next)});document.getElementById('program-articles')?.scrollIntoView({block:'start'});};
   if(searchParams.get('category')===STEM_PROJECT_CATEGORY)return <Navigate to={STEM_PROJECT_LINK} replace/>;
+  if(slug&&activeCategory==='all')return <Navigate to='/programs' replace/>;
+  if(!slug&&activeCategory!=='all'){const next=new URLSearchParams(searchParams);next.delete('category');return <Navigate to={programLink(activeCategory)+(next.size?'?'+next.toString():'')} replace/>;}
   return (
     <>
-      <Helmet>
-        <title>Talent Programs — Digital, Arts, Sports, Business & More | BRAF Ltd</title>
-        <meta name="description" content="Explore BRAF Ltd talent programs in Rwanda: Digital Skills, Website Development, Arts, Languages, Photography, Videography, Sports, Martial Arts, Business, and Coaching for youth development." />
-        <link rel="canonical" href="https://braf.vercel.app/programs" />
-        <meta property="og:title" content="Talent Programs | BRAF Ltd" />
-        <meta property="og:description" content="Digital Skills, Website Development, Arts, Languages, Sports, Martial Arts, Business, and Coaching programs for Rwandan youth." />
-        <meta property="og:url" content="https://braf.vercel.app/programs" />
-      </Helmet>
+      <PublicSeo {...seo} noindex={!!search||sort==='oldest'||page>1}/>
       <Navbar />
       <main className="public-motion public-page-entry bg-background public-inner-page program-catalog">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">Programs</h1><p className="text-sm text-muted-foreground mt-1 public-prose">Explore our {CATEGORIES.length} talent development programs. Compare their objectives, practical learning areas and potential future pathways to find a direction that matches your interests.</p></header>
+          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">{activeCategory==='all'?'Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">Explore our {CATEGORIES.length} talent development programs. Compare their objectives, practical learning areas and potential future pathways to find a direction that matches your interests.</p></header>
           <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
             <ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>
             <div className="min-w-0 space-y-3">
               {activeCategory==='all'?<section aria-label="All programs" className="rounded-lg border border-border bg-card p-4 space-y-3"><h2 className="font-heading font-semibold text-lg">All programs</h2><div className="grid sm:grid-cols-2 gap-2">{CATEGORIES.map(category=><Link key={category} to={programLink(category)} className="flex gap-2 items-center border border-border rounded-md p-3 hover:border-primary/60"><span className="flex-1 min-w-0"><span className="block font-semibold text-sm break-words">{settings.name(category)}</span><span className="block text-xs mt-1 text-muted-foreground line-clamp-2">{settings.find(category)?.headline??categoryDescriptions[category]?.headline}</span></span><ArrowRight size={16} className="shrink-0 text-muted-foreground"/></Link>)}</div></section>:<ProgramOverview category={activeCategory} settings={settings}/>}
+          {activeCategory!=='all'&&<SharePage title={seo.title} path={seo.path}/>}<Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link>
           {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
           {activeCategory!=='all'&&<ProgramDetails category={activeCategory}/>}
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}

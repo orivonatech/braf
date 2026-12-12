@@ -6,7 +6,19 @@
   "rewrites": [
     {
       "source": "/((?!assets/|images/|favicon.ico|robots.txt|sitemap.xml).*)",
-      "destination": "/index.html"
+      "destination": "/"
+    }
+  ],
+  "cleanUrls": true,
+  "headers": [
+    {
+      "source": "/(admin|dashboard|login|register|learn|learning|enroll)(/.*)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ]
 }

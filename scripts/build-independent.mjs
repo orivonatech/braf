@@ -38,4 +38,7 @@ const result = spawnSync('bun',['run','build'],{
   env:{...process.env,VITE_SUPABASE_URL:expectedUrl,VITE_SUPABASE_PROJECT_ID:expectedRef,VITE_SUPABASE_PUBLISHABLE_KEY:key},
 });
 if (result.error) throw result.error;
-process.exit(result.status ?? 1);
+if(result.status!==0)process.exit(result.status??1);
+const seo=spawnSync('bun',['scripts/generate-public-seo.ts'],{stdio:'inherit',env:{...process.env,VITE_SUPABASE_PUBLISHABLE_KEY:key},shell:process.platform==='win32'});
+if(seo.error)throw seo.error;
+process.exit(seo.status??1);

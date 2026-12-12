@@ -1,3 +1,5 @@
+import PublicSeo from '@/components/landing/PublicSeo';
+import {homeSeo} from '@/lib/publicSeo';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import Navbar from '@/components/landing/Navbar';
@@ -23,7 +25,7 @@ const Index = () => {
   },[hash,key]);
   return (
   <>
-    <Navbar />
+    <PublicSeo {...homeSeo}/><Navbar />
     <main id="main-content" className="public-motion public-home">
       <HeroSection />
       <PublicReveal><ProgramsSection /></PublicReveal>
