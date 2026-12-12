@@ -4,6 +4,8 @@ import {homeSeo,directorySeo,programPages,siteOrigin} from '../src/lib/publicSeo
 import {guides} from '../src/lib/freeResources';
 const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
 const original=readFileSync('dist/index.html','utf8');
+// Dynamic public articles and private routes need a neutral shell, not the homepage canonical.
+writeFileSync('dist/app-shell.html',original);
 const link=(path:string,title:string)=>'<li><a href="'+esc(path)+'">'+esc(title)+'</a></li>';
 const programs=programPages.map(p=>link(p.path,p.category)).join('');
 const resources=guides.map(g=>link('/resources/'+g.slug,g.title)).join('');

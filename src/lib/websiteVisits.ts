@@ -31,7 +31,7 @@ export function landingGroup(path:string,search=''){
 export function trafficSource(search:string,referrer:string){
  const known:Record<string,string>={google:'Google',whatsapp:'WhatsApp',facebook:'Facebook',instagram:'Instagram',linkedin:'LinkedIn',youtube:'YouTube',tiktok:'TikTok',bing:'Other search',duckduckgo:'Other search'};
  const utm=(new URLSearchParams(search).get('utm_source')??'').toLowerCase();
- if(Object.hasOwn(known,utm))return known[utm];
+ if(Object.prototype.hasOwnProperty.call(known,utm))return known[utm];
  try{const h=new URL(referrer).hostname.toLowerCase();
  const match=(domain:string)=>h===domain||h.endsWith('.'+domain);
  if(match('braf.vercel.app'))return 'Direct / unknown';

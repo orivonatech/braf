@@ -60,3 +60,18 @@ test('STEM gallery shows summary and allows selecting images',async({page})=>{
  await expect(page.getByText(/Image 2 of /)).toBeVisible();
  await expect(page.getByRole('button',{name:'Show project image 2'})).toHaveAttribute('aria-pressed','true');
 });
+
+test('program search pages and free learning resources have distinct canonical URLs',async({page})=>{
+ await page.goto('/programs?category=Digital+Skills');
+ await expect(page).toHaveURL(/\/programs\/digital-skills$/);
+ await expect(page.getByRole('heading',{name:'Digital Skills',level:1})).toBeVisible();
+ await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/programs/digital-skills');
+ await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
+ await page.getByRole('link',{name:'Explore free learning resources',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Free learning resources',level:1})).toBeVisible();
+ await page.getByRole('link',{name:/Create a simple monthly budget in Excel/}).click();
+ await expect(page.getByRole('heading',{name:'Create a simple monthly budget in Excel',level:1})).toBeVisible();
+ await expect(page.getByText(/The result should be 60000/)).toBeVisible();
+ await expect(page.getByRole('navigation',{name:'Share this page'}).getByRole('link',{name:'WhatsApp'})).toBeVisible();
+ await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/resources/excel-budget');
+});
