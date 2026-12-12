@@ -12,7 +12,7 @@
   "cleanUrls": true,
   "headers": [
     {
-      "source": "/(admin|dashboard|login|register|learn|learning|enroll)(/.*)?",
+      "source": "/(admin|dashboard|login|register|reset-password|learn|learning|enroll)(/.*)?",
       "headers": [
         {
           "key": "X-Robots-Tag",

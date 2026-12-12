@@ -1,3 +1,5 @@
+import {authRedirect} from '@/lib/siteOrigin';
+import {Helmet} from 'react-helmet-async';
 import { useState } from 'react';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { resolveProgramCategory } from '@/lib/programLinks';
@@ -48,10 +50,10 @@ export default function Register() {
     setServerError('');
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
-      email: form.email,
+      email: form.email.trim(),
       password: form.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/dashboard`,
+        emailRedirectTo: authRedirect(enrolling?'/enroll/digital-skills':'/dashboard'),
         data: {
           full_name: form.full_name,
           age: form.age,
@@ -112,7 +114,7 @@ export default function Register() {
     `w-full px-4 py-2.5 rounded-lg border font-body text-sm bg-card text-foreground outline-none transition-colors focus:ring-2 focus:ring-accent ${errors[field] ? 'border-destructive' : 'border-border'}`;
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-6 sm:py-8 workspace-compact">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-6 sm:py-8 workspace-compact"><Helmet><title>Register | BRAF Ltd</title><meta name="robots" content="noindex,nofollow"/></Helmet>
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-xl">
         <div className="text-center mb-4">
           <Link to="/" className="font-heading text-2xl font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</Link>

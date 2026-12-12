@@ -6,22 +6,26 @@ interface AuthContextType {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  recovering: boolean;
   signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType>({ user: null, session: null, loading: true, signOut: async () => {} });
+const AuthContext = createContext<AuthContextType>({ user: null, session: null, loading: true, recovering:false, signOut: async () => {} });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [recovering,setRecovering]=useState(false);
 
   useEffect(() => {
     let active = true;
     let authEventReceived = false;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       authEventReceived = true;
+      if(event==='PASSWORD_RECOVERY')setRecovering(true);
+      if(event==='SIGNED_OUT')setRecovering(false);
       setSession(session);
       setUser(session?.user ?? null);
       setLoading(false);
@@ -42,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, recovering, signOut }}>
       {children}
     </AuthContext.Provider>
   );

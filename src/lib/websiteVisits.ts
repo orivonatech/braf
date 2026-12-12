@@ -1,3 +1,4 @@
+import {siteOrigin,temporarySiteOrigin} from './siteOrigin';
 import {categoryFromSlug,resolveProgramCategory} from './programLinks';
 export const visitorStorageKey='braf-daily-visit-v1';
 export const visitorOptOutKey='braf-visit-opt-out';
@@ -34,7 +35,7 @@ export function trafficSource(search:string,referrer:string){
  if(Object.prototype.hasOwnProperty.call(known,utm))return known[utm];
  try{const h=new URL(referrer).hostname.toLowerCase();
  const match=(domain:string)=>h===domain||h.endsWith('.'+domain);
- if(match('braf.vercel.app'))return 'Direct / unknown';
+ if(match(new URL(siteOrigin).hostname)||match(new URL(temporarySiteOrigin).hostname))return 'Direct / unknown';
  if(match('google.com')||match('google.rw')||match('google.co.uk'))return 'Google';
  if(match('bing.com')||match('duckduckgo.com')||match('search.yahoo.com'))return 'Other search';
  for(const [domain,name] of [['wa.me','WhatsApp'],['whatsapp.com','WhatsApp'],['facebook.com','Facebook'],['fb.com','Facebook'],['instagram.com','Instagram'],['linkedin.com','LinkedIn'],['youtube.com','YouTube'],['youtu.be','YouTube'],['tiktok.com','TikTok']])if(match(domain))return name;

@@ -18,6 +18,7 @@ import PublicScrollControls from "@/components/landing/PublicScrollControls";
 
 
 const Register = lazy(() => import("./pages/Register"));
+const ResetPassword = lazy(()=>import("./pages/ResetPassword"));
 const Login = lazy(() => import("./pages/Login"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -47,6 +48,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/register" element={<Register />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/dashboard" element={<ProtectedRoute><WorkspaceRoute admin={false}><Dashboard /></WorkspaceRoute></ProtectedRoute>} />
             <Route path="/admin" element={<ProtectedRoute><WorkspaceRoute admin><AdminDashboard /></WorkspaceRoute></ProtectedRoute>} />
             <Route path="/programs" element={<Programs />} />

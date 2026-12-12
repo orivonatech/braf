@@ -1,9 +1,11 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {dirname,join} from 'node:path';
-import {homeSeo,directorySeo,programPages,siteOrigin} from '../src/lib/publicSeo';
+import {homeSeo,directorySeo,programPages} from '../src/lib/publicSeo';
+import {configuredSiteOrigin,temporarySiteOrigin} from '../src/lib/siteOrigin';
+const siteOrigin=configuredSiteOrigin(process.env.VITE_SITE_ORIGIN);
 import {guides} from '../src/lib/freeResources';
 const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
-const original=readFileSync('dist/index.html','utf8');
+const original=readFileSync('dist/index.html','utf8').replaceAll(temporarySiteOrigin,siteOrigin);
 // Dynamic public articles and private routes need a neutral shell, not the homepage canonical.
 writeFileSync('dist/app-shell.html',original);
 const link=(path:string,title:string)=>'<li><a href="'+esc(path)+'">'+esc(title)+'</a></li>';
@@ -42,3 +44,5 @@ const valid=(id:unknown)=>typeof id==='string'&&/^[0-9a-f-]{36}$/i.test(id);
 const urls=[...pages.map(p=>p.path),...articles.filter(x=>valid(x.id)).map(x=>'/programs/articles/'+x.id),...modules.filter(x=>valid(x.id)).map(x=>'/programs/modules/'+x.id),'/privacy','/terms'];
 writeFileSync('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...new Set(urls)].map(p=>'<url><loc>'+esc(siteOrigin+p)+'</loc></url>').join('\n')+'\n</urlset>\n');
 console.log('Generated '+pages.length+' searchable HTML pages and '+new Set(urls).size+' sitemap URLs');
+
+writeFileSync('dist/robots.txt',readFileSync('public/robots.txt','utf8').replaceAll(temporarySiteOrigin,siteOrigin));

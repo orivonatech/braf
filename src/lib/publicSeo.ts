@@ -1,6 +1,6 @@
 import {PROGRAM_CATEGORIES,programLink,type ProgramCategory} from './programLinks';
 import {categoryDescriptions} from './programPresentation';
-export const siteOrigin='https://braf.vercel.app';
+export {siteOrigin} from './siteOrigin';
 export const homeSeo={title:'BRAF Ltd | Youth Talent Development and Digital Skills in Rwanda',description:'Discover youth talent development programs, practical Digital Skills training, talent assessment and STEM projects in Rwanda.',path:'/'};
 export const directorySeo={title:'Youth Training Programs in Rwanda | BRAF Ltd',description:'Explore ten BRAF talent development programs, practical learning objectives and future pathways in Rwanda.',path:'/programs'};
 export function programSeo(category:ProgramCategory){

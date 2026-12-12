@@ -1,0 +1,9 @@
+# Official domain launch checklist
+No domain purchase, billing or DNS modifications were made. Temporary domain remains https://braf.vercel.app.
+Once the organization owns the domain:
+1. Add the exact official hostname in Vercel, configure registrar DNS according to Vercel, confirm HTTPS. Do not change DNS records for email without reviewing existing MX/SPF/DKIM/DMARC.
+2. Add the exact official HTTPS origin as VITE_SITE_ORIGIN in Vercel Production and redeploy. It drives public canonicals, generated HTML, robots.txt, sitemap, share URLs and authentication email redirect targets. Default remains temporary site. Verify any old URLs in previously published content separately.
+3. Before switching, configure Supabase Auth Site URL and permitted exact redirects for the new origin: /dashboard, /enroll/digital-skills, /reset-password. Permit current production redirects while transitioning. No wildcard redirect or auto-confirmation bypass. Test email confirmation, resend, password recovery with a real authorized test inbox. Configure reliable transactional email (SMTP) if needed; check sender-domain verification and provider limitations. Do not send to a real learner without a request.
+4. Redirect the temporary domain to the official hostname after HTTPS and authentication are verified, preserving paths and query parameters. Review recovery-link fragments and do not log credentials. The browser's local session/drafts/counter tokens are origin-specific; users may need to sign in again. Database remains unchanged.
+5. Verify the official domain in Google Search Console and submit /sitemap.xml. Verify static HTML canonicals, OG images, robots.txt, public pages and noindex private routes. Check actual indexing after launch.
+6. Confirm the production SHA, browser acceptance and administrator analytics before announcing. No ranking or traffic guarantee.
