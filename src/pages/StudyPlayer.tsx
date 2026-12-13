@@ -89,8 +89,17 @@ function Reader({module,account,admin,draft=false}:{module:TrainingModule;accoun
  const current=rows.find(l=>l.id===step?.lesson);
  const diagram=module.id===wordModuleId&&step?.kind==='study'?wordDiagramFor(step.title):null;
  const objective=step?.title==='Learning objectives';
- const webDemo=module.category==='Website Development'&&current&&step?.kind==='study'&&findWebCourseDemo(current.title);
- const hasAnimation=!!(webDemo|| (module.category==='Digital Skills'&&current&&step?.kind==='study'&&!step.text.includes('[diagram:')&&findCourseDemo(module.title,objective?current.title:step.title,current.title)));
+ // Each web simulation belongs to a single objective page. Digital demonstrations
+ // are assigned once to the earliest matching study page; no unrelated fallback.
+ const webDemo=module.category==='Website Development'&&current&&objective&&findWebCourseDemo(current.title);
+ const digitalDemoFor=(candidate:typeof step)=>{
+  if(module.category!=='Digital Skills'||candidate?.kind!=='study'||candidate.text.includes('[diagram:')||module.id===wordModuleId&&wordDiagramFor(candidate.title))return null;
+  const lesson=rows.find(l=>l.id===candidate.lesson);
+  return lesson?findCourseDemo(module.title,candidate.title==='Learning objectives'?lesson.title:candidate.title,candidate.title==='Learning objectives'?lesson.title:''):null;
+ };
+ const digitalDemo=step&&digitalDemoFor(step);
+ const uniqueDigital=!!digitalDemo&&steps.findIndex(candidate=>digitalDemoFor(candidate)?.demo[0]===digitalDemo.demo[0])===index;
+ const hasAnimation=!!webDemo||uniqueDigital;
  const topicLayout=studyTopicLayout(step?.text??'',!!diagram||hasAnimation,objective);
  const completed=new Set((record.progress.data??[]).map(p=>p.topic_key));
  const reviewStore=admin?undefined:{completed,complete:record.complete};
@@ -125,7 +134,7 @@ function Reader({module,account,admin,draft=false}:{module:TrainingModule;accoun
   <h2 className={objective?'learning-objective-label flex items-center gap-2 text-sm font-semibold':'learning-bar'}>{objective?<Target size={17} aria-hidden="true"/>:<BookOpen size={17} aria-hidden="true"/>}{objective?'Learning objectives':step.kind==='practice'?'Practical instructions':step.kind==='review'?'Knowledge review':'Study notes'}</h2>
   <div className={objective?'leading-relaxed':'learning-card-body leading-relaxed'}>{module.category==='Website Development'&&step.title.startsWith('Worked example / visual flow')?<pre className="max-w-full overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-muted p-3 text-[13px] leading-relaxed"><code>{step.text}</code></pre>:<LessonText text={step.text} outline={!objective}/>}</div>
  </section>
- {diagram?<div className="learning-demo space-y-2.5"><WordDiagram kind={diagram}/><WordTopicLab key={step.id} kind={diagram}/></div>:webDemo&&current?<div className="learning-demo"><WebCourseDemo lesson={current.title}/></div>:hasAnimation&&current?<div className="learning-demo"><CourseAnimation module={module.title} topic={objective?current.title:step.title} lesson={current.title} compact/></div>:null}
+ {diagram?<div className="learning-demo space-y-2.5"><WordDiagram kind={diagram}/><WordTopicLab key={step.id} kind={diagram}/></div>:webDemo&&current?<div className="learning-demo"><WebCourseDemo lesson={current.title}/></div>:hasAnimation&&current?<div className="learning-demo"><CourseAnimation module={module.title} topic={objective?current.title:step.title} lesson={objective?current.title:''} compact/></div>:null}
  </div>}{index===steps.findIndex(s=>s.lesson===rows[0]?.id&&s.kind==='practice')&&current&&(module.id===wordModuleId||/computer fundamentals|computer basics|introduction to computers/i.test(module.title))&&<TopicOneWorkshop key={module.id} word={module.id===wordModuleId} computer={/computer fundamentals|computer basics|introduction to computers/i.test(module.title)} lessonTitle={current.title}/>}{step.title==='Learning objectives'&&current&&/google workspace|google suite|g suite/i.test(module.title)&&/drive|safe sharing/i.test(current.title)&&<DriveSharingIntro/>}
  {step.kind==='review'&&current&&<details className="border rounded-lg p-4"><summary className="cursor-pointer font-semibold">Reveal answers</summary><div className="mt-3"><LessonText text={current.check_answer}/></div></details>}
  {step.kind==='practice'&&current&&<a href={"data:text/plain;charset=utf-8,"+encodeURIComponent(worksheetText(current,module.category))} download={"BRAF-Lesson-"+current.position+"-worksheet.txt"} className="inline-flex gap-2 items-center border rounded-lg px-3 py-2 text-sm font-semibold"><Download size={16}/>Download worksheet</a>}

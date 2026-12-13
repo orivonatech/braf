@@ -1,0 +1,3 @@
+# Learning animation quality
+
+Website Development: 25 distinct interactive simulations with alternative inputs, visible code/request traces, meaningful state, branching, iteration, data tables, rendered outputs, and keyboard-accessible manual playback. No general-purpose code execution or production requests. Each simulation appears only on its lesson's objective page. Digital Skills: existing 41 illustrated demonstrations are matched by relevant topics only, with no default fallback, and displayed at most once per module in the shared study player. Existing specialized workshops and Word diagrams remain unchanged. This is not a full visual review of every specialized workshop, embedded video, or database-authored diagram.

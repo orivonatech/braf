@@ -20,7 +20,8 @@ export function findCourseDemo(module:string,topic:string,lesson=''){
   }
   return best;
  };
- return {visual:group[1],demo:matches(topic)||matches(lesson)||group[2][0]};
+ const demo=matches(topic)||matches(lesson);
+ return demo?{visual:group[1],demo}:null;
 }
 const visuals={computer:Monitor,document:FileText,sheet:Table2,slides:Presentation,cloud:Cloud,network:Globe,ai:Brain,marketing:BarChart3,security:ShieldCheck,business:Briefcase};
 const button='inline-flex items-center justify-center gap-1.5 rounded-md border px-2.5 min-h-10 text-[12px] font-medium hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40';

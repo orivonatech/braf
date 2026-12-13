@@ -203,7 +203,7 @@ test('administrator can preview draft web lessons and quizzes without writes',as
  await expect(page.getByText('Distinguish the Internet from the Web.',{exact:true})).toBeVisible();
  await expect(page.getByRole('region',{name:'Web request'})).toBeVisible();
  await page.getByRole('region',{name:'Web request'}).getByRole('button',{name:'Next',exact:true}).click();
- await expect(page.getByRole('button',{name:/Server processes request/})).toHaveAttribute('aria-pressed','true');
+ await expect(page.getByRole('button',{name:/Server lookup/})).toHaveAttribute('aria-pressed','true');
  await expect(page).toHaveURL(/preview=draft/);
  await page.goto('/learn/'+draftModuleId+'?preview=draft&activity=quiz');
  await page.getByRole('button',{name:'Start practice quiz'}).click();
@@ -264,6 +264,7 @@ test('published free web course supports isolated learner study, quiz, assignmen
  await page.getByLabel('Assignment response').fill('I tested the fictional PHP course example.');
  await page.getByRole('button',{name:'Submit assignment',exact:true}).click();
  await expect(page.getByText('I tested the fictional PHP course example.',{exact:true})).toBeVisible();
+ await expect.poll(()=>state.submissions.length).toBe(1);
  expect(state.submissions[0].module_id).toBe(draftModuleId);
  state.submissions[0].status='approved';state.submissions[0].score=85;
  await page.goto('/dashboard?tab=learning&course=website-development');
@@ -308,6 +309,22 @@ test('published courses share one enrollment entry with a course chooser',async(
  await expect(band.getByRole('link')).toHaveCount(1);
  await band.getByRole('link',{name:'Enroll now'}).click();
  await expect(page.getByRole('heading',{name:'Choose your course'})).toBeVisible();
- await expect(page.getByRole('link',{name:'Digital Skills',exact:true})).toHaveAttribute('href','/enroll/digital-skills');
- await expect(page.getByRole('link',{name:'Website Development',exact:true})).toHaveAttribute('href','/enroll/website-development');
+ await expect(page.getByRole('main').getByRole('link',{name:'Digital Skills',exact:true})).toHaveAttribute('href','/enroll/digital-skills');
+ await expect(page.getByRole('main').getByRole('link',{name:'Website Development',exact:true})).toHaveAttribute('href','/enroll/website-development');
+});
+
+test('one web simulation per lesson, with visible state and changed input',async({page})=>{
+ await mockLearningBackend(page,{profile:'pending',webPublished:true,webEnrollment:'approved'});
+ await signIn(page);
+ await page.goto('/learn/'+draftModuleId+'?topic=1');
+ const demo=page.getByTestId('web-course-demo');
+ await expect(demo).toHaveCount(1);
+ await expect(demo.getByText('GET /courses HTTP/1.1',{exact:false})).toBeVisible();
+ await demo.getByLabel('Choose a page').selectOption('1');
+ await demo.getByRole('button',{name:'Next',exact:true}).click();
+ await demo.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(demo.getByTestId('simulation-state').getByText('404 Not Found',{exact:true})).toBeVisible();
+ await page.goto('/learn/'+draftModuleId+'?topic=2');
+ await expect(page.getByTestId('learning-topic-layout')).toBeVisible();
+ await expect(page.getByTestId('web-course-demo')).toHaveCount(0);
 });

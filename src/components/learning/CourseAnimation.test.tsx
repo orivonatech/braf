@@ -8,7 +8,7 @@ describe('course animations',()=>{
   expect(animationCatalog).toHaveLength(10);
   const demos=animationCatalog.flatMap(x=>x[2]);
   expect(demos).toHaveLength(41);
-  for(const [module,,items] of animationCatalog){expect(items.length).toBeGreaterThanOrEqual(4);expect(findCourseDemo(module,'unknown topic')).not.toBeNull();for(const demo of items){expect(demo[2]).toHaveLength(3);expect(new Set(demo[2].map(s=>s[0])).size).toBe(3);}}
+  for(const [module,,items] of animationCatalog){expect(items.length).toBeGreaterThanOrEqual(4);expect(findCourseDemo(module,'unmatched zzq concept')).toBeNull();for(const demo of items){expect(demo[2]).toHaveLength(3);expect(new Set(demo[2].map(s=>s[0])).size).toBe(3);}}
   expect(findCourseDemo('Unrelated program','test')).toBeNull();
  });
  it('provides a three-scene illustrated guide for every demo',()=>{
