@@ -22,8 +22,6 @@ jobs:
       - run: bun run build
       - name: Verify independent production build and public API
         run: node scripts/build-independent.mjs
-      - name: Verify production email signup configuration
-        run: node scripts/check-production-signup.mjs
       - name: TypeScript verification
         run: bunx tsc --noEmit -p tsconfig.app.json
       - name: ESLint verification
@@ -32,3 +30,5 @@ jobs:
         run: bunx playwright install --with-deps chromium
       - name: Verify public desktop and mobile journeys
         run: bunx playwright test
+      - name: Verify production email signup configuration
+        run: node scripts/check-production-signup.mjs

@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {mockLearningBackend,signIn,moduleId,certificateId} from './fixtures/learningBackend';
-test('registration requires email confirmation before sign in (simulated service)',async({page})=>{
+test('registration without a session routes to sign-in (simulated service)',async({page})=>{
  const state=await mockLearningBackend(page,{profile:'pending',enrollment:null});
  await page.goto('/register?enroll=digital-skills');
  await page.getByLabel('Full Name *',{exact:true}).fill('Fixture Learner');
@@ -11,7 +11,7 @@ test('registration requires email confirmation before sign in (simulated service
  await page.getByLabel('Password *',{exact:true}).fill('fixture-only-password');
  await page.getByRole('button',{name:'Create Account'}).click();
  await expect(page).toHaveURL(/\/login\?registered=1/);
- await expect(page.getByText('Account created! Check your email to confirm your address, then sign in.')).toBeVisible();
+ await expect(page.getByText('Account created! Sign in with your email and password.')).toBeVisible();
  expect(state.signup).not.toBeNull();
  expect(state.writes).toEqual([]);
 });

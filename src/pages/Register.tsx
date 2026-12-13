@@ -1,11 +1,13 @@
 import {Helmet} from 'react-helmet-async';
-import { useState } from 'react';
+import { useRef,useState } from 'react';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { resolveProgramCategory } from '@/lib/programLinks';
 import {digitalEnrollmentPath,digitalEnrollmentParam} from '@/lib/enrollmentPricing';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { motion } from 'framer-motion';
+import AuthFrame from '@/components/auth/AuthFrame';
+import PasswordField from '@/components/auth/PasswordField';
+import {AlertCircle} from 'lucide-react';
 
 const educationLevels = ['Primary', 'Secondary', 'Vocational/TVET', 'University', 'Other'];
 const talentCategories = ['Digital Skills', 'Website Development', 'Arts & Design', 'Sports & Athletics', 'Business & Entrepreneurship', 'Agriculture', 'STEM', 'Media'];
@@ -23,6 +25,7 @@ export default function Register() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
+  const busy=useRef(false);
 
   const savedAssessment = (() => {
     try { return JSON.parse(localStorage.getItem('braf_assessment') || 'null'); } catch { return null; }
@@ -44,10 +47,12 @@ export default function Register() {
 
   const handleSubmit = async (ev: React.FormEvent) => {
     ev.preventDefault();
-    if (!validate()) return;
+    if (busy.current || !validate()) return;
+    busy.current=true;
     setLoading(true);
     setServerError('');
 
+    try {
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: form.email.trim(),
       password: form.password,
@@ -71,7 +76,6 @@ export default function Register() {
           ? 'An account with this email already exists. Please sign in.'
           : 'Could not create account. Please try again.'
       );
-      setLoading(false);
       return;
     }
 
@@ -88,14 +92,14 @@ export default function Register() {
       }
     }
 
-    setLoading(false);
-
     if (authData.session) {
       navigate(enrolling?digitalEnrollmentPath:'/dashboard');
     } else {
       setServerError('');
       navigate('/login?registered=1'+(enrolling?'&'+digitalEnrollmentParam:''));
     }
+    } catch {setServerError('Unable to create an account right now. Please try again.');}
+    finally {busy.current=false;setLoading(false);}
   };
 
   const toggleCategory = (cat: string) => {
@@ -108,16 +112,11 @@ export default function Register() {
   };
 
   const inputClass = (field: string) =>
-    `w-full px-4 py-2.5 rounded-lg border font-body text-sm bg-card text-foreground outline-none transition-colors focus:ring-2 focus:ring-accent ${errors[field] ? 'border-destructive' : 'border-border'}`;
+    'auth-input'+(errors[field]?' !border-destructive':'');
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-6 sm:py-8 workspace-compact"><Helmet><title>Register | BRAF Ltd</title><meta name="robots" content="noindex,nofollow"/></Helmet>
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="w-full max-w-xl">
-        <div className="text-center mb-4">
-          <Link to="/" className="font-heading text-2xl font-bold text-foreground"><span className="text-accent">B</span>RAF Ltd</Link>
-          <h1 className="font-heading text-xl sm:text-2xl font-bold text-foreground mt-3">Join the BRAF Talent Program</h1>
-        </div>
-
+    <><Helmet><title>Register | BRAF Ltd</title><meta name="robots" content="noindex,nofollow"/></Helmet>
+    <AuthFrame wide title="Create your account" subtitle="Join the BRAF Talent Program">
         {savedAssessment && (
           <div className="braf-card p-3 mb-3">
             <p className="text-sm font-heading font-semibold text-foreground mb-2">Your Assessment Results</p>
@@ -128,7 +127,7 @@ export default function Register() {
           </div>
         )}
 
-        {serverError && <div role="alert" className="bg-destructive/10 text-destructive text-sm rounded-lg p-3 mb-4">{serverError}</div>}
+        {serverError && <div role="alert" className="auth-error"><AlertCircle size={16} aria-hidden="true"/><span>{serverError}</span></div>}
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
@@ -177,7 +176,8 @@ export default function Register() {
                   key={cat}
                   type="button"
                   onClick={() => toggleCategory(cat)}
-                  className={`text-xs px-3 py-1.5 rounded-full border transition-colors font-body ${form.talent_categories.includes(cat) ? 'bg-accent text-accent-foreground border-accent' : 'border-border text-muted-foreground hover:border-accent'}`}
+                  aria-pressed={form.talent_categories.includes(cat)}
+                  className={`text-xs px-3 min-h-11 rounded-md border transition-colors font-body ${form.talent_categories.includes(cat) ? 'bg-accent text-accent-foreground border-accent' : 'border-border text-muted-foreground hover:border-accent'}`}
                 >
                   {interestLabel(cat)}
                 </button>
@@ -199,19 +199,18 @@ export default function Register() {
 
           <div>
             <label htmlFor="register-password" className="text-sm font-heading font-semibold text-foreground">Password *</label>
-            <input type="password" id="register-password" autoComplete="new-password" className={inputClass('password')} value={form.password} onChange={e => setForm(p => ({ ...p, password: e.target.value }))} />
+            <PasswordField id="register-password" autoComplete="new-password" value={form.password} onChange={value=>setForm(p=>({...p,password:value}))} invalid={!!errors.password} describedBy="register-password-hint" placeholder="Create a password" /><p id="register-password-hint" className="mt-1 text-xs text-muted-foreground">At least 8 characters.</p>
             {errors.password && <p className="text-xs text-destructive mt-1">{errors.password}</p>}
           </div>
 
-          <button type="submit" disabled={loading} className="w-full btn-accent py-3 disabled:opacity-50">
+          <button type="submit" disabled={loading} className="auth-submit">
             {loading ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
 
-        <p className="text-center text-sm text-muted-foreground mt-4 font-body">
-          Already have an account? <Link to={enrolling?"/login?"+digitalEnrollmentParam:"/login"} className="text-secondary hover:underline">Sign in</Link>
+        <p className="auth-footer">
+          Already have an account? <Link to={enrolling?"/login?"+digitalEnrollmentParam:"/login"} className="hover:underline">Sign in</Link>
         </p>
-      </motion.div>
-    </div>
+    </AuthFrame></>
   );
 }

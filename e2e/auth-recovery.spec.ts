@@ -22,3 +22,21 @@ test('forgot password requests recovery without revealing account existence',asy
  await expect(page.getByRole('alert')).toContainText('missing, expired or has already been used');
  await expect(page.getByRole('button',{name:'Change password'})).toHaveCount(0);
 });
+
+test('password visibility and mobile form width',async({page})=>{
+ await mockLearningBackend(page);
+ await page.setViewportSize({width:320,height:700});
+ await page.goto('/login');
+ const password=page.getByLabel('Password',{exact:true});
+ await password.fill('fixture-only-password');
+ await expect(password).toHaveAttribute('type','password');
+ await page.getByRole('button',{name:'Show password'}).click();
+ await expect(password).toHaveAttribute('type','text');
+ await page.getByRole('button',{name:'Hide password'}).click();
+ await expect(password).toHaveAttribute('type','password');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+ await page.goto('/register');
+ await page.getByRole('button',{name:'Show password'}).click();
+ await expect(page.getByLabel('Password *',{exact:true})).toHaveAttribute('type','text');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+});
