@@ -281,7 +281,7 @@ export default function Dashboard() {
         </AnimatePresence>
 
         {activeTab === 'learning' && !isAdmin ? (
-          <DigitalSkillsWorkspace />
+          <div className="space-y-3"><Link to="/labs" className="inline-flex min-h-11 items-center px-3 rounded-md border bg-card font-semibold text-sm text-primary hover:bg-muted">Explore virtual learning laboratories</Link><DigitalSkillsWorkspace /></div>
         ) : activeTab === 'platform' && isAdmin ? (
           <PlatformManager />
         ) : activeTab === 'content' && isAdmin ? (
