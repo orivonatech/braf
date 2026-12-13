@@ -2,6 +2,7 @@ import {afterEach,describe,it,expect,vi} from 'vitest';
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react';
 import {decodeBcd,binaryCode} from '@/lib/bcdDecoder';
 import BcdDecoderLab from '@/components/learning/BcdDecoderLab';
+import BcdVideoDemonstration from '@/components/learning/BcdVideoDemonstration';
 afterEach(()=>{cleanup();vi.useRealTimers();});
 describe('CD4511B virtual laboratory',()=>{
  it('matches all 16 input codes in the manufacturer truth table',()=>{
@@ -21,6 +22,18 @@ describe('CD4511B virtual laboratory',()=>{
   expect(container.querySelectorAll('[data-active="true"]')).toHaveLength(0);
   fireEvent.click(screen.getByRole('button',{name:'Reset'}));
   expect(screen.getByTestId('bcd-result')).toHaveTextContent('0000 = 0');
+ });
+ it('includes the original portrait video without autoplay and preserves the circuit',()=>{
+  const {container}=render(<BcdDecoderLab demonstration={<BcdVideoDemonstration/>}/>);
+  const video=screen.getByTestId('bcd-demonstration-video');
+  expect(video).toHaveAttribute('controls');expect(video).toHaveAttribute('playsinline');expect(video).not.toHaveAttribute('autoplay');
+  expect(video).toHaveAttribute('width','720');expect(video).toHaveAttribute('height','1280');
+  expect(container.querySelector('video source')).toHaveAttribute('src','/images/Bibary.mp4');
+  fireEvent.click(screen.getByRole('button',{name:'Display digit 5'}));
+  expect(screen.getByTestId('bcd-result')).toHaveTextContent('0101 = 5');
+  fireEvent.error(video);
+  expect(screen.getByRole('link',{name:'Open original MP4'})).toHaveAttribute('href','/images/Bibary.mp4');
+  expect(screen.getByTestId('bcd-result')).toHaveTextContent('0101 = 5');
  });
  it('plays, pauses and loops within valid decimal codes',()=>{
   vi.useFakeTimers();render(<BcdDecoderLab/>);

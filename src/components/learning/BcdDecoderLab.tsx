@@ -1,4 +1,4 @@
-import {useEffect,useState,useId} from 'react';
+import {useEffect,useState,useId,type ReactNode} from 'react';
 import {Play,Pause,RotateCcw,ChevronLeft,ChevronRight} from 'lucide-react';
 import {binaryCode,decodeBcd,segmentNames} from '@/lib/bcdDecoder';
 
@@ -13,7 +13,7 @@ const segments = [
 ] as const;
 const control='min-h-11 rounded-md border px-3 py-2 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-40';
 
-export default function BcdDecoderLab(){
+export default function BcdDecoderLab({demonstration}:{demonstration?:ReactNode}={}){
  const [value,setValue]=useState(0),[playing,setPlaying]=useState(false);
  const diagramId=useId();
  const active=decodeBcd(value), valid=value<10;
@@ -25,7 +25,9 @@ export default function BcdDecoderLab(){
  function select(n:number){setPlaying(false);setValue(n);}
  function toggle(bit:number){setPlaying(false);setValue(v=>v^(1<<bit));}
  return <section aria-label="BCD decoder simulator" className="min-w-0 space-y-4">
-  <div className="rounded-xl border bg-card p-3 sm:p-5 space-y-3">
+  <div data-testid="bcd-lab-layout" className={demonstration?"grid grid-cols-1 lg:grid-cols-[minmax(0,300px)_minmax(0,1fr)] gap-4 items-start":"min-w-0"}>
+   {demonstration}
+  <div className="min-w-0 rounded-xl border bg-card p-3 sm:p-5 space-y-3">
    <h2 className="font-heading text-lg font-bold">Interactive circuit</h2>
    <p className="text-sm text-muted-foreground">Change any input bit or select a decimal digit. Green signal lines indicate HIGH; the illuminated red segments show the output.</p>
    <div role="group" aria-label="Binary inputs" className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -63,6 +65,7 @@ export default function BcdDecoderLab(){
     <button type="button" onClick={()=>select(0)} className={control+' inline-flex items-center gap-1'}><RotateCcw size={16} aria-hidden="true"/>Reset</button>
    </div>
    <p className="text-xs text-muted-foreground">Functional logic illustration, not a physical wiring schematic. Normal decoding assumes LT and BI HIGH, LE LOW, and a common-cathode LED display. A resistor per segment limits current; choose resistance for the actual components.</p>
+  </div>
   </div>
   <section className="rounded-xl border bg-card p-3 sm:p-5 space-y-3">
    <h2 className="font-heading text-lg font-bold">BCD truth table</h2>

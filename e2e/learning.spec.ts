@@ -79,3 +79,27 @@ test('administrator preview cannot submit; certificate revocation hides printing
  await expect(page.getByText('This certificate has been revoked.')).toBeVisible();
  await expect(page.getByRole('button',{name:'Print / Save PDF'})).toHaveCount(0);
 });
+
+test('BCD laboratory includes original video and responsive interactive circuit',async({page,request})=>{
+ await mockLearningBackend(page);
+ await signIn(page);
+ await page.goto('/labs/bcd-decoder');
+ await expect(page.getByRole('heading',{name:'Binary to 7-segment display',level:1})).toBeVisible();
+ const video=page.getByTestId('bcd-demonstration-video');
+ await expect(video).toBeVisible();
+ await expect(video.locator('source')).toHaveAttribute('src','/images/Bibary.mp4');
+ expect(await video.evaluate((el:HTMLVideoElement)=>el.controls&&!el.autoplay&&el.playsInline)).toBe(true);
+ const response=await request.get('/images/Bibary.mp4');
+ expect(response.ok()).toBe(true);
+ expect(response.headers()['content-type']).toContain('video/mp4');
+ expect((await response.body()).subarray(4,8).toString()).toBe('ftyp');
+ const layout=page.getByTestId('bcd-lab-layout');
+ expect(await layout.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=1024?2:1));
+ await page.getByRole('button',{name:'Display digit 5'}).click();
+ await expect(page.getByTestId('bcd-result')).toHaveText('0101 = 5');
+ await page.getByRole('button',{name:'Try binary 1010'}).click();
+ await expect(page.getByTestId('bcd-result')).toHaveText('1010 = blank');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.getByRole('link',{name:'Open practice assessment'}).click();
+ await expect(page).toHaveURL(/\/labs\/bcd-decoder\/assessment$/);
+});
