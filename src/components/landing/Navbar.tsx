@@ -8,7 +8,8 @@ import brafLogo from '@/assets/braf-logo.png';
 
 const navLinks = [
   { label: 'Home', href: '#home' },
-  { label: 'Programs', href: '/programs' },
+  { label: 'Academic', href: '/programs' },
+  { label: 'Talents', href: '/talents' },
   { label: 'Projects', href: '#projects' },
   { label: 'How It Works', href: '#solution' },
   { label: 'Assessment', href: '#assessment' },
@@ -42,7 +43,7 @@ export default function Navbar() {
 
         <div className="hidden lg:flex items-center gap-3 xl:gap-5">
           {navLinks.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={l.href==='/programs'&&location.pathname.startsWith('/programs')?'page':undefined} className={'text-sm font-body whitespace-nowrap hover:text-accent transition-colors '+(l.href==='/programs'&&location.pathname.startsWith('/programs')?'text-accent font-semibold':'text-white')}>
+            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={(l.href==='/programs'||l.href==='/talents')&&location.pathname.startsWith(l.href)?'page':undefined} className={'text-sm font-body whitespace-nowrap hover:text-accent transition-colors '+((l.href==='/programs'||l.href==='/talents')&&location.pathname.startsWith(l.href)?'text-accent font-semibold':'text-white')}>
               {l.label}
             </button>
           ))}

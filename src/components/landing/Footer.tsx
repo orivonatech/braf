@@ -23,7 +23,8 @@ const socialLinks = [
 
 const quickLinks = [
   { label: 'Home', href: '/#home' },
-  { label: 'Programs', href: '/programs' },
+  { label: 'Academic Programs', href: '/programs' },
+  { label: 'Talents', href: '/talents' },
   { label: 'Free resources', href: '/resources' },
   { label: 'Projects', href: '/#projects' },
   { label: 'STEM projects', href: '/#stem-projects' },
@@ -35,8 +36,6 @@ const quickLinks = [
 const programs = [
   { label: 'Digital Skills', category: 'Digital Skills' },
   { label: 'Website Development', category: 'Website Development' },
-  { label: 'Arts & Design', category: 'Arts' },
-  { label: 'Sports & Athletics', category: 'Sports (Volleyball & Basketball)' },
   { label: 'Business', category: 'Business / Financial Literacy' },
 ] as const;
 const linkClass = 'inline-flex min-h-7 items-center rounded-sm text-white hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors';

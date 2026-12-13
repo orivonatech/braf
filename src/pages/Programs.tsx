@@ -14,7 +14,7 @@ import SharePage from '@/components/landing/SharePage';
 import {programSeo,directorySeo} from '@/lib/publicSeo';
 import { ArrowRight, Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link, Navigate, useSearchParams, useParams, useNavigate } from 'react-router-dom';
-import { PROGRAM_CATEGORIES as CATEGORIES, resolveProgramCategory, categoryFromSlug, programLink, type ProgramCategory, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
+import { ACADEMIC_CATEGORIES as CATEGORIES, isTalentCategory, resolveProgramCategory, categoryFromSlug, programLink, type ProgramCategory, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 
@@ -37,7 +37,7 @@ export default function Programs() {
     return next;
   },{replace});
   const setActiveCategory=(category:ProgramCategory|'all')=>navigate(category==='all'?'/programs':programLink(category));
-  const query=useArticleCatalog(activeCategory,search,sort,page);
+  const query=useArticleCatalog(activeCategory==='all'?'academic':activeCategory,search,sort,page);
   const total=query.data?.count??0;
   const pages=Math.max(1,Math.ceil(total/ARTICLE_PAGE_SIZE));
   const articles=query.data?.items??[];
@@ -46,6 +46,7 @@ export default function Programs() {
   },[query.isSuccess,page,pages]);
   const jump=(next:number)=>{change({page:next===1?null:String(next)});document.getElementById('program-articles')?.scrollIntoView({block:'start'});};
   if(searchParams.get('category')===STEM_PROJECT_CATEGORY)return <Navigate to={STEM_PROJECT_LINK} replace/>;
+  if(activeCategory!=='all'&&isTalentCategory(activeCategory))return <Navigate to={programLink(activeCategory)} replace/>;
   if(slug&&activeCategory==='all')return <Navigate to='/programs' replace/>;
   if(!slug&&activeCategory!=='all'){const next=new URLSearchParams(searchParams);next.delete('category');return <Navigate to={programLink(activeCategory)+(next.size?'?'+next.toString():'')} replace/>;}
   return (
@@ -54,11 +55,11 @@ export default function Programs() {
       <Navbar />
       <main className="public-motion public-page-entry bg-background public-inner-page program-catalog">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">{activeCategory==='all'?'Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">Explore our {CATEGORIES.length} talent development programs. Compare their objectives, practical learning areas and potential future pathways to find a direction that matches your interests.</p></header>
+          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">{activeCategory==='all'?'Academic Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">Explore our {CATEGORIES.length} academic and skills development areas. Compare learning objectives and available training.</p></header>
           <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
             <ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>
             <div className="min-w-0 space-y-3">
-              {activeCategory==='all'?<section aria-label="All programs" className="rounded-lg border border-border bg-card p-4 space-y-3"><h2 className="font-heading font-semibold text-lg">All programs</h2><div className="grid sm:grid-cols-2 gap-2">{CATEGORIES.map(category=><Link key={category} to={programLink(category)} className="flex gap-2 items-center border border-border rounded-md p-3 hover:border-primary/60"><span className="flex-1 min-w-0"><span className="block font-semibold text-sm break-words">{settings.name(category)}</span><span className="block text-xs mt-1 text-muted-foreground line-clamp-2">{settings.find(category)?.headline??categoryDescriptions[category]?.headline}</span></span><ArrowRight size={16} className="shrink-0 text-muted-foreground"/></Link>)}</div></section>:<ProgramOverview category={activeCategory} settings={settings}/>}
+              {activeCategory==='all'?<section aria-label="All programs" className="rounded-lg border border-border bg-card p-4 space-y-3"><h2 className="font-heading font-semibold text-lg">All academic programs</h2><div className="grid sm:grid-cols-2 gap-2">{CATEGORIES.map(category=><Link key={category} to={programLink(category)} className="flex gap-2 items-center border border-border rounded-md p-3 hover:border-primary/60"><span className="flex-1 min-w-0"><span className="block font-semibold text-sm break-words">{settings.name(category)}</span><span className="block text-xs mt-1 text-muted-foreground line-clamp-2">{settings.find(category)?.headline??categoryDescriptions[category]?.headline}</span></span><ArrowRight size={16} className="shrink-0 text-muted-foreground"/></Link>)}</div></section>:<ProgramOverview category={activeCategory} settings={settings}/>}
           {activeCategory!=='all'&&<SharePage title={seo.title} path={seo.path}/>}<Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link>
           {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
           {activeCategory!=='all'&&<ProgramDetails category={activeCategory}/>}

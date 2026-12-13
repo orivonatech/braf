@@ -6,14 +6,14 @@ import { useEffect } from 'react';
 import ArticleImage from '@/components/landing/ArticleImage';
 import ArticleBody from '@/components/landing/ArticleBody';
 import { articleExcerpt } from '@/lib/articleFormatting';
-import { Link,useParams } from 'react-router-dom';
+import { Link,Navigate,useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ArrowLeft, ChevronRight } from 'lucide-react';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
-import { programLink, resolveProgramCategory, isProgramArticleId, programArticleLink, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
+import { programLink, isTalentCategory, resolveProgramCategory, isProgramArticleId, programArticleLink, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
 
 export default function ProgramArticle(){
   const {id}=useParams();
@@ -38,6 +38,7 @@ export default function ProgramArticle(){
   const categoryName=category==='all'?(item?.program_category??'Programs'):settings.name(category);
   const back=isStem?STEM_PROJECT_LINK:category==='all'?'/programs':programLink(category);
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[id]);
+  if(isTalentCategory(category))return <Navigate to={programLink(category)} replace/>;
   return <div className="min-h-screen flex flex-col bg-background">
     <PublicSeo title={item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'} description={item?((isStem?stemSummary(item):articleExcerpt(item.description??'',item.title))||item.title).slice(0,160):'BRAF program article'} path={programArticleLink(id??'')} noindex={!item||query.isError} image={item?.file_type==='video'?item.thumbnail_url??undefined:item?.file_url}/>
     <Navbar/>

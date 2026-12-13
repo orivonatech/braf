@@ -37,8 +37,8 @@ test('homepage layout and grouped full mobile footer',async({page},info)=>{
 });
 test('program navigation excludes STEM and legacy URL redirects to projects',async({page})=>{
  await page.goto('/programs');
- await expect(page.getByRole('heading',{name:'Programs',exact:true,level:1})).toBeVisible();
- await expect(page.getByRole('heading',{name:'All programs',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Academic Programs',exact:true,level:1})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'All academic programs',exact:true})).toBeVisible();
  await expect(page.locator('a[href*="category=STEM"]')).toHaveCount(0);
  await page.goto('/programs?category=STEM');
  await expect(page).toHaveURL(/\/#stem-projects$/);
@@ -48,7 +48,7 @@ test('private dashboards require sign in',async({page})=>{
  for(const route of ['/dashboard','/admin']){
   await page.goto(route);
   await expect(page).toHaveURL(/\/login$/);
-  await expect(page.getByRole('heading',{name:'Welcome Back'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible();
  }
 });
 test('STEM gallery shows summary and allows selecting images',async({page})=>{
@@ -75,3 +75,5 @@ test('program search pages and free learning resources have distinct canonical U
  await expect(page.getByRole('navigation',{name:'Share this page'}).getByRole('link',{name:'WhatsApp'})).toBeVisible();
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/resources/excel-budget');
 });
+
+test('talent pages are public showcases without enrollment or coursework',async({page})=>{for(const [slug,title] of [['arts','Arts'],['sports','Sports'],['martial-arts','Martial Arts']]){await page.goto('/programs/'+slug);await expect(page).toHaveURL(new RegExp('/talents/'+slug+'$'));await expect(page.getByRole('heading',{name:title,level:1,exact:true})).toBeVisible();await expect(page.getByText('No enrollment is required.',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:/enroll|start assessment/i})).toHaveCount(0);await expect(page.getByRole('link',{name:/enroll now|start assessment/i})).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);}});

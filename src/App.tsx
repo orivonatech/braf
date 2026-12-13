@@ -24,6 +24,7 @@ const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Resources = lazy(()=>import("./pages/Resources"));
 const Programs = lazy(() => import("./pages/Programs"));
+const Talents = lazy(() => import("./pages/Talents"));
 const TrainingCertificate = lazy(() => import("./pages/TrainingCertificate"));
 const DigitalSkillsEnrollment = lazy(() => import("./pages/DigitalSkillsEnrollment"));
 const StudyPlayer = lazy(() => import("./pages/StudyPlayer"));
@@ -55,6 +56,8 @@ const App = () => (
             <Route path="/admin" element={<ProtectedRoute><WorkspaceRoute admin><AdminDashboard /></WorkspaceRoute></ProtectedRoute>} />
             <Route path="/programs" element={<Programs />} />
             <Route path="/programs/:slug" element={<Programs />} />
+            <Route path="/talents" element={<Talents />} />
+            <Route path="/talents/:slug" element={<Talents />} />
             <Route path="/resources" element={<Resources />} />
             <Route path="/resources/:slug" element={<Resources />} />
             <Route path="/learning/certificates/:id" element={<TrainingCertificate />} />

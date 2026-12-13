@@ -3,13 +3,13 @@ import SharePage from '@/components/landing/SharePage';
 import {useEffect} from 'react';
 import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
 import {useLearningAccess} from '@/hooks/useLearningAccess';
-import {useParams,Link} from 'react-router-dom';
+import {useParams,Link,Navigate} from 'react-router-dom';
 import {useQuery} from '@tanstack/react-query';
 import {ArrowLeft,Target,BookOpen} from 'lucide-react';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import {supabase} from '@/integrations/supabase/client';
-import {isProgramArticleId,programLink,resolveProgramCategory} from '@/lib/programLinks';
+import {isProgramArticleId,programLink,resolveProgramCategory,isTalentCategory} from '@/lib/programLinks';
 import {modulesKey,modulePath,studyPath} from '@/hooks/useTrainingModules';
 export default function TrainingModule(){
  const {id}=useParams(),valid=isProgramArticleId(id);
@@ -19,6 +19,7 @@ export default function TrainingModule(){
  const module=query.data,category=resolveProgramCategory(module?.category??null),access=useLearningAccess(module?.category??'Digital Skills');
  const back=category==='all'?'/programs':programLink(category);
  useEffect(()=>{window.scrollTo(0,0);},[id]);
+ if(isTalentCategory(category))return <Navigate to={programLink(category)} replace/>;
  return <div className="min-h-screen flex flex-col bg-background"><Navbar/><PublicSeo title={module?module.title+' Training in Rwanda | BRAF Ltd':'Training module | BRAF Ltd'} description={module?.outcomes?.slice(0,160)??'Explore BRAF training modules.'} path={modulePath(id??'')} noindex={!module||query.isError}/>
  <main className="public-motion public-page-entry flex-1 public-reading-shell public-inner-page pb-6 sm:pb-8">
   <Link to={back} className="inline-flex items-center gap-2 text-sm text-primary font-medium mb-3"><ArrowLeft size={16}/>Back to {module?.category??'programs'}</Link>
