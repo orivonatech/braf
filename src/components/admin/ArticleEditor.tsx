@@ -1,36 +1,39 @@
-import { useRef,useState } from 'react';
-import { Bold,Italic,Heading2,Heading3,List,ListOrdered,Link2,Image,Eye,Pencil } from 'lucide-react';
+import {useEffect,useRef,useState} from 'react';
+import {Bold,Italic,Heading2,Heading3,List,ListOrdered,Link2,Eye,Pencil,Undo2,Redo2} from 'lucide-react';
 import ArticleBody from '@/components/landing/ArticleBody';
-import { clipboardArticleText } from '@/lib/articleClipboard';
-import { safeArticleLink } from '@/lib/articleFormatting';
+import {parseArticle,safeArticleLink} from '@/lib/articleFormatting';
+import {clipboardArticleText} from '@/lib/articleClipboard';
 
+function escapeHtml(s:string){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function inline(s:string){
+ return s.split(/(\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[[^\]\n]+\]\([^\s)]+\))/g).map(part=>{
+ if(part.startsWith('**')&&part.endsWith('**'))return '<strong>'+escapeHtml(part.slice(2,-2))+'</strong>';
+ if(part.startsWith('*')&&part.endsWith('*'))return '<em>'+escapeHtml(part.slice(1,-1))+'</em>';
+ const m=/^\[([^\]]+)\]\(([^)]+)\)$/.exec(part),url=m&&safeArticleLink(m[2]);
+ return m&&url?'<a href="'+escapeHtml(url)+'">'+escapeHtml(m[1])+'</a>':escapeHtml(part);
+ }).join('');
+}
+function articleHtml(value:string){
+ return parseArticle(value).map(b=>{
+ if(b.kind==='image')return '<p data-article-image="'+escapeHtml(b.url)+'">'+escapeHtml(b.alt||'Article image')+'</p>';
+ if(b.kind==='list'){const tag=b.ordered?'ol':'ul';return '<'+tag+'>'+b.items.map(v=>'<li>'+inline(v)+'</li>').join('')+'</'+tag+'>';}
+ const tag=b.kind==='heading'?'h2':b.kind==='subheading'?'h3':'p';return '<'+tag+'>'+inline(b.text)+'</'+tag+'>';
+ }).join('');
+}
 export default function ArticleEditor({value,onChange,title,images,community=false}:{value:string;onChange:(v:string)=>void;title:string;images:string[];community?:boolean}){
-  const input=useRef<HTMLTextAreaElement>(null);
-  const [preview,setPreview]=useState(false);
-  const [linkOpen,setLinkOpen]=useState(false);
-  const [linkUrl,setLinkUrl]=useState('');
-  const selection=useRef({start:0,end:0});
-  const remember=()=>{const el=input.current;if(el)selection.current={start:el.selectionStart,end:el.selectionEnd};};
-  function replace(text:string,start=selection.current.start,end=selection.current.end){
-    onChange(value.slice(0,start)+text+value.slice(end));
-    const pos=start+text.length;
-    selection.current={start:pos,end:pos};
-    requestAnimationFrame(()=>{input.current?.focus();input.current?.setSelectionRange(pos,pos);});
-  }
-  function surround(marker:string){remember();const {start,end}=selection.current;replace(marker+(value.slice(start,end)||'Text')+marker);}
-  function lines(prefix:string){remember();const {start,end}=selection.current;const a=value.lastIndexOf('\n',Math.max(-1,start-1))+1;const found=value.indexOf('\n',end);const b=found===-1?value.length:found;replace((value.slice(a,b)||'Text').split('\n').map((line,i)=>(prefix==='1. '?String(i+1)+'. ':prefix)+line.replace(/^(?:#{1,3} |[-*] |\d+\. )/,'')).join('\n'),a,b);}
-  const toolbar=[{label:'Paragraph',icon:Pencil,run:()=>lines('')},{label:'Heading',icon:Heading2,run:()=>lines('## ')},{label:'Subheading',icon:Heading3,run:()=>lines('### ')},{label:'Bold',icon:Bold,run:()=>surround('**')},{label:'Italic',icon:Italic,run:()=>surround('*')},{label:'Bullets',icon:List,run:()=>lines('- ')},{label:'Numbered list',icon:ListOrdered,run:()=>lines('1. ')}];
-  return <section className="space-y-2">
-    <div className="flex flex-wrap items-center justify-between gap-2"><label htmlFor="article-description" className="text-sm font-semibold">Article body</label><button type="button" onClick={()=>setPreview(!preview)} className="inline-flex items-center gap-1 text-sm font-semibold text-primary min-h-9">{preview?<Pencil size={14}/>:<Eye size={14}/>} {preview?'Edit text':'Preview'}</button></div>
-    {!preview?<div className="rounded-lg border border-border overflow-hidden bg-background">
-      <div role="toolbar" aria-label="Article formatting" className="flex flex-wrap items-center gap-1 p-2 border-b border-border bg-card">
-        {toolbar.map(t=><button key={t.label} type="button" title={t.label} aria-label={t.label} onMouseDown={e=>e.preventDefault()} onClick={t.run} className="inline-flex items-center justify-center gap-1.5 min-h-10 px-2 rounded hover:bg-muted focus-visible:ring-2 focus-visible:ring-accent text-xs"><t.icon size={17}/><span>{t.label}</span></button>)}
-        <button type="button" aria-label="Insert link" title="Insert link" onMouseDown={e=>e.preventDefault()} onClick={()=>{remember();setLinkOpen(true);}} className="min-h-10 min-w-10 inline-flex items-center justify-center rounded hover:bg-muted"><Link2 size={17}/></button>
-        {!!images.length&&<label className="flex items-center gap-1 text-xs"><Image size={16}/><select aria-label="Insert saved image" value="" onChange={e=>{const url=safeArticleLink(e.target.value);if(url)replace('\n\n![Article image]('+url+')\n\n');}} className="bg-background border rounded p-2 max-w-36"><option value="">Insert image</option>{images.map((url,i)=><option key={url+i} value={url}>Image {i+1}</option>)}</select></label>}
-      </div>
-      {linkOpen&&<div className="p-2 flex flex-wrap gap-2 border-b border-border"><input aria-label="Link URL" type="url" placeholder="https://example.com" value={linkUrl} onChange={e=>setLinkUrl(e.target.value)} className="flex-1 min-w-0 border rounded px-2 py-2 text-sm bg-background"/><button type="button" disabled={!safeArticleLink(linkUrl)||/\s|\)/.test(linkUrl)} className="btn-accent text-sm" onClick={()=>{const url=safeArticleLink(linkUrl);if(!url)return;replace('['+(value.slice(selection.current.start,selection.current.end)||'Link')+']('+url+')');setLinkOpen(false);setLinkUrl('');}}>Insert</button><button type="button" onClick={()=>setLinkOpen(false)} className="px-2 text-sm">Cancel</button></div>}
-      <textarea ref={input} id="article-description" value={value} onChange={e=>onChange(e.target.value)} onSelect={remember} onPaste={e=>{const html=e.clipboardData.getData('text/html');if(!html)return;const plain=e.clipboardData.getData('text/plain');const converted=clipboardArticleText(html,plain);if(converted===plain)return;e.preventDefault();remember();replace(converted);}} rows={12} className="block w-full resize-y min-h-[240px] p-3 text-sm leading-relaxed bg-background focus:outline-none" placeholder="Write your article..."/>
-    </div>:<div className="rounded-lg border border-border p-4 bg-background min-h-40">{title&&<h4 className="font-heading text-lg font-semibold mb-3">{title}</h4>}<ArticleBody text={value} title={title} images={images} editorial={community} headingLevel={community?5:2}/></div>}
-    <p className="text-xs text-muted-foreground">Paste a formatted article or select a line and choose Heading, Subheading or Paragraph. Select words to apply Bold or Italic. Preview shows the article typography used on the website. Save new gallery images before inserting them within the article.</p>
-  </section>;
+ const editor=useRef<HTMLDivElement>(null),last=useRef(value),selection=useRef<Range|null>(null);
+ const [preview,setPreview]=useState(false);
+ useEffect(()=>{if(editor.current&&(last.current!==value||editor.current.dataset.initialized!=='yes')){editor.current.innerHTML=articleHtml(value);editor.current.dataset.initialized='yes';last.current=value;}},[value,preview]);
+ const remember=()=>{const s=window.getSelection();if(s?.rangeCount&&editor.current?.contains(s.anchorNode))selection.current=s.getRangeAt(0).cloneRange();};
+ const sync=()=>{if(!editor.current)return;const html=editor.current.innerHTML;const next=clipboardArticleText(html,editor.current.innerText??editor.current.textContent??'',true);last.current=next;onChange(next);remember();};
+ const command=(name:string,arg?:string)=>{if(!editor.current)return;editor.current.focus();const s=window.getSelection();if(selection.current&&editor.current.contains(selection.current.commonAncestorContainer)){s?.removeAllRanges();s?.addRange(selection.current);}document.execCommand(name,false,arg);sync();};
+ const tools=[{label:'Undo',icon:Undo2,cmd:'undo'},{label:'Redo',icon:Redo2,cmd:'redo'},{label:'Paragraph',icon:Pencil,cmd:'formatBlock',arg:'p'},{label:'Heading',icon:Heading2,cmd:'formatBlock',arg:'h2'},{label:'Subheading',icon:Heading3,cmd:'formatBlock',arg:'h3'},{label:'Bold',icon:Bold,cmd:'bold'},{label:'Italic',icon:Italic,cmd:'italic'},{label:'Bullets',icon:List,cmd:'insertUnorderedList'},{label:'Numbered list',icon:ListOrdered,cmd:'insertOrderedList'}];
+ return <section className="space-y-2">
+ <div className="flex justify-between items-center"><label id="article-label" className="text-sm font-semibold">Article body</label><button type="button" onClick={()=>setPreview(p=>!p)} className="inline-flex items-center gap-2 min-h-10 text-sm font-semibold text-primary">{preview?<Pencil size={16}/>:<Eye size={16}/>} {preview?'Edit article':'Preview text'}</button></div>
+ {preview?<div className="rounded-lg border p-4 bg-background"><h4 className="font-heading text-lg font-semibold mb-3">{title}</h4><ArticleBody text={value} title={title} images={images} editorial={community} headingLevel={community?5:2}/></div>:<div className="rounded-lg border bg-background overflow-hidden">
+ <div role="toolbar" aria-label="Article formatting" className="flex flex-wrap gap-1 border-b bg-card p-2">{tools.map(t=><button key={t.label} type="button" aria-label={t.label} title={t.label} onMouseDown={e=>e.preventDefault()} onClick={()=>command(t.cmd,t.arg)} className="inline-flex items-center gap-1.5 min-h-10 px-2 rounded hover:bg-muted text-xs"><t.icon size={16}/>{t.label}</button>)}<button type="button" onMouseDown={e=>e.preventDefault()} onClick={()=>{remember();const url=window.prompt('Enter website address (https://...)');const safe=url&&safeArticleLink(url);if(safe)command('createLink',safe);}} className="inline-flex items-center gap-1.5 px-2 text-xs"><Link2 size={16}/>Link</button></div>
+ <div ref={editor} role="textbox" aria-labelledby="article-label" aria-multiline="true" contentEditable suppressContentEditableWarning onInput={sync} onKeyUp={remember} onMouseUp={remember} onBlur={remember} onPaste={e=>{e.preventDefault();const plain=e.clipboardData.getData('text/plain'),html=e.clipboardData.getData('text/html');const next=clipboardArticleText(html,plain);document.execCommand('insertHTML',false,articleHtml(next));sync();}} className="min-h-[260px] p-4 text-sm leading-relaxed focus:outline-none [&_p]:mb-3 [&_h2]:text-lg [&_h2]:font-semibold [&_h2]:mb-2 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:mb-2 [&_ul]:list-disc [&_ol]:list-decimal [&_ul]:pl-6 [&_ol]:pl-6 [&_a]:underline empty:before:content-['Write_your_article…'] empty:before:text-muted-foreground"/>
+ </div>}
+ <p className="text-xs text-muted-foreground">Write or paste your article. Select text to format it; changes are visible immediately.</p>
+ </section>;
 }

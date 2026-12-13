@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import ArticleEditor from '@/components/admin/ArticleEditor';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { Pencil, Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
+import { Pencil, Upload, ChevronUp, ChevronDown, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { CONTENT_CATEGORIES, resolveContentCategory, STEM_PROJECT_CATEGORY, ACHIEVEMENTS_CATEGORY, HOLIDAY_CAMP_CATEGORY } from '@/lib/programLinks';
@@ -34,6 +34,8 @@ const fileTypeIcons: Record<FileType, React.ElementType> = {
   sticker: Sparkles,
 };
 
+function LocalPhoto({file}:{file:File}){const [url,setUrl]=useState('');useEffect(()=>{const next=URL.createObjectURL(file);setUrl(next);return()=>URL.revokeObjectURL(next);},[file]);return url?<img src={url} alt={file.name} className="w-16 h-12 rounded object-contain"/>:null;}
+
 export default function ContentManager() {
   const { user } = useAuth();
   const settings=useProgramSettings();
@@ -53,7 +55,9 @@ export default function ContentManager() {
   const [fileType, setFileType] = useState<FileType>('image');
   const [tags, setTags] = useState('');
   const [publishDate, setPublishDate] = useState(new Date().toISOString().slice(0, 16));
-  const [published, setPublished] = useState(false);
+  const submitMode=useRef(false);
+  const [recovery,setRecovery]=useState(false);
+  const draftKey=user?.id?'braf-article-draft-'+user.id:'';
   const [file, setFile] = useState<File | null>(null);
   const [thumbnail, setThumbnail] = useState<File | null>(null);
   const [savedImages,setSavedImages]=useState<string[]>([]);
@@ -61,6 +65,11 @@ export default function ContentManager() {
   const [progress,setProgress]=useState('');
   const uploadedImages=useRef(new Map<File,string>());
   const galleryLimit=19;
+  useEffect(()=>{if(!draftKey)return;try{setRecovery(!!localStorage.getItem(draftKey));}catch{setRecovery(false);}},[draftKey]);
+  useEffect(()=>{if(!showForm||!draftKey)return;try{localStorage.setItem(draftKey,JSON.stringify({title,description,category,fileType,tags,publishDate,editingId:editing?.id,savedImages}));}catch{/* storage unavailable */}},[showForm,draftKey,title,description,category,fileType,tags,publishDate,editing,savedImages]);
+  useEffect(()=>{if(!showForm)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[showForm]);
+  const restore=()=>{try{const d=JSON.parse(localStorage.getItem(draftKey)??'null');if(!d)return;const item=d.editingId?content.find(c=>c.id===d.editingId):null;if(d.editingId&&!item){toast.error('The original article is unavailable.');return;}setEditing(item??null);setTitle(d.title??'');setDescription(d.description??'');setCategory(resolveContentCategory(d.category)==='all'?'Digital Skills':resolveContentCategory(d.category) as ProgramCategory);setFileType(FILE_TYPES.includes(d.fileType)?d.fileType:'image');setTags(d.tags??'');setPublishDate(d.publishDate??new Date().toISOString().slice(0,16));setSavedImages(Array.isArray(d.savedImages)?d.savedImages:[]);setShowForm(true);setRecovery(false);toast.info('Text recovered. Please select any new photographs again.');}catch{toast.error('Unable to recover draft.');}};
+  const move=<T,>(items:T[],index:number,offset:number)=>{const next=[...items],target=index+offset;if(target<0||target>=next.length)return items;[next[index],next[target]]=[next[target],next[index]];return next;};
   const addImages=(files:File[])=>{
     const allowed=['image/jpeg','image/png','image/webp','image/gif','image/avif'];
     if(files.some(f=>!allowed.includes(f.type)||f.size>100*1024*1024)){toast.error('Choose JPG, PNG, WebP, GIF or AVIF images, up to 100 MB each.');return;}
@@ -92,7 +101,7 @@ export default function ContentManager() {
     const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
     const { error } = await supabase.storage.from('program-media').upload(path, f);
     if (error) {
-      toast.error(`Upload failed: ${error.message}`);
+      toast.error('Unable to upload this file. Please try again.');
       return null;
     }
     const { data } = supabase.storage.from('program-media').getPublicUrl(path);
@@ -102,6 +111,7 @@ export default function ContentManager() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if ((!file && !editing) || !user || saveLock.current) return;
+    const published=submitMode.current;
     if(!title.trim()){toast.error('Enter a content title.');return;}
     if(editing && fileType!==editing.file_type && !file){toast.error('Select a new file when changing file type.');return;}
     saveLock.current=true;
@@ -166,10 +176,10 @@ export default function ContentManager() {
     setFileType('image');
     setTags('');
     setPublishDate(new Date().toISOString().slice(0, 16));
-    setPublished(false);
+    submitMode.current=false;
     setFile(null);
     setThumbnail(null);
-    setShowForm(false);
+    setShowForm(false);try{if(draftKey)localStorage.removeItem(draftKey);}catch{/* storage unavailable */}setRecovery(false);
   };
 
   const togglePublish = async (id: string, current: boolean) => {
@@ -199,7 +209,7 @@ export default function ContentManager() {
     setCategory(cat==='all'?'Digital Skills':cat);
     setFileType(item.file_type as FileType);setTags((item.tags??[]).join(', '));
     setPublishDate((item.publish_date??new Date().toISOString()).slice(0,16));
-    setPublished(!!item.published);setFile(null);setThumbnail(null);setShowForm(true);
+    submitMode.current=!!item.published;setFile(null);setThumbnail(null);setShowForm(true);
   };
   const filtered = filter === 'all' ? content : content.filter(c => resolveContentCategory(c.program_category) === filter);
 
@@ -210,13 +220,14 @@ export default function ContentManager() {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="font-heading font-bold text-foreground text-lg">Program and Project Content</h3>
-        <button disabled={uploading} onClick={() => showForm?resetForm():setShowForm(true)} className="btn-accent text-sm flex items-center gap-2">
+        <h3 className="font-heading font-bold text-foreground text-lg">Articles & media</h3>
+        <button disabled={uploading} onClick={() => showForm?(window.confirm('Discard unsaved changes?')&&resetForm()):setShowForm(true)} className="btn-accent text-sm flex items-center gap-2">
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? 'Cancel' : 'Add Content'}
         </button>
       </div>
 
+      {recovery&&!showForm&&<div className="rounded-lg border p-3 flex items-center justify-between gap-2 text-sm"><span>Recover your unsaved article text</span><button type="button" className="btn-accent" onClick={restore}>Recover draft</button></div>}
       {/* Add Form */}
       {showForm && (
         <form key={editing?.id??"new"} onSubmit={handleSubmit} className="braf-card p-3 sm:p-4 space-y-3">
@@ -257,7 +268,7 @@ export default function ContentManager() {
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-heading font-semibold text-foreground mb-1">{editing?'Replace file (optional)':'File *'}</label>
+              <label className="block text-sm font-heading font-semibold text-foreground mb-1">{editing?'Replace main photograph or video (optional)':'Main photograph or video *'}</label>
               <input type="file" required={!editing || fileType!==editing.file_type} accept={acceptTypes} onChange={e => setFile(e.target.files?.[0] || null)}
                 className="w-full min-w-0 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-1.5 file:text-sm file:text-accent file:font-semibold" />
             </div>
@@ -268,12 +279,13 @@ export default function ContentManager() {
             </div>
           </div>
 
+          {file&&fileType!=='video'&&<LocalPhoto file={file}/>}
           <section className="rounded-lg border border-border p-3 space-y-3">
             <div><h4 className="font-heading font-semibold text-sm">Additional images ({savedImages.length+newImages.length}/{galleryLimit})</h4>
             <p className="text-xs text-muted-foreground mt-1">Add several images at once. Your main file remains the article cover. Images appear in the order shown.</p></div>
             <input type="file" multiple aria-label="Add multiple article images" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" onChange={e=>{addImages(Array.from(e.target.files??[]));e.target.value='';}} className="w-full min-w-0 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-2 file:font-semibold"/>
-            {!!savedImages.length&&<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">{savedImages.map((url,i)=><div key={url+i} className="relative rounded-md border border-border overflow-hidden"><img src={url} alt={'Saved image '+(i+1)} className="aspect-video w-full object-cover"/><button type="button" aria-label={'Remove saved image '+(i+1)} title="Remove image" onClick={()=>setSavedImages(prev=>prev.filter((_,j)=>j!==i))} className="absolute top-1 right-1 rounded bg-background p-2"><X size={14}/></button></div>)}</div>}
-            {!!newImages.length&&<ul className="space-y-1">{newImages.map((image,i)=><li key={image.name+i} className="flex items-center gap-2 rounded border border-border px-2 py-1"><Image size={16} className="shrink-0"/><span className="text-xs flex-1 min-w-0 break-all">{image.name}</span><button type="button" aria-label={'Remove '+image.name} onClick={()=>setNewImages(prev=>prev.filter((_,j)=>j!==i))} className="p-2"><X size={14}/></button></li>)}</ul>}
+            {!!savedImages.length&&<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">{savedImages.map((url,i)=><div key={url+i} className="relative rounded-md border border-border overflow-hidden"><img src={url} alt={'Saved image '+(i+1)} className="aspect-video w-full object-cover"/><button type="button" aria-label={'Remove saved image '+(i+1)} title="Remove image" onClick={()=>setSavedImages(prev=>prev.filter((_,j)=>j!==i))} className="absolute top-1 right-1 rounded bg-background p-2"><X size={14}/></button><div className="flex justify-center gap-2 p-1"><button type="button" aria-label="Move saved image earlier" disabled={i===0} onClick={()=>setSavedImages(prev=>move(prev,i,-1))}><ChevronUp size={18}/></button><button type="button" aria-label="Move saved image later" disabled={i===savedImages.length-1} onClick={()=>setSavedImages(prev=>move(prev,i,1))}><ChevronDown size={18}/></button></div></div>)}</div>}
+            {!!newImages.length&&<ul className="space-y-1">{newImages.map((image,i)=><li key={image.name+i} className="flex items-center gap-2 rounded border border-border px-2 py-1"><LocalPhoto file={image}/><button type="button" aria-label="Move photo earlier" disabled={i===0} onClick={()=>setNewImages(prev=>move(prev,i,-1))}><ChevronUp size={18}/></button><button type="button" aria-label="Move photo later" disabled={i===newImages.length-1} onClick={()=>setNewImages(prev=>move(prev,i,1))}><ChevronDown size={18}/></button><span className="text-xs flex-1 min-w-0 break-all">{image.name}</span><button type="button" aria-label={'Remove '+image.name} onClick={()=>setNewImages(prev=>prev.filter((_,j)=>j!==i))} className="p-2"><X size={14}/></button></li>)}</ul>}
           </section>
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
@@ -281,17 +293,10 @@ export default function ContentManager() {
               <input type="datetime-local" value={publishDate} onChange={e => setPublishDate(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
             </div>
-            <div className="flex items-center gap-2 pt-6">
-              <input type="checkbox" id="published" checked={published} onChange={e => setPublished(e.target.checked)}
-                className="rounded border-border" />
-              <label htmlFor="published" className="text-sm font-heading font-semibold text-foreground">Publish immediately</label>
-            </div>
+            <p className="text-sm text-muted-foreground self-center">Save a draft to keep it private, or publish when ready.</p>
           </div>
 
-          <button type="submit" disabled={uploading || (!file && !editing)} className="btn-accent flex items-center gap-2">
-            <Upload size={14} />
-            {uploading ? (progress||'Saving...') : editing?'Save changes':'Upload & Save'}
-          </button>
+          <div className="flex flex-wrap justify-end gap-2"><button type="submit" onClick={()=>{submitMode.current=false;}} disabled={uploading||(!file&&!editing)} className="rounded-md border px-4 py-2 text-sm font-semibold">{editing?.published?'Unpublish and save draft':'Save draft'}</button><button type="submit" onClick={()=>{submitMode.current=true;}} disabled={uploading||(!file&&!editing)} className="btn-accent flex items-center gap-2"><Upload size={14}/>{uploading?(progress||'Saving…'):editing?.published?'Publish changes':'Publish'}</button></div>
           </fieldset>
         </form>
       )}
