@@ -1,9 +1,11 @@
 import {Calendar,Clock,BookOpen} from 'lucide-react';
 import {useProgramSettings} from '@/hooks/useProgramSettings';
 import {categoryDescriptions,categoryTimelines} from '@/lib/programPresentation';
+import {useCourseAvailability} from '@/hooks/useCourseAvailability';
+import {isLearningCourse} from '@/lib/enrollmentPricing';
 import EnrollNow from '@/components/landing/EnrollNow';
 export default function ProgramOverview({category,settings}:{category:string;settings:ReturnType<typeof useProgramSettings>}){
- const configured=settings.find(category);
+ const configured=settings.find(category),availability=useCourseAvailability(category);
  const info=configured?{headline:configured.headline,body:configured.description}:categoryDescriptions[category];
  const timeline=configured?(configured.duration&&configured.frequency&&configured.total_sessions?{duration:configured.duration,frequency:configured.frequency,totalSessions:configured.total_sessions}:null):categoryTimelines[category];
  if(!info)return null;
@@ -15,6 +17,6 @@ export default function ProgramOverview({category,settings}:{category:string;set
    <span className="inline-flex items-center gap-1.5"><Clock size={15} className="shrink-0" aria-hidden="true"/>{timeline.frequency}</span>
    <span className="inline-flex items-center gap-1.5"><BookOpen size={15} className="shrink-0" aria-hidden="true"/>{timeline.totalSessions}</span>
   </div>:<p className="text-sm text-muted-foreground">Training schedule to be announced.</p>}
-  {category==='Digital Skills'?<EnrollNow/>:<p className="text-sm text-muted-foreground">Online enrollment is not currently available for this program.</p>}
+  {isLearningCourse(category)&&availability.available?<EnrollNow category={category}/>:<p className="text-sm text-muted-foreground">Online enrollment is not currently available for this program.</p>}
  </section>;
 }

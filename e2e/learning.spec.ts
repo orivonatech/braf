@@ -220,3 +220,24 @@ test('ordinary learner cannot read an administrator draft preview',async({page})
  await expect(page.getByRole('alert')).toHaveText('Draft preview unavailable.');
  expect(state.privateReads).toEqual([]);
 });
+
+test('unpublished Website Development course cannot be enrolled in directly',async({page})=>{
+ const state=await mockLearningBackend(page,{profile:'pending',enrollment:null});
+ await signIn(page);
+ await page.goto('/enroll/website-development');
+ await expect(page.getByText('This course is being prepared. Online enrollment is not open yet.')).toBeVisible();
+ await expect(page.getByRole('button',{name:'Start learning',exact:true})).toHaveCount(0);
+ expect(state.writes).toEqual([]);
+ await page.goto('/enroll/digital-skills');
+ await expect(page.getByRole('button',{name:'Start learning',exact:true})).toBeVisible();
+});
+test('website development authentication return stays on the selected course',async({page})=>{
+ await mockLearningBackend(page);
+ await page.goto('/login?enroll=website-development');
+ await expect(page.getByRole('link',{name:'Create account'})).toHaveAttribute('href','/register?enroll=website-development');
+ await page.getByLabel('Email',{exact:true}).fill('learner@example.invalid');
+ await page.getByLabel('Password',{exact:true}).fill('fixture-only-password');
+ await page.getByRole('button',{name:'Sign In',exact:true}).click();
+ await expect(page).toHaveURL(/\/enroll\/website-development$/);
+ await expect(page.getByText('This course is being prepared. Online enrollment is not open yet.')).toBeVisible();
+});

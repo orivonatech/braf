@@ -63,7 +63,7 @@ export default function Programs() {
               {activeCategory==='all'?<AcademicDirectory settings={settings}/>:<ProgramOverview category={activeCategory} settings={settings}/>}
           {activeCategory!=='all'&&<SharePage title={seo.title} path={seo.path} compact/>}
           {activeCategory==='Digital Skills'&&<Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link>}
-          {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
+          {(activeCategory==='Digital Skills'||activeCategory==='Website Development')&&<TrainingCurriculum category={activeCategory}/>}
           {activeCategory!=='all'&&<ProgramDetails category={activeCategory}/>}
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
           {showArticleSection(query.status,total,search)&&<section id="program-articles" aria-label="Program articles" className="space-y-3 scroll-mt-20">

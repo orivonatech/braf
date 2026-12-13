@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import { useRef,useState } from 'react';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 import { resolveProgramCategory } from '@/lib/programLinks';
-import {digitalEnrollmentPath,digitalEnrollmentParam} from '@/lib/enrollmentPricing';
+import {enrollmentCourse,enrollmentPath,enrollmentParam} from '@/lib/enrollmentPricing';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import AuthFrame from '@/components/auth/AuthFrame';
@@ -17,10 +17,10 @@ export default function Register() {
   const interestLabel=(cat:string)=>{const key=resolveProgramCategory(cat);return key==='all'?cat:settings.name(key);};
   const navigate = useNavigate();
   const [params]=useSearchParams();
-  const enrolling=params.get('enroll')==='digital-skills';
+  const enrolling=enrollmentCourse(params.get('enroll'));
   const [form, setForm] = useState({
     full_name: '', age: '', gender: '', education_level: '', location: '',
-    talent_categories: (enrolling?['Digital Skills']:[]) as string[], email: '', phone: '', password: '',
+    talent_categories: (enrolling?[enrolling]:[]) as string[], email: '', phone: '', password: '',
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(false);
@@ -95,10 +95,10 @@ export default function Register() {
     }
 
     if (authData.session) {
-      navigate(enrolling?digitalEnrollmentPath:'/dashboard');
+      navigate(enrolling?enrollmentPath(enrolling):'/dashboard');
     } else {
       setServerError('');
-      navigate('/login?registered=1'+(enrolling?'&'+digitalEnrollmentParam:''));
+      navigate('/login?registered=1'+(enrolling?'&'+enrollmentParam(enrolling):''));
     }
     } catch {setServerError('Unable to create an account right now. Please try again.');}
     finally {busy.current=false;setLoading(false);}
@@ -212,7 +212,7 @@ export default function Register() {
         </form>
 
         <p className="auth-footer">
-          Already have an account? <Link to={enrolling?"/login?"+digitalEnrollmentParam:"/login"} className="hover:underline">Sign in</Link>
+          Already have an account? <Link to={enrolling?"/login?"+enrollmentParam(enrolling):"/login"} className="hover:underline">Sign in</Link>
         </p>
     </AuthFrame></>
   );

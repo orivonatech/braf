@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X, AlertCircle, Users, Clock } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
+import {enrollmentCourse} from '@/lib/enrollmentPricing';
 import DigitalSkillsWorkspace from '@/components/learning/DigitalSkillsWorkspace';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { toast } from 'sonner';
@@ -36,6 +37,7 @@ export default function Dashboard() {
   const userId = user?.id;
   const navigate = useNavigate();
   const [params,setParams]=useSearchParams();
+  const learningCategory=enrollmentCourse(params.get('course'))??'Digital Skills';
   const activeTab = params.get('tab') === 'learning' ? 'learning' : 'overview';
   const setActiveTab = (tab:string) => setParams(previous=>{const next=new URLSearchParams(previous); if(tab==='overview')next.delete('tab');else next.set('tab',tab); next.delete('section'); return next;});
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -148,7 +150,7 @@ export default function Dashboard() {
 
   if(loadError||!profile)return <main className="min-h-screen grid place-items-center px-4"><section className="w-full max-w-sm space-y-3"><h1 className="font-heading font-bold text-xl">Unable to open dashboard</h1><p role="alert" className="text-sm text-muted-foreground">Your account information could not be loaded. Please check your connection and try again.</p><div className="flex flex-wrap gap-3 items-center"><button type="button" className="btn-accent min-h-11" onClick={()=>setLoadAttempt(n=>n+1)}>Try again</button><button type="button" className="text-sm underline min-h-11" onClick={signOut}>Sign out</button></div></section></main>;
   // Pending members may use free learning; the general participant workspace still requires approval.
-  if(profile.status==='pending'&&activeTab==='learning')return <div className="min-h-screen bg-background workspace-compact"><header className="brand-chrome sticky top-0 z-40 flex items-center justify-between gap-3 px-4 py-3"><Link to="/" className="font-heading font-bold text-white"><span className="text-accent">B</span>RAF Ltd</Link><button onClick={signOut} className="text-white min-h-11 inline-flex items-center gap-2"><LogOut size={17}/>Sign out</button></header><main className="max-w-screen-2xl mx-auto px-4 py-4 space-y-3"><DigitalSkillsWorkspace/></main></div>;
+  if(profile.status==='pending'&&activeTab==='learning')return <div className="min-h-screen bg-background workspace-compact"><header className="brand-chrome sticky top-0 z-40 flex items-center justify-between gap-3 px-4 py-3"><Link to="/" className="font-heading font-bold text-white"><span className="text-accent">B</span>RAF Ltd</Link><button onClick={signOut} className="text-white min-h-11 inline-flex items-center gap-2"><LogOut size={17}/>Sign out</button></header><main className="max-w-screen-2xl mx-auto px-4 py-4 space-y-3"><DigitalSkillsWorkspace category={learningCategory}/></main></div>;
   if (profile.status !== 'approved') {
     const rejected = profile?.status === 'rejected';
 
@@ -276,7 +278,7 @@ export default function Dashboard() {
         </AnimatePresence>
 
         {activeTab === 'learning' ? (
-          <div className="space-y-3"><Link to="/labs" className="inline-flex min-h-11 items-center px-3 rounded-md border bg-card font-semibold text-sm text-primary hover:bg-muted">Explore virtual learning laboratories</Link><DigitalSkillsWorkspace /></div>
+          <div className="space-y-3"><Link to="/labs" className="inline-flex min-h-11 items-center px-3 rounded-md border bg-card font-semibold text-sm text-primary hover:bg-muted">Explore virtual learning laboratories</Link><DigitalSkillsWorkspace category={learningCategory}/></div>
         ) : (
         <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 sm:gap-4">
           {/* Sidebar */}

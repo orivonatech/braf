@@ -61,7 +61,7 @@ const App = () => (
             <Route path="/resources" element={<Resources />} />
             <Route path="/resources/:slug" element={<Resources />} />
             <Route path="/learning/certificates/:id" element={<TrainingCertificate />} />
-            <Route path="/enroll/digital-skills" element={<DigitalSkillsEnrollment />} />
+            <Route path="/enroll/:course" element={<DigitalSkillsEnrollment />} />
             <Route path="/labs" element={<ProtectedRoute><VirtualLabs /></ProtectedRoute>} />
             <Route path="/labs/:slug" element={<ProtectedRoute><VirtualLabs /></ProtectedRoute>} />
             <Route path="/labs/:slug/assessment" element={<ProtectedRoute><VirtualLabs assessment /></ProtectedRoute>} />

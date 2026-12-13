@@ -10,6 +10,9 @@ import {BookOpen,Send,CheckCircle2,Clock,ChevronDown} from 'lucide-react';
 import {supabase} from '@/integrations/supabase/client';
 import {useAuth} from '@/hooks/useAuth';
 import {useTrainingModules,DIGITAL_SKILLS,studyPath,type TrainingModule} from '@/hooks/useTrainingModules';
+import {programLink} from '@/lib/programLinks';
+import {useCourseAvailability} from '@/hooks/useCourseAvailability';
+import {learningPath,type LearningCourse} from '@/lib/enrollmentPricing';
 import {safeProjectUrl} from '@/lib/projectPortfolio';
 import {trainingProgress,latestSubmissions,statusLabel} from '@/lib/trainingProgress';
 import type {Tables} from '@/integrations/supabase/types';
@@ -66,13 +69,13 @@ export function ModuleAssessment({module,account}:{module:TrainingModule;account
  </section>;
 }
 
-export default function DigitalSkillsWorkspace(){
- const access=useLearningAccess(DIGITAL_SKILLS);
- return access.allowed&&!access.isAdmin&&access.user?<EnrolledWorkspace key={access.user.id}/>:<EnrollmentPanel category={DIGITAL_SKILLS} access={access}/>;
+export default function DigitalSkillsWorkspace({category=DIGITAL_SKILLS}:{category?:LearningCourse}){
+ const access=useLearningAccess(category),web=useCourseAvailability('Website Development'),available=category===DIGITAL_SKILLS||web.available;
+ return <section className="space-y-3">{web.available&&<nav aria-label="Learning courses" className="flex flex-wrap gap-2 border-b pb-2">{(['Digital Skills','Website Development'] as const).map(c=><Link key={c} to={learningPath(c)} aria-current={c===category?'page':undefined} className={'min-h-10 inline-flex items-center rounded-md px-3 text-sm font-semibold '+(c===category?'bg-accent text-accent-foreground':'hover:bg-muted')}>{c}</Link>)}</nav>}{access.allowed&&available&&!access.isAdmin&&access.user?<EnrolledWorkspace key={access.user.id+':'+category} category={category}/>:<EnrollmentPanel category={category} access={access}/>}</section>;
 }
-function EnrolledWorkspace(){
+function EnrolledWorkspace({category}:{category:LearningCourse}){
  const {user}=useAuth();
- const modules=useTrainingModules(DIGITAL_SKILLS);
+ const modules=useTrainingModules(category);
  const key=['braf-my-training-submissions',user?.id];
  const query=useQuery({queryKey:key,enabled:!!user?.id,queryFn:async()=>{
   const all:Submission[]=[];
@@ -83,7 +86,7 @@ function EnrolledWorkspace(){
   return all;
  },retry:false,staleTime:0,gcTime:0});
  const recent=useLatestStudyModule(user?.id??'');
- const certificate=useQuery({queryKey:['braf-my-certificate',user?.id],enabled:!!user?.id,queryFn:async()=>{const {data,error}=await supabase.from('training_certificates').select('*').eq('user_id',user!.id).eq('category',DIGITAL_SKILLS).maybeSingle();if(error)throw error;return data;},staleTime:0,retry:false,gcTime:0});
+ const certificate=useQuery({queryKey:['braf-my-certificate',user?.id,category],enabled:!!user?.id,queryFn:async()=>{const {data,error}=await supabase.from('training_certificates').select('*').eq('user_id',user!.id).eq('category',category).maybeSingle();if(error)throw error;return data;},staleTime:0,retry:false,gcTime:0});
  const [open,setOpen]=useState<string|null>(null);
  if(modules.isLoading||query.isLoading)return <p role="status" className="py-4 text-sm">Loading your learning workspace…</p>;
  if(modules.isError||query.isError)return <p role="alert" className="py-4 text-sm">Unable to load learning workspace. <button type="button" className="underline" onClick={()=>{modules.refetch();query.refetch();}}>Retry</button></p>;
@@ -92,8 +95,8 @@ function EnrolledWorkspace(){
  const resume=last??list.find(m=>latest.get(m.id)?.status!=='approved')??list[0];
 
  return <section className="space-y-3">
-  <div className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="font-heading font-bold text-xl">My learning · Digital Skills</h1><p className="text-sm text-muted-foreground">Complete practical assignments and receive feedback from BRAF.</p></div><Link to="/programs?category=Digital+Skills" className="text-sm font-semibold text-primary">View curriculum</Link></div>
-  <div className="rounded-lg border border-border bg-card p-4 space-y-2"><div className="flex justify-between gap-2"><span className="font-semibold">Course progress</span><strong className="tabular-nums">{progress.percent}%</strong></div><progress aria-label="Digital Skills progress" max={100} value={progress.percent} className="w-full h-2 accent-primary"/><p className="text-sm text-muted-foreground">{progress.completed} of {progress.total} published modules approved. Progress is based on reviewed assignments, not time spent.</p><button className="text-xs underline" type="button" onClick={()=>{modules.refetch();query.refetch();}}>Refresh progress</button></div>
+  <div className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="font-heading font-bold text-xl">My learning · {category}</h1><p className="text-sm text-muted-foreground">Complete practical assignments and receive feedback from BRAF.</p></div><Link to={programLink(category)} className="text-sm font-semibold text-primary">View curriculum</Link></div>
+  <div className="rounded-lg border border-border bg-card p-4 space-y-2"><div className="flex justify-between gap-2"><span className="font-semibold">Course progress</span><strong className="tabular-nums">{progress.percent}%</strong></div><progress aria-label={category+" progress"} max={100} value={progress.percent} className="w-full h-2 accent-primary"/><p className="text-sm text-muted-foreground">{progress.completed} of {progress.total} published modules approved. Progress is based on reviewed assignments, not time spent.</p><button className="text-xs underline" type="button" onClick={()=>{modules.refetch();query.refetch();}}>Refresh progress</button></div>
   {certificate.data&&!certificate.data.revoked_at?<div className="border rounded-lg p-4 flex flex-wrap justify-between items-center gap-2"><div><p className="font-semibold">Your BRAF completion certificate</p><p className="text-sm text-muted-foreground">Average practical grade: {certificate.data.average_score}%</p></div><Link to={"/learning/certificates/"+certificate.data.id} className="btn-accent">View certificate</Link></div>:progress.total>0&&progress.completed===progress.total?<p className="rounded-lg border p-4 text-sm">All module assignments have been approved. An administrator must issue your certificate.</p>:null}
   {certificate.isError&&<p className="text-sm text-muted-foreground">Unable to check certificate status. <button className="underline" onClick={()=>certificate.refetch()}>Retry</button></p>}
   {resume&&<div className="flex flex-wrap items-center justify-between gap-3 border rounded-lg bg-card p-4"><div><p className="text-xs text-muted-foreground">{last?'Last studied module':'Start learning'}</p><p className="font-semibold">{resume.title}</p></div><Link to={studyPath(resume.id)} className="btn-accent inline-flex items-center gap-2"><BookOpen size={16}/>{last?'Continue learning':'Start learning'}</Link></div>}

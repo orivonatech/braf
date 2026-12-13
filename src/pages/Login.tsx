@@ -2,7 +2,7 @@ import {useRef} from 'react';
 import {authRedirect} from '@/lib/siteOrigin';
 import {signInMessage,emailRequestMessage} from '@/lib/authMessages';
 import {Helmet} from 'react-helmet-async';
-import {digitalEnrollmentPath,digitalEnrollmentParam} from '@/lib/enrollmentPricing';
+import {enrollmentCourse,enrollmentPath,enrollmentParam} from '@/lib/enrollmentPricing';
 import { useState } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -13,7 +13,7 @@ import {Mail,AlertCircle} from 'lucide-react';
 export default function Login() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const enrolling=searchParams.get('enroll')==='digital-skills';
+  const enrolling=enrollmentCourse(searchParams.get('enroll'));
   const justRegistered = searchParams.get('registered') === '1';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -32,7 +32,7 @@ export default function Login() {
     try{
       const {error}=await supabase.auth.signInWithPassword({email:email.trim(),password});
       if(error){setError(signInMessage(error));return;}
-      navigate(enrolling?digitalEnrollmentPath:'/dashboard');
+      navigate(enrolling?enrollmentPath(enrolling):'/dashboard');
     }catch{setError('Unable to sign in right now. Please check your connection and try again.');}
     finally{busy.current=false;setLoading(false);}
   };
@@ -79,7 +79,7 @@ export default function Login() {
         </form>
 
         <p className="auth-footer">
-          Don't have an account? <Link to={enrolling?"/register?"+digitalEnrollmentParam:"/register"} className="hover:underline">Create account</Link>
+          Don't have an account? <Link to={enrolling?"/register?"+enrollmentParam(enrolling):"/register"} className="hover:underline">Create account</Link>
         </p>
     </AuthFrame></>
   );
