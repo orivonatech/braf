@@ -75,6 +75,25 @@ test('STEM gallery shows summary and allows selecting images',async({page})=>{
  await next.click();
  await expect(page.getByText(/Image 2 of /)).toBeVisible();
  await expect(page.getByRole('button',{name:'Show project image 2'})).toHaveAttribute('aria-pressed','true');
+ const article=page.getByTestId('stem-project-article').filter({has:page.getByRole('heading',{name:'AquaSmart',exact:true})});
+ const gallery=article.getByTestId('stem-project-gallery'),copy=article.getByTestId('stem-project-copy');
+ const image=gallery.getByRole('img',{name:'AquaSmart — image 2'});
+ await expect(image).toBeVisible();
+ expect(await image.evaluate(el=>el.getBoundingClientRect().height)).toBeLessThanOrEqual(261);
+ expect(await image.evaluate(el=>getComputedStyle(el).objectFit)).toBe('contain');
+ expect(await article.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');
+ for(const thumb of await gallery.getByRole('button',{name:/Show project image/}).all()){
+  const bounds=await thumb.boundingBox();
+  expect(bounds!.width).toBeLessThanOrEqual(65);
+  expect(bounds!.height).toBeGreaterThanOrEqual(44);
+  expect(bounds!.height).toBeLessThanOrEqual(45);
+ }
+ const a=await copy.boundingBox(),b=await gallery.boundingBox();
+ if(await page.evaluate(()=>window.innerWidth>=1024)){expect(b!.x).toBeGreaterThan(a!.x+a!.width-1);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);}
+ else expect(b!.y).toBeGreaterThanOrEqual(a!.y+a!.height);
+ await expect(gallery.getByRole('link',{name:/View full-size image/})).toHaveAttribute('target','_blank');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+
 });
 
 test('program search pages and free learning resources have distinct canonical URLs',async({page})=>{
