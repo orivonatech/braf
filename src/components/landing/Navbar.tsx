@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import {preloadPublicRoute} from '@/lib/publicRouteLoading';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -52,7 +53,7 @@ export default function Navbar() {
 
         <div className="hidden lg:flex items-center gap-2 xl:gap-4">
           {navLinks.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={activeLink(l.href)?(l.href.startsWith('/')?'page':'location'):undefined} className={'braf-nav-item text-sm font-body whitespace-nowrap hover:text-accent transition-colors '+(activeLink(l.href)?'text-accent font-semibold':'text-white')}>
+            <button key={l.label} onPointerEnter={()=>{void preloadPublicRoute(l.href)?.catch(()=>{});}} onFocus={()=>{void preloadPublicRoute(l.href)?.catch(()=>{});}} onClick={() => scrollTo(l.href)} aria-current={activeLink(l.href)?(l.href.startsWith('/')?'page':'location'):undefined} className={'braf-nav-item text-sm font-body whitespace-nowrap hover:text-accent transition-colors '+(activeLink(l.href)?'text-accent font-semibold':'text-white')}>
               {l.label}
             </button>
           ))}
@@ -75,7 +76,7 @@ export default function Navbar() {
           >
             <div className="container mx-auto flex flex-col gap-2 px-4 sm:px-6 lg:px-8 py-3">
               {navLinks.map(l => (
-                <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={activeLink(l.href)?(l.href.startsWith('/')?'page':'location'):undefined} className={'min-h-11 px-2 rounded-md text-sm font-body hover:text-accent text-left '+(activeLink(l.href)?'text-accent bg-white/5 font-semibold':'text-white')}>
+                <button key={l.label} onPointerEnter={()=>{void preloadPublicRoute(l.href)?.catch(()=>{});}} onFocus={()=>{void preloadPublicRoute(l.href)?.catch(()=>{});}} onClick={() => scrollTo(l.href)} aria-current={activeLink(l.href)?(l.href.startsWith('/')?'page':'location'):undefined} className={'min-h-11 px-2 rounded-md text-sm font-body hover:text-accent text-left '+(activeLink(l.href)?'text-accent bg-white/5 font-semibold':'text-white')}>
                   {l.label}
                 </button>
               ))}
