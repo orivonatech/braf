@@ -1,4 +1,4 @@
-import { PROGRAM_CATEGORIES, STEM_PROJECT_CATEGORY, ACHIEVEMENTS_CATEGORY, resolveProgramCategory, isTalentCategory } from '@/lib/programLinks';
+import { PROGRAM_CATEGORIES, STEM_PROJECT_CATEGORY, ACHIEVEMENTS_CATEGORY, HOLIDAY_CAMP_CATEGORY, resolveProgramCategory, isTalentCategory } from '@/lib/programLinks';
 export const ARTICLE_PAGE_SIZE=10;
 export function articlePage(value:string|null):number {
   if(!value||!/^\d+$/.test(value))return 1;
@@ -8,7 +8,7 @@ export function articlePage(value:string|null):number {
 export function articleRange(page:number){const from=(page-1)*ARTICLE_PAGE_SIZE;return [from,from+ARTICLE_PAGE_SIZE-1] as const;}
 export function categoryValues(category:string):string[]{
   const values=[...PROGRAM_CATEGORIES,'Arts & Design','Sports & Athletics','Business'];
-  if(category===STEM_PROJECT_CATEGORY||category===ACHIEVEMENTS_CATEGORY)return [category];
+  if(category===STEM_PROJECT_CATEGORY||category===ACHIEVEMENTS_CATEGORY||category===HOLIDAY_CAMP_CATEGORY)return [category];
   if(category==='all')return values;
   if(category==='academic')return values.filter(value=>!isTalentCategory(resolveProgramCategory(value)));
   return values.filter(value=>resolveProgramCategory(value)===category);

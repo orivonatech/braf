@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Pencil, Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { CONTENT_CATEGORIES, resolveContentCategory, STEM_PROJECT_CATEGORY, ACHIEVEMENTS_CATEGORY } from '@/lib/programLinks';
+import { CONTENT_CATEGORIES, resolveContentCategory, STEM_PROJECT_CATEGORY, ACHIEVEMENTS_CATEGORY, HOLIDAY_CAMP_CATEGORY } from '@/lib/programLinks';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 const FILE_TYPES = ['video', 'image', 'gif', 'sticker'] as const;
 
@@ -37,7 +37,7 @@ const fileTypeIcons: Record<FileType, React.ElementType> = {
 export default function ContentManager() {
   const { user } = useAuth();
   const settings=useProgramSettings();
-  const contentName=(category:string)=>category===STEM_PROJECT_CATEGORY?'STEM projects':category===ACHIEVEMENTS_CATEGORY?ACHIEVEMENTS_CATEGORY:settings.name(category);
+  const contentName=(category:string)=>category===STEM_PROJECT_CATEGORY?'STEM projects':category===ACHIEVEMENTS_CATEGORY||category===HOLIDAY_CAMP_CATEGORY?category:settings.name(category);
   const [editing,setEditing]=useState<ContentItem|null>(null);
   const saveLock=useRef(false);
   const [content, setContent] = useState<ContentItem[]>([]);
@@ -340,7 +340,7 @@ export default function ContentManager() {
                 </div>
                 <div className="p-3">
                   <h4 className="font-heading font-semibold text-foreground text-sm truncate">{item.title}</h4>
-                  <p className="text-xs text-muted-foreground mt-1">{settings.name(resolveContentCategory(item.program_category)==='all'?item.program_category:resolveContentCategory(item.program_category))}</p>
+                  <p className="text-xs text-muted-foreground mt-1">{contentName(resolveContentCategory(item.program_category)==='all'?item.program_category:resolveContentCategory(item.program_category))}</p>
                   {item.tags && item.tags.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-2">
                       {item.tags.slice(0, 3).map(tag => (

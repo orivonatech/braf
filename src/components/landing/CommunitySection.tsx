@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Trophy, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Trophy, Tent, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useArticleCatalog } from '@/hooks/useArticleCatalog';
-import { ACHIEVEMENTS_CATEGORY } from '@/lib/programLinks';
+import { ACHIEVEMENTS_CATEGORY, HOLIDAY_CAMP_CATEGORY } from '@/lib/programLinks';
 import { ARTICLE_PAGE_SIZE } from '@/lib/articleCatalog';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
@@ -33,14 +33,16 @@ const community=[
  {title:'Educators and mentors',role:'Learning and guidance',image:photoClassroom,icon:BookOpen,description:'Teachers, trainers and mentors have an important role in helping young people translate knowledge into practical ability. We welcome collaboration on learning resources, constructive feedback, project guidance and approaches that encourage curiosity, discipline and independent thinking.',label:'How BRAF works',to:'/#solution'},
  {title:'Partners and businesses',role:'Collaboration and opportunity',image:photoPresentation,icon:Handshake,description:'Businesses and community organizations can contribute practical perspectives on the skills needed in everyday work. We invite conversations about real-world project challenges, learning support, mentorship and potential opportunities that help young people prepare for their futures.',label:'Partner with BRAF',to:'/#partnerships'},
 ];
-function Achievements(){
+function CommunityArticles({camp=false}:{camp?:boolean}){
+ const category=camp?HOLIDAY_CAMP_CATEGORY:ACHIEVEMENTS_CATEGORY, id=camp?'holiday-camp':'achievements', Icon=camp?Tent:Trophy;
+ const subject=camp?'holiday camp articles':'achievements';
  const [page,setPage]=useState(1);
- const query=useArticleCatalog(ACHIEVEMENTS_CATEGORY,'','newest',page);
+ const query=useArticleCatalog(category,'','newest',page);
  const items=query.data?.items??[],pages=Math.max(1,Math.ceil((query.data?.count??0)/ARTICLE_PAGE_SIZE));
- return <section id="achievements" aria-labelledby="achievements-heading" className="mt-6 pt-4 border-t border-border space-y-3 scroll-mt-20">
- <header className="space-y-1"><h3 id="achievements-heading" className="font-heading font-bold text-lg flex items-center gap-2"><Trophy size={20} className="text-primary" aria-hidden="true"/>Achievements &amp; Competitions</h3><p className="text-sm text-muted-foreground italic">Celebrating learner achievements and participation in competitions.</p></header>
- {query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading achievements…</p>:query.isError?<p role="alert" className="text-sm">Unable to load achievements. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:items.length?<div className="grid md:grid-cols-2 gap-4">{items.map((item,i)=><div key={item.id} className={i===0?"md:col-span-2":"min-w-0"}><AchievementCard item={item} featured={i===0}/></div>)}</div>:<p className="text-sm text-muted-foreground italic">No achievements published yet.</p>}
- {pages>1&&<nav aria-label="Achievement article pages" className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40"><ChevronLeft size={15} aria-hidden="true"/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40">Next<ChevronRight size={15} aria-hidden="true"/></button></nav>}
+ return <section id={id} aria-labelledby={id+'-heading'} className="mt-6 pt-4 border-t border-border space-y-3 scroll-mt-20">
+ <header className="space-y-1"><h3 id={id+'-heading'} className="font-heading font-bold text-lg flex items-center gap-2"><Icon size={20} className="text-primary" aria-hidden="true"/>{category}</h3><p className="text-sm text-muted-foreground italic">{camp?'Learning, creativity and talent development during school holidays.':'Celebrating learner achievements and participation in competitions.'}</p></header>
+ {query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading {subject}…</p>:query.isError?<p role="alert" className="text-sm">Unable to load {subject}. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:items.length?<div className="grid md:grid-cols-2 gap-4">{items.map((item,i)=><div key={item.id} className={i===0?"md:col-span-2":"min-w-0"}><AchievementCard item={item} featured={i===0}/></div>)}</div>:<p className="text-sm text-muted-foreground italic">No {subject} published yet.</p>}
+ {pages>1&&<nav aria-label={category+' article pages'} className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40"><ChevronLeft size={15} aria-hidden="true"/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40">Next<ChevronRight size={15} aria-hidden="true"/></button></nav>}
  </section>;
 }
 export default function CommunitySection(){
@@ -65,7 +67,8 @@ export default function CommunitySection(){
      </div>
     </motion.article>)}
    </div>
-   <Achievements/>
+   <CommunityArticles/>
+   <CommunityArticles camp/>
   </div>
  </section>;
 }

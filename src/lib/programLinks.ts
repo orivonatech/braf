@@ -13,10 +13,12 @@ export const STEM_PROJECT_CATEGORY='STEM' as const;
 export const STEM_PROJECT_LINK='/#stem-projects';
 export const ACHIEVEMENTS_CATEGORY='Achievements & Competitions' as const;
 export const ACHIEVEMENTS_LINK='/#achievements';
-export const CONTENT_CATEGORIES=[...PROGRAM_CATEGORIES,STEM_PROJECT_CATEGORY,ACHIEVEMENTS_CATEGORY] as const;
+export const HOLIDAY_CAMP_CATEGORY='Holiday Camp' as const;
+export const HOLIDAY_CAMP_LINK='/#holiday-camp';
+export const CONTENT_CATEGORIES=[...PROGRAM_CATEGORIES,STEM_PROJECT_CATEGORY,ACHIEVEMENTS_CATEGORY,HOLIDAY_CAMP_CATEGORY] as const;
 export type ContentCategory=typeof CONTENT_CATEGORIES[number];
 export function resolveContentCategory(value:string|null):ContentCategory|'all'{
- return value===ACHIEVEMENTS_CATEGORY?ACHIEVEMENTS_CATEGORY:value===STEM_PROJECT_CATEGORY?STEM_PROJECT_CATEGORY:resolveProgramCategory(value);
+ return value===HOLIDAY_CAMP_CATEGORY?HOLIDAY_CAMP_CATEGORY:value===ACHIEVEMENTS_CATEGORY?ACHIEVEMENTS_CATEGORY:value===STEM_PROJECT_CATEGORY?STEM_PROJECT_CATEGORY:resolveProgramCategory(value);
 }
 export const programSlugs:Record<ProgramCategory,string>={
  'Digital Skills':'digital-skills','Website Development':'website-development','Arts':'arts','Languages':'languages','Photography':'photography','Videography':'videography','Sports (Volleyball & Basketball)':'sports','Martial Arts (KungFu & Karate)':'martial-arts','Business / Financial Literacy':'business-financial-literacy','Coaching & Refereeing':'coaching-refereeing'
