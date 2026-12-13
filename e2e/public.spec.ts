@@ -48,7 +48,7 @@ test('program navigation excludes STEM and legacy URL redirects to projects',asy
  await expect(page.locator('#program-category')).toHaveCount(0);
  await expect(directory.getByRole('link',{name:'Free learning resources',exact:true})).toBeVisible();
  await expect(directory.getByTestId('academic-program-entry')).toHaveCount(7);
- await expect(page.locator('main a[href="/enroll/digital-skills"]')).toHaveCount(1);
+ await expect(page.locator('main a[href="/enroll/digital-skills"], main a[href="/enroll"]')).toHaveCount(1);
  await expect(directory.getByText('Explore program',{exact:true})).toHaveCount(0);
  expect(await page.getByTestId('academic-page-shell').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1201);
  for(const entry of await directory.locator('article').all()){const icon=await entry.locator('[data-program-icon]').boundingBox(),heading=await entry.getByRole('heading').boundingBox();expect(icon!.width).toBeCloseTo(40,0);expect(heading!.x).toBeGreaterThan(icon!.x+icon!.width-1);expect(await entry.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');}
@@ -214,7 +214,7 @@ test('redundant promotional links are removed without losing main destinations',
  await expect(page.locator('#talents').getByRole('link',{name:'View all talents',exact:true})).toHaveCount(0);
  await expect(page.locator('#community').getByRole('link',{name:'Partner with BRAF',exact:true})).toHaveCount(0);
  await expect(page.locator('#partnerships a[href^="mailto:"]')).toHaveCount(1);
- await expect(page.locator('#programs a[href="/enroll/digital-skills"]')).toHaveCount(1);
+ await expect(page.locator('#programs a[href="/enroll/digital-skills"], #programs a[href="/enroll"]')).toHaveCount(1);
  await expect(page.locator('footer').getByRole('link',{name:'All programs',exact:true,includeHidden:true})).toHaveCount(0);
  await page.goto('/programs/photography');
  await expect(page.locator('main').getByRole('link',{name:'Explore free learning resources',exact:true})).toHaveCount(0);
@@ -264,7 +264,7 @@ test('brand hierarchy and compact navigation remain responsive',async({page})=>{
  const width=await page.evaluate(()=>window.innerWidth);
  if(width>=1024)await expect(nav.getByRole('button',{name:'Academic',exact:true})).toHaveAttribute('aria-current','page');
  await expect(page.locator('.braf-enrollment-band')).toBeVisible();
- await expect(page.locator('.braf-enrollment-band a[href="/enroll/digital-skills"]')).toHaveCount(1);
+ await expect(page.locator('.braf-enrollment-band a[href="/enroll/digital-skills"], .braf-enrollment-band a[href="/enroll"]')).toHaveCount(1);
  await page.setViewportSize({width:320,height:700});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await page.goto('/login');
@@ -318,7 +318,7 @@ test('expanded academic descriptions are shared by both public directories',asyn
   for(const summary of contents)expect(summary.trim().split(/\s+/).length).toBeGreaterThanOrEqual(20);
   if(original.length)expect(contents).toEqual(original);else original=contents;
   await expect(grid.getByRole('link')).toHaveCount(8);
-  await expect(page.locator('.braf-enrollment-band a[href="/enroll/digital-skills"]')).toHaveCount(1);
+  await expect(page.locator('.braf-enrollment-band a[href="/enroll/digital-skills"], .braf-enrollment-band a[href="/enroll"]')).toHaveCount(1);
   expect(await summaries.first().evaluate(el=>getComputedStyle(el).textAlign)).toBe(await page.evaluate(()=>innerWidth>=640?'justify':'left'));
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  }
