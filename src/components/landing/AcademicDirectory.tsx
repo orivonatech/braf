@@ -17,15 +17,15 @@ const academicPresentation={
 export default function AcademicDirectory({settings}:{settings:ReturnType<typeof useProgramSettings>}){
  const web=useCourseAvailability("Website Development");
  return <section aria-label="All academic programs" className="space-y-4">
-  <div data-testid="academic-program-grid" className="braf-open-directory grid sm:grid-cols-2 gap-x-8 gap-y-5 sm:gap-y-6 border-t border-border pt-4">
+  <div data-testid="academic-program-grid" className="braf-open-directory grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-7 sm:gap-y-8 border-t border-border pt-4">
    {ACADEMIC_CATEGORIES.map(category=>{
     const {summary}=academicPresentation[category];
-    return <article key={category} data-testid="academic-program-entry" className="flex items-start gap-3 min-w-0">
-     <ProgramIcon category={category} size="section"/>
-     <div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base leading-snug"><Link to={programLink(category)} className="inline-flex items-center min-h-7 text-foreground hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">{settings.name(category)}</Link></h3><p data-testid="academic-summary" className="text-sm leading-relaxed text-muted-foreground public-prose">{summary}</p></div>
+    return <article key={category} data-testid="academic-program-entry" className="flex flex-col items-center text-center gap-3 min-w-0">
+     <ProgramIcon category={category} size="academic"/>
+     <div className="min-w-0 w-full space-y-1"><h3 className="font-heading font-semibold text-base leading-snug"><Link to={programLink(category)} className="inline-flex items-center justify-center min-h-7 text-foreground hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">{settings.name(category)}</Link></h3><p data-testid="academic-summary" className="text-sm leading-relaxed text-muted-foreground hyphens-none break-words text-center">{summary}</p></div>
     </article>;
    })}
-   <article className="flex items-start gap-3 min-w-0"><ProgramIcon category="resources" size="section"/><div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base"><Link to="/resources" className="inline-flex items-center min-h-7 hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Free learning resources</Link></h3><p data-testid="academic-summary" className="text-sm text-muted-foreground leading-relaxed public-prose">Access educational materials, practical guides and interactive learning exercises designed to support independent study, strengthen understanding and develop useful everyday skills.</p></div></article>
+   <article className="flex flex-col items-center text-center gap-3 min-w-0"><ProgramIcon category="resources" size="academic"/><div className="min-w-0 w-full space-y-1"><h3 className="font-heading font-semibold text-base"><Link to="/resources" className="inline-flex items-center justify-center min-h-7 hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Free learning resources</Link></h3><p data-testid="academic-summary" className="text-sm text-muted-foreground leading-relaxed hyphens-none break-words text-center">Access educational materials, practical guides and interactive learning exercises designed to support independent study, strengthen understanding and develop useful everyday skills.</p></div></article>
   </div>
   <div className="braf-enrollment-band border-t border-border pt-4 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 flex-1"><h3 className="font-heading font-semibold text-lg">Begin your learning journey</h3><p className="text-sm text-muted-foreground">{web.available?'Online enrollment is available for Digital Skills and Website Development.':'Online enrollment is currently available for Digital Skills.'}</p></div>{web.available?<Link className="btn-accent inline-flex" to="/enroll">Enroll now</Link>:<EnrollNow/>}</div>
  </section>;

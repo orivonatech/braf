@@ -51,8 +51,8 @@ test('program navigation excludes STEM and legacy URL redirects to projects',asy
  await expect(page.locator('main a[href="/enroll/digital-skills"], main a[href="/enroll"]')).toHaveCount(1);
  await expect(directory.getByText('Explore program',{exact:true})).toHaveCount(0);
  expect(await page.getByTestId('academic-page-shell').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1201);
- for(const entry of await directory.locator('article').all()){const icon=await entry.locator('[data-program-icon]').boundingBox(),heading=await entry.getByRole('heading').boundingBox();expect(icon!.width).toBeCloseTo(40,0);expect(heading!.x).toBeGreaterThan(icon!.x+icon!.width-1);expect(await entry.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');}
- expect(await directory.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=640?2:1));
+ for(const entry of await directory.locator('article').all()){const icon=await entry.locator('[data-program-icon]').boundingBox(),heading=await entry.getByRole('heading').boundingBox();expect(icon!.width).toBeCloseTo(44,0);expect(heading!.y).toBeGreaterThan(icon!.y+icon!.height-1);expect(Math.abs((heading!.x+heading!.width/2)-(icon!.x+icon!.width/2))).toBeLessThan(2);expect(await entry.locator('[data-program-icon]').evaluate(el=>getComputedStyle(el).borderRadius)).toBe('9999px');expect(await entry.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');}
+ expect(await directory.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=1024?4:window.innerWidth>=640?2:1));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await expect(page.locator('a[href*="category=STEM"]')).toHaveCount(0);
  await page.goto('/programs?category=STEM');
@@ -319,7 +319,7 @@ test('expanded academic descriptions are shared by both public directories',asyn
   if(original.length)expect(contents).toEqual(original);else original=contents;
   await expect(grid.getByRole('link')).toHaveCount(8);
   await expect(page.locator('.braf-enrollment-band a[href="/enroll/digital-skills"], .braf-enrollment-band a[href="/enroll"]')).toHaveCount(1);
-  expect(await summaries.first().evaluate(el=>getComputedStyle(el).textAlign)).toBe(await page.evaluate(()=>innerWidth>=640?'justify':'left'));
+  expect(await summaries.first().evaluate(el=>getComputedStyle(el).textAlign)).toBe('center');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  }
  await page.setViewportSize({width:320,height:700});

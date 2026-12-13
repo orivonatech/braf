@@ -1,7 +1,7 @@
 import {Monitor,Code2,Languages,Camera,Video,Briefcase,Users,BookOpen,Palette,Volleyball,Shield,LayoutGrid,type LucideIcon} from 'lucide-react';
 import type {ProgramCategory} from '@/lib/programLinks';
 type IconKey=ProgramCategory|'resources'|'all';
-type IconSize='card'|'section'|'inline';
+type IconSize='card'|'section'|'inline'|'academic';
 const symbols:Record<IconKey,{icon:LucideIcon;tone:string}>={
  'Digital Skills':{icon:Monitor,tone:'bg-sky-100 text-sky-800 border-sky-200 dark:bg-sky-950 dark:text-sky-200 dark:border-sky-800'},
  'Website Development':{icon:Code2,tone:'bg-indigo-100 text-indigo-800 border-indigo-200 dark:bg-indigo-950 dark:text-indigo-200 dark:border-indigo-800'},
@@ -16,8 +16,8 @@ const symbols:Record<IconKey,{icon:LucideIcon;tone:string}>={
  resources:{icon:BookOpen,tone:'bg-amber-100 text-amber-900 border-amber-200 dark:bg-amber-950 dark:text-amber-200 dark:border-amber-800'},
  all:{icon:LayoutGrid,tone:'bg-muted text-muted-foreground border-border'},
 };
-const sizes={card:{box:'h-12 w-12 rounded-lg',icon:25},section:{box:'h-10 w-10 rounded-[8px]',icon:22},inline:{box:'h-7 w-7 rounded-md',icon:16}} as const;
+const sizes={academic:{box:'h-11 w-11 rounded-full',icon:21},card:{box:'h-12 w-12 rounded-lg',icon:25},section:{box:'h-10 w-10 rounded-[8px]',icon:22},inline:{box:'h-7 w-7 rounded-md',icon:16}} as const;
 export default function ProgramIcon({category,size='card'}:{category:IconKey;size?:IconSize}){
  const {icon:Icon,tone}=symbols[category],dimensions=sizes[size];
- return <span data-program-icon={category} aria-hidden="true" className={'inline-flex shrink-0 items-center justify-center border '+dimensions.box+' '+tone}><Icon size={dimensions.icon} strokeWidth={1.8} aria-hidden="true" focusable="false"/></span>;
+ return <span data-program-icon={category} aria-hidden="true" className={'inline-flex shrink-0 items-center justify-center border '+dimensions.box+' '+(size==='academic'?'bg-[#102440] text-amber-300 border-transparent':tone)}><Icon size={dimensions.icon} strokeWidth={1.8} aria-hidden="true" focusable="false"/></span>;
 }
