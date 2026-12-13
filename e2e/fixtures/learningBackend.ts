@@ -11,11 +11,13 @@ const lesson={id:'44444444-4444-4444-8444-444444444444',module_id:moduleId,posit
 const draftLesson={...lesson,id:'44444444-4444-4444-8444-444444444445',module_id:draftModuleId,title:'Internet, World Wide Web and browsers',objective:'Distinguish the Internet from the Web.',lesson_body:'## Key concepts\nThe Web uses network infrastructure.',status:'draft'};
 const question={id:'55555555-5555-4555-8555-555555555555',module_id:moduleId,position:1,topic:'Cells',question:'Which address identifies column A, row 1?',options:['A1','B1','A2','B2'],correct_index:0,explanation:'A1 identifies the first column and row.',status:'published',updated_at:stamp};
 const draftQuestion={...question,id:'55555555-5555-4555-8555-555555555556',module_id:draftModuleId,topic:'Web',question:'Which component requests a web document?',options:['Web browser','Database table','HTML tag','Network cable'],status:'draft'};
+const webModules=Array.from({length:5},(_,i)=>({...draftModule,id:'97baf600-2026-4000-8000-'+String(i+1).padStart(12,'0'),position:i+1,status:'published',title:['Web Basics, PHP and MVC','Java Servlets and JDBC','Java Server Pages','Spring Framework','Django Framework'][i]}));
+export const webCertificateId='33333333-3333-4333-8333-333333333334';
 type Row=Record<string,unknown>;
-export type BackendState={profile:'pending'|'approved'|'rejected';fee:number;enrollment:null|'pending'|'approved'|'revoked';admin:boolean;position:Row|null;progress:Row[];submissions:Row[];revoked:boolean;writes:string[];signup:Row|null;privateReads:string[];authError:string|null;emailRequests:string[]};
+export type BackendState={webPublished:boolean;webFee:number;webEnrollment:null|'pending'|'approved'|'revoked';webCertificate:boolean;profile:'pending'|'approved'|'rejected';fee:number;enrollment:null|'pending'|'approved'|'revoked';admin:boolean;position:Row|null;progress:Row[];submissions:Row[];revoked:boolean;writes:string[];signup:Row|null;privateReads:string[];authError:string|null;emailRequests:string[]};
 const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET, HEAD, POST, PATCH, OPTIONS','access-control-expose-headers':'content-range, x-total-count','content-type':'application/json'};
 export async function mockLearningBackend(page:Page,overrides:Partial<BackendState>={}){
- const state:BackendState={profile:'approved',fee:0,enrollment:'approved',admin:false,position:null,progress:[],submissions:[],revoked:false,writes:[],signup:null,privateReads:[],authError:null,emailRequests:[],...overrides};
+ const state:BackendState={webPublished:false,webFee:0,webEnrollment:null,webCertificate:false,profile:'approved',fee:0,enrollment:'approved',admin:false,position:null,progress:[],submissions:[],revoked:false,writes:[],signup:null,privateReads:[],authError:null,emailRequests:[],...overrides};
  await page.addInitScript(()=>localStorage.setItem('braf-visit-opt-out','1'));
  // Intercept ALL Supabase API and auth traffic; never forward a fixture request.
  await page.context().route('https://*.supabase.co/**',async(route:Route)=>{
@@ -37,33 +39,39 @@ export async function mockLearningBackend(page:Page,overrides:Partial<BackendSta
   const single=(req.headers().accept??'').includes('vnd.pgrst.object+json');
   const rows=(data:Row[])=>json(single?(data[0]??null):data,200,{'content-range':data.length?'0-'+(data.length-1)+'/'+data.length:'*/0'});
   const allowed=state.admin||(state.enrollment==='approved'&&(state.profile==='approved'||(state.profile==='pending'&&state.fee===0)));
-  const enrollmentRow=()=>({user_id:learnerId,category:'Digital Skills',status:state.enrollment,fee_rwf:state.fee,payment_instructions:state.fee>0?'Fixture payment instructions':null,payment_verified_at:null});
+  const webAllowed=state.admin||(state.webPublished&&state.webEnrollment==='approved'&&(state.profile==='approved'||(state.profile==='pending'&&state.webFee===0)));
+  const webCategory=url.searchParams.get('category')==='eq.Website Development';
+  const targetModule=url.searchParams.get('module_id')?.replace(/^eq\./,'')??url.searchParams.get('id')?.replace(/^eq\./,'');
+  const targetWeb=webModules.some(m=>m.id===targetModule);
+  const enrollmentRow=(web=false)=>({user_id:learnerId,category:web?'Website Development':'Digital Skills',status:web?state.webEnrollment:state.enrollment,fee_rwf:web?state.webFee:state.fee,payment_instructions:(web?state.webFee:state.fee)>0?'Fixture payment instructions':null,payment_verified_at:null});
   if(method==='GET'||method==='HEAD'){
    switch(table){
     case 'user_roles':return rows(state.admin?[{role:'admin'}]:[]);
     case 'profiles':return rows([{user_id:learnerId,full_name:'Fixture Learner',location:'Kigali',talent_category:'Digital Skills',status:state.profile}]);
-    case 'training_enrollments':return rows(state.enrollment?[enrollmentRow()]:[]);
-    case 'program_settings':return rows([{category:'Digital Skills',name:'Digital Skills',description:'Fixture program',fee_rwf:state.fee,payment_instructions:state.fee>0?'Fixture payment instructions':null}]);
-    case 'training_module_catalog':return rows([trainingModule]);
-    case 'training_modules':state.privateReads.push(table);if(url.searchParams.get('id')==='eq.'+draftModuleId)return rows(state.admin&&url.searchParams.get('status')==='eq.draft'?[draftModule]:[]);if(url.searchParams.get('category')==='eq.Website Development')return rows([]);return rows(allowed?[trainingModule]:[]);
-    case 'training_lessons':state.privateReads.push(table);if(url.searchParams.get('module_id')==='eq.'+draftModuleId)return rows(state.admin?[draftLesson]:[]);return rows(allowed?[lesson]:[]);
-    case 'training_practice_questions':state.privateReads.push(table);if(url.searchParams.get('module_id')==='eq.'+draftModuleId)return rows(state.admin?[draftQuestion]:[]);return rows(allowed?[question]:[]);
-    case 'training_study_positions':return rows(state.position?[state.position]:[]);
-    case 'training_topic_progress':return rows(state.progress);
-    case 'training_submissions':return rows(state.submissions);
-    case 'training_certificates':return rows([{id:certificateId,user_id:learnerId,category:'Digital Skills',recipient_name:'Fixture Learner',program_name:'Digital Skills',module_count:10,average_score:85,issued_at:stamp,revoked_at:state.revoked?stamp:null}]);
+    case 'training_enrollments':return rows(webCategory?(state.webEnrollment?[enrollmentRow(true)]:[]):(state.enrollment?[enrollmentRow()]:[]));
+    case 'program_settings':return rows([{category:'Digital Skills',name:'Digital Skills',description:'Fixture program',fee_rwf:state.fee,payment_instructions:state.fee>0?'Fixture payment instructions':null},{category:'Website Development',name:'Website Development',description:'Fixture web course',fee_rwf:state.webFee,payment_instructions:state.webFee>0?'Fixture payment instructions':null}]);
+    case 'training_module_catalog':return rows(webCategory?(state.webPublished?webModules:[]):targetWeb?(state.webPublished?webModules.filter(m=>m.id===targetModule):[]):[trainingModule]);
+    case 'training_modules':state.privateReads.push(table);if(url.searchParams.get('id')==='eq.'+draftModuleId)return rows(state.admin&&url.searchParams.get('status')==='eq.draft'?[draftModule]:[]);if(webCategory)return rows(webAllowed&&state.webPublished?webModules:[]);return rows(allowed?[trainingModule]:[]);
+    case 'training_lessons':state.privateReads.push(table);if(targetWeb)return rows(state.webPublished&&webAllowed?[{...draftLesson,module_id:targetModule,status:'published'}]:state.admin&&targetModule===draftModuleId?[draftLesson]:[]);return rows(allowed?[lesson]:[]);
+    case 'training_practice_questions':state.privateReads.push(table);if(targetWeb)return rows(state.webPublished&&webAllowed?[{...draftQuestion,module_id:targetModule,status:'published'}]:state.admin&&targetModule===draftModuleId?[draftQuestion]:[]);return rows(allowed?[question]:[]);
+    case 'training_study_positions':return rows(state.position&&(!targetModule||state.position.module_id===targetModule)?[state.position]:[]);
+    case 'training_topic_progress':return rows(state.progress.filter(p=>!targetModule||p.module_id===targetModule));
+    case 'training_submissions':return rows(state.submissions.filter(p=>!targetModule||p.module_id===targetModule));
+    case 'training_certificates':if(webCategory||targetModule===webCertificateId)return rows(state.webCertificate?[{id:webCertificateId,user_id:learnerId,category:'Website Development',recipient_name:'Fixture Learner',program_name:'Website Development',module_count:5,average_score:85,issued_at:stamp,revoked_at:null}]:[]);return rows([{id:certificateId,user_id:learnerId,category:'Digital Skills',recipient_name:'Fixture Learner',program_name:'Digital Skills',module_count:10,average_score:85,issued_at:stamp,revoked_at:state.revoked?stamp:null}]);
     case 'site_settings':return rows([{hero_title:'BRAF',hero_description:'Fixture',contact_location:'Kigali',contact_email:'info@example.invalid',contact_phone:'+250000000000'}]);
     case 'website_visit_totals':return rows([{total_visits:0,latest_day:'2026-01-01',daily_visits:0}]);
     default:return rows([]);
    }
   }
+  if(table==='training_enrollments'&&method==='POST'&&body?.category==='Website Development'){if(!state.webPublished||state.admin||state.webEnrollment||!(state.profile==='approved'||(state.profile==='pending'&&state.webFee===0)))return json({code:'42501',message:'Fixture web enrollment denied'},403);state.writes.push(table);state.webEnrollment=state.webFee===0?'approved':'pending';return json(null,201);}
   if(table==='training_enrollments'&&method==='POST'&&(state.profile==='approved'||(state.profile==='pending'&&state.fee===0))&&!state.enrollment){state.writes.push(table);state.enrollment=state.fee===0?'approved':'pending';return json(null,201);}
-  if(!allowed||state.admin)return json({code:'42501',message:'Fixture access denied'},403);
+  const writeWeb=webModules.some(m=>m.id===(body?.module_id??targetModule));
+  if(!(writeWeb?webAllowed:allowed)||state.admin)return json({code:'42501',message:'Fixture access denied'},403);
   if(table==='training_study_positions'){
    if(method==='PATCH'&&!state.position)return rows([]);
-   if(method==='PATCH'||method==='POST'){state.writes.push(table);state.position={user_id:learnerId,module_id:moduleId,notes:'',...state.position,...body,updated_at:stamp};return rows([state.position]);}
+   if(method==='PATCH'||method==='POST'){state.writes.push(table);state.position={user_id:learnerId,module_id:targetModule??moduleId,notes:'',...state.position,...body,updated_at:stamp};return rows([state.position]);}
   }
-  if(table==='training_topic_progress'&&method==='POST'){state.writes.push(table);if(state.progress.some(p=>p.topic_key===body.topic_key))return json({code:'23505',message:'Already reviewed'},409);state.progress.push({...body,completed_at:stamp});return json(null,201);}
+  if(table==='training_topic_progress'&&method==='POST'){state.writes.push(table);if(state.progress.some(p=>p.module_id===body.module_id&&p.topic_key===body.topic_key))return json({code:'23505',message:'Already reviewed'},409);state.progress.push({...body,completed_at:stamp});return json(null,201);}
   if(table==='training_submissions'&&method==='POST'){state.writes.push(table);const row={id:'fixture-submission-'+(state.submissions.length+1),user_id:learnerId,status:'submitted',score:null,feedback:null,submitted_at:new Date().toISOString(),...body};state.submissions.unshift(row);return rows([row]);}
   return json({code:'42501',message:'Unexpected fixture write'},403);
  });

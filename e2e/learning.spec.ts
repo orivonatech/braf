@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {mockLearningBackend,signIn,moduleId,certificateId,draftModuleId} from './fixtures/learningBackend';
+import {mockLearningBackend,signIn,moduleId,certificateId,draftModuleId,webCertificateId} from './fixtures/learningBackend';
 test('registration without a session routes to sign-in (simulated service)',async({page})=>{
  const state=await mockLearningBackend(page,{profile:'pending',enrollment:null});
  await page.goto('/register?enroll=digital-skills');
@@ -240,4 +240,57 @@ test('website development authentication return stays on the selected course',as
  await page.getByRole('button',{name:'Sign In',exact:true}).click();
  await expect(page).toHaveURL(/\/enroll\/website-development$/);
  await expect(page.getByText('This course is being prepared. Online enrollment is not open yet.')).toBeVisible();
+});
+
+test('published free web course supports isolated learner study, quiz, assignment and certificate',async({page})=>{
+ const state=await mockLearningBackend(page,{profile:'pending',enrollment:null,webPublished:true});
+ await signIn(page);
+ await page.goto('/enroll/website-development');
+ await page.getByRole('button',{name:'Start learning',exact:true}).click();
+ await expect(page.getByText('Free enrollment active')).toBeVisible();
+ expect(state.webEnrollment).toBe('approved');
+ expect(state.enrollment).toBeNull();
+ await page.getByRole('link',{name:'Continue learning'}).click();
+ await expect(page.getByRole('heading',{name:'My learning · Website Development'})).toBeVisible();
+ await expect(page.getByText('0 of 5 published modules approved.',{exact:false})).toBeVisible();
+ await expect(page.getByText('Microsoft Excel',{exact:true})).toHaveCount(0);
+ await page.goto('/learn/'+draftModuleId+'?activity=quiz');
+ const quiz=page.getByRole('region',{name:'Module practice quiz'});
+ await quiz.getByRole('button',{name:'Start practice quiz'}).click();
+ await quiz.getByRole('radio',{name:'A. Web browser',exact:true}).check();
+ await quiz.getByRole('button',{name:'Finish and review answers'}).click();
+ await expect(quiz.getByText('Practice completion saved.')).toBeVisible();
+ await page.goto('/learn/'+draftModuleId+'?activity=assignment');
+ await page.getByLabel('Assignment response').fill('I tested the fictional PHP course example.');
+ await page.getByRole('button',{name:'Submit assignment',exact:true}).click();
+ await expect(page.getByText('I tested the fictional PHP course example.',{exact:true})).toBeVisible();
+ expect(state.submissions[0].module_id).toBe(draftModuleId);
+ state.submissions[0].status='approved';state.submissions[0].score=85;
+ await page.goto('/dashboard?tab=learning&course=website-development');
+ await expect(page.getByText('1 of 5 published modules approved.',{exact:false})).toBeVisible();
+ // Simulated reviewer approval and issuance; database acceptance is separate.
+ state.webCertificate=true;
+ await page.reload();
+ await page.getByRole('link',{name:'View certificate'}).click();
+ await expect(page).toHaveURL(new RegExp(webCertificateId+'$'));
+ await expect(page.getByText('Website Development',{exact:true})).toBeVisible();
+ await page.goto('/learn/'+moduleId);
+ await expect(page.getByRole('button',{name:'Start learning',exact:true})).toBeVisible();
+ state.webEnrollment='revoked';
+ await page.goto('/learn/'+draftModuleId);
+ await expect(page.getByText('Your enrollment is not active. Contact BRAF for a review.')).toBeVisible();
+});
+test('paid Website Development requires approval in the simulated learner journey',async({page})=>{
+ const state=await mockLearningBackend(page,{profile:'pending',enrollment:null,webPublished:true,webFee:25000});
+ await signIn(page);
+ await page.goto('/enroll/website-development');
+ await expect(page.getByText('Your account must be approved for paid enrollment, or is not eligible for free enrollment.')).toBeVisible();
+ expect(state.writes).toEqual([]);
+ state.profile='approved';await page.reload();
+ await page.getByRole('button',{name:'Enroll now',exact:true}).click();
+ await expect(page.getByText('Payment verification and enrollment approval are required.')).toBeVisible();
+ expect(state.webEnrollment).toBe('pending');
+ await page.goto('/learn/'+draftModuleId);
+ await expect(page.getByText('Payment verification and enrollment approval are required.')).toBeVisible();
+ await expect(page.getByText('Distinguish the Internet from the Web.',{exact:true})).toHaveCount(0);
 });
