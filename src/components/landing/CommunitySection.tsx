@@ -1,32 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Trophy, Tent, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useArticleCatalog } from '@/hooks/useArticleCatalog';
 import { ACHIEVEMENTS_CATEGORY, HOLIDAY_CAMP_CATEGORY } from '@/lib/programLinks';
 import { ARTICLE_PAGE_SIZE } from '@/lib/articleCatalog';
-import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
-import { programArticleLink } from '@/lib/programLinks';
-import { formatArticleDate } from '@/lib/articleCatalog';
-import { articleExcerpt, parseArticle } from '@/lib/articleFormatting';
-import type { PublicProgramContent } from './ProgramContentCard';
-function CommunityArticleCard({item,featured}:{item:PublicProgramContent;featured:boolean}){
- const date=formatArticleDate(item.publish_date);
- const paragraphs=parseArticle(item.description??'',item.title).filter(b=>b.kind==='paragraph');
- const first=paragraphs[0],second=paragraphs[1];
- const intro=first&&'text' in first?first.text:'';
- const summary=articleExcerpt(intro.length<100&&second&&'text' in second?second.text:intro);
- const mediaClass="absolute inset-0 block w-full h-full object-contain";
- return <article className="h-full min-w-0 rounded-lg border border-border bg-card overflow-hidden">
- <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className={'group h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary '+(featured?'grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]':'flex flex-col')}>
- <div className={"relative w-full aspect-video overflow-hidden bg-muted/50 "+(featured?"md:self-center":"")}>
- {item.file_type==='video'&&!item.thumbnail_url?<video src={item.file_url} muted playsInline preload="metadata" className={mediaClass}/>:<img src={item.thumbnail_url||item.file_url} alt="" loading="lazy" decoding="async" className={mediaClass}/>}
- </div>
- <div className="min-w-0 flex flex-1 flex-col items-start gap-2 p-4">{date&&<time dateTime={item.publish_date!} className="text-xs text-muted-foreground italic">{date}</time>}
- <h4 className="font-heading font-semibold text-base leading-snug break-words group-hover:text-primary">{item.title}</h4>
- {summary&&<p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">{summary}</p>}
- <span className="mt-auto pt-2 inline-flex items-center gap-2 font-semibold text-sm text-primary group-hover:underline">Read full article <ArrowRight size={16} aria-hidden="true"/></span></div>
- </Link></article>;
-}
+import CommunityArticle from './CommunityArticle';
 import { motion, useReducedMotion } from 'framer-motion';
 import { GraduationCap, BookOpen, Handshake } from 'lucide-react';
 import photoPresentation from '@/assets/photo-presentation.jpg';
@@ -42,12 +19,14 @@ function CommunityArticles({camp=false}:{camp?:boolean}){
  const category=camp?HOLIDAY_CAMP_CATEGORY:ACHIEVEMENTS_CATEGORY, id=camp?'holiday-camp':'achievements', Icon=camp?Tent:Trophy;
  const subject=camp?'holiday camp articles':'achievements';
  const [page,setPage]=useState(1);
+ const heading=useRef<HTMLHeadingElement>(null);
+ const changePage=(next:number)=>{setPage(next);heading.current?.focus({preventScroll:true});heading.current?.scrollIntoView({block:'start',behavior:'instant'});};
  const query=useArticleCatalog(category,'','newest',page);
  const items=query.data?.items??[],pages=Math.max(1,Math.ceil((query.data?.count??0)/ARTICLE_PAGE_SIZE));
  return <section id={id} aria-labelledby={id+'-heading'} className="mt-6 pt-4 border-t border-border space-y-3 scroll-mt-20">
- <header className="space-y-1"><h3 id={id+'-heading'} className="font-heading font-bold text-lg flex items-center gap-2"><Icon size={20} className="text-primary" aria-hidden="true"/>{category}</h3><p className="text-sm text-muted-foreground italic">{camp?'Learning, creativity and talent development during school holidays.':'Celebrating learner achievements and participation in competitions.'}</p></header>
- {query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading {subject}…</p>:query.isError?<p role="alert" className="text-sm">Unable to load {subject}. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:items.length?<div className={"grid gap-4 "+(items.length===1?"grid-cols-1":items.length===2?"md:grid-cols-2":"sm:grid-cols-2 lg:grid-cols-3")}>{items.map(item=><CommunityArticleCard key={item.id} item={item} featured={items.length===1}/>)}</div>:<p className="text-sm text-muted-foreground italic">No {subject} published yet.</p>}
- {pages>1&&<nav aria-label={category+' article pages'} className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40"><ChevronLeft size={15} aria-hidden="true"/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40">Next<ChevronRight size={15} aria-hidden="true"/></button></nav>}
+ <header className="space-y-1"><h3 ref={heading} tabIndex={-1} id={id+'-heading'} className="font-heading font-bold text-lg flex items-center gap-2 scroll-mt-24 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"><Icon size={20} className="text-primary" aria-hidden="true"/>{category}</h3><p className="text-sm text-muted-foreground italic">{camp?'Learning, creativity and talent development during school holidays.':'Celebrating learner achievements and participation in competitions.'}</p></header>
+ {query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading {subject}…</p>:query.isError?<p role="alert" className="text-sm">Unable to load {subject}. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:items.length?<div className="divide-y divide-border">{items.map(item=><CommunityArticle key={item.id} item={item}/>)}</div>:<p className="text-sm text-muted-foreground italic">No {subject} published yet.</p>}
+ {pages>1&&<nav aria-label={category+' article pages'} className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>changePage(page-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40"><ChevronLeft size={15} aria-hidden="true"/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>changePage(page+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40">Next<ChevronRight size={15} aria-hidden="true"/></button></nav>}
  </section>;
 }
 export default function CommunitySection(){
