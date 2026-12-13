@@ -11,9 +11,9 @@ import { articleExcerpt } from '@/lib/articleFormatting';
 import type { PublicProgramContent } from './ProgramContentCard';
 function AchievementCard({item,featured}:{item:PublicProgramContent;featured:boolean}){
  const date=formatArticleDate(item.publish_date);
- return <article className="min-w-0 rounded-card border border-border bg-card overflow-hidden">
+ return <article className="min-w-0 rounded-lg border border-border bg-card overflow-hidden">
  <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className={'group grid items-center gap-4 p-3 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary '+(featured?'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7':'sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
- <div className="rounded-card overflow-hidden bg-muted/30 aspect-[4/3] max-h-[320px] flex items-center justify-center">
+ <div className="rounded-lg overflow-hidden bg-muted/30 aspect-[4/3] max-h-[320px] flex items-center justify-center">
  {item.file_type==='video'&&!item.thumbnail_url?<video src={item.file_url} muted playsInline preload="metadata" className="w-full h-full object-contain"/>:<img src={item.thumbnail_url||item.file_url} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain"/>}
  </div>
  <div className="min-w-0 space-y-3">{date&&<time dateTime={item.publish_date!} className="text-sm text-muted-foreground">{date}</time>}
