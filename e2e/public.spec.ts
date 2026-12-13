@@ -305,3 +305,24 @@ test('editorial slideshow stays clean and responsive without visible carousel ch
  await page.setViewportSize({width:320,height:700});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test('expanded academic descriptions are shared by both public directories',async({page})=>{
+ let original:string[]=[];
+ for(const path of ['/','/programs']){
+  await page.goto(path);
+  const grid=page.getByTestId('academic-program-grid');
+  await expect(grid).toBeVisible();
+  const summaries=grid.getByTestId('academic-summary');
+  await expect(summaries).toHaveCount(8);
+  const contents=await summaries.allTextContents();
+  for(const summary of contents)expect(summary.trim().split(/\s+/).length).toBeGreaterThanOrEqual(20);
+  if(original.length)expect(contents).toEqual(original);else original=contents;
+  await expect(grid.getByRole('link')).toHaveCount(8);
+  await expect(page.locator('.braf-enrollment-band a[href="/enroll/digital-skills"]')).toHaveCount(1);
+  expect(await summaries.first().evaluate(el=>getComputedStyle(el).textAlign)).toBe(await page.evaluate(()=>innerWidth>=640?'justify':'left'));
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ }
+ await page.setViewportSize({width:320,height:700});
+ await expect(page.getByTestId('academic-summary')).toHaveCount(8);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

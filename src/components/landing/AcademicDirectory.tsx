@@ -5,25 +5,25 @@ import {ACADEMIC_CATEGORIES,programLink} from '@/lib/programLinks';
 import {useProgramSettings} from '@/hooks/useProgramSettings';
 
 const academicPresentation={
- 'Digital Skills':{summary:'Computer literacy, office applications, internet skills and digital productivity.'},
- 'Website Development':{summary:'Web design, programming, responsive layouts and practical website projects.'},
- 'Languages':{summary:'Communication, language proficiency and confident public speaking.'},
- 'Photography':{summary:'Camera techniques, composition, lighting and visual storytelling.'},
- 'Videography':{summary:'Video production, editing, audio and creative content development.'},
- 'Business / Financial Literacy':{summary:'Entrepreneurship, budgeting, business planning and financial management.'},
- 'Coaching & Refereeing':{summary:'Leadership, coaching, sports officiating and fair competition.'},
+ 'Digital Skills':{summary:'Develop essential computer skills, including Microsoft Office, internet research, artificial intelligence and digital communication. Gain practical knowledge to improve productivity, support your education and prepare for employment or entrepreneurship.'},
+ 'Website Development':{summary:'Explore website design, programming and responsive development. Learn how modern websites are structured, developed and maintained while building practical skills for creating professional digital solutions.'},
+ 'Languages':{summary:'Strengthen your language proficiency, communication and public speaking abilities. Develop confidence in expressing ideas clearly across educational, professional and social environments.'},
+ 'Photography':{summary:'Explore camera operation, lighting, composition and image editing. Develop creative and technical abilities to capture meaningful photographs and communicate stories through professional visual content.'},
+ 'Videography':{summary:'Discover video production, filming techniques, audio recording and editing. Develop storytelling abilities for creating engaging educational, promotional and professional multimedia content.'},
+ 'Business / Financial Literacy':{summary:'Develop an understanding of entrepreneurship, budgeting, financial planning and business management. Build the knowledge needed to make responsible financial decisions and explore sustainable business opportunities.'},
+ 'Coaching & Refereeing':{summary:'Explore sports leadership, coaching methods, competition rules and professional officiating. Develop communication, discipline and decision-making skills that promote fair competition and effective athlete development.'},
 };
 export default function AcademicDirectory({settings}:{settings:ReturnType<typeof useProgramSettings>}){
  return <section aria-label="All academic programs" className="space-y-4">
-  <div data-testid="academic-program-grid" className="braf-open-directory grid sm:grid-cols-2 gap-x-8 gap-y-4 border-t border-border pt-4">
+  <div data-testid="academic-program-grid" className="braf-open-directory grid sm:grid-cols-2 gap-x-8 gap-y-5 sm:gap-y-6 border-t border-border pt-4">
    {ACADEMIC_CATEGORIES.map(category=>{
     const {summary}=academicPresentation[category];
     return <article key={category} data-testid="academic-program-entry" className="flex items-start gap-3 min-w-0">
      <ProgramIcon category={category} size="section"/>
-     <div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base leading-snug"><Link to={programLink(category)} className="inline-flex items-center min-h-9 text-foreground hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">{settings.name(category)}</Link></h3><p className="text-sm leading-relaxed text-muted-foreground break-words">{summary}</p></div>
+     <div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base leading-snug"><Link to={programLink(category)} className="inline-flex items-center min-h-7 text-foreground hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">{settings.name(category)}</Link></h3><p data-testid="academic-summary" className="text-sm leading-relaxed text-muted-foreground public-prose">{summary}</p></div>
     </article>;
    })}
-   <article className="flex items-start gap-3 min-w-0"><ProgramIcon category="resources" size="section"/><div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base"><Link to="/resources" className="inline-flex items-center min-h-9 hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Free learning resources</Link></h3><p className="text-sm text-muted-foreground leading-relaxed">Explore practical guides and educational materials.</p></div></article>
+   <article className="flex items-start gap-3 min-w-0"><ProgramIcon category="resources" size="section"/><div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base"><Link to="/resources" className="inline-flex items-center min-h-7 hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Free learning resources</Link></h3><p data-testid="academic-summary" className="text-sm text-muted-foreground leading-relaxed public-prose">Access educational materials, practical guides and interactive learning exercises designed to support independent study, strengthen understanding and develop useful everyday skills.</p></div></article>
   </div>
   <div className="braf-enrollment-band border-t border-border pt-4 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 flex-1"><h3 className="font-heading font-semibold text-lg">Begin your learning journey</h3><p className="text-sm text-muted-foreground">Online enrollment is currently available for Digital Skills.</p></div><EnrollNow/></div>
  </section>;
