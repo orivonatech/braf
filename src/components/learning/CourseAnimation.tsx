@@ -34,9 +34,9 @@ function Illustration({visual,index,demo,example}:{visual:string;index:number;de
  return <div className="flex items-center gap-3 bg-white text-slate-900 border rounded-md p-3 max-w-md mx-auto w-full min-w-0"><div className="rounded-md bg-[#102440] text-white p-2 shrink-0"><Icon size={25} aria-hidden="true"/></div><div className="min-w-0"><p className="text-[10px] uppercase tracking-wide text-slate-500 font-semibold">Practice example</p><p className="text-[13px] font-semibold break-words">{example}</p></div></div>;
 }
 function VisualGuide({demo}:{demo:Demo}){
- return <figure aria-label={demo[0]+' illustrated diagram'} className="rounded-lg border bg-card p-3 space-y-2">
+ return <figure aria-label={demo[0]+' illustrated diagram'} className="learning-visual-guide rounded-lg border bg-card p-3 space-y-2">
  <figcaption className="font-semibold text-[14px]">{demo[0]} <span className="text-[11px] font-normal text-muted-foreground">· visual guide</span></figcaption>
- <div className="grid sm:grid-cols-3 gap-2">{demo[2].map((stage,i)=><div key={i} className="min-w-0 rounded-md border bg-muted/20 p-2 grid grid-cols-[104px_minmax(0,1fr)] sm:grid-cols-1 items-center gap-2">
+ <div className="learning-visual-grid grid sm:grid-cols-3 gap-1.5">{demo[2].map((stage,i)=><div key={i} className="learning-visual-stage min-w-0 rounded-md border bg-muted/20 p-2 grid grid-cols-[104px_minmax(0,1fr)] sm:grid-cols-1 items-center gap-1.5">
  <CourseIllustration demo={demo[0]} stage={i} label={stage[0]}/>
  <div className="min-w-0 text-[12px] leading-relaxed"><p className="font-semibold text-primary">{i+1}. {stage[0]}</p><p className="break-words">{stage[1]}</p></div>
  </div>)}</div>
@@ -64,5 +64,5 @@ export default function CourseAnimation({module,topic,lesson='',compact=false}:{
  const selected=findCourseDemo(module,topic,lesson);
  if(!selected)return null;
  const key=module+':'+topic+':'+selected.demo[0];
- return <div className="space-y-2" key={key}><VisualGuide demo={selected.demo}/>{compact?<details className="rounded-lg border bg-card p-2"><summary className="cursor-pointer text-[13px] font-semibold min-h-9 flex items-center gap-2"><Play size={14}/>Explore animated demonstration</summary><div className="mt-2"><Player key={key} demo={selected.demo} visual={selected.visual}/></div></details>:<Player key={key} demo={selected.demo} visual={selected.visual}/>}</div>;
+ return <div className="space-y-2" key={key}><VisualGuide demo={selected.demo}/>{compact?<details className="learning-demo-details rounded-lg border bg-card p-2"><summary className="cursor-pointer text-[13px] font-semibold min-h-9 flex items-center gap-2"><Play size={14}/>Explore animated demonstration</summary><div className="mt-2"><Player key={key} demo={selected.demo} visual={selected.visual}/></div></details>:<Player key={key} demo={selected.demo} visual={selected.visual}/>}</div>;
 }

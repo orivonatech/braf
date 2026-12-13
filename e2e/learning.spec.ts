@@ -123,8 +123,22 @@ test('shared learning layout preserves notes, demonstrations and separate assess
  await page.goto('/learn/'+moduleId);
  const workspace=page.getByTestId('learning-workspace');
  await expect(workspace).toHaveAttribute('data-subject','excel');
- await expect(page.getByTestId('learning-topic-layout')).toBeVisible();
+ const topic=page.getByTestId('learning-topic-layout');
+ await expect(topic).toBeVisible();
+ await expect(topic).toHaveAttribute('data-layout','stacked');
+ await expect(topic.getByRole('heading',{name:'Learning objectives',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Working with cells',level:1})).toBeVisible();
  await expect(page.getByText('Identify a cell.',{exact:true})).toBeVisible();
+ const noteBox=await topic.locator('section').first().boundingBox(),demoBox=await topic.locator('.learning-demo').boundingBox();
+ expect(demoBox!.y).toBeGreaterThanOrEqual(noteBox!.y+noteBox!.height);
+ const details=topic.locator('details.learning-demo-details');
+ await expect(details).not.toHaveAttribute('open','');
+ await details.locator('summary').click();
+ await expect(details).toHaveAttribute('open','');
+ if(await page.evaluate(()=>window.innerWidth>=1024)){
+  expect(await workspace.locator('aside').evaluate(el=>el.getBoundingClientRect().width)).toBeCloseTo(248,0);
+ }
+ expect(await page.getByTestId('study-toolbar').evaluate(el=>el.getBoundingClientRect().height)).toBeLessThan(145);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await page.goto('/learn/'+moduleId+'?activity=assignment');
  await expect(page.getByTestId('learning-assignment-layout')).toBeVisible();

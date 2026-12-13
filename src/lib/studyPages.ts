@@ -31,3 +31,16 @@ export function studyCompletion(keys:string[],completed:ReadonlySet<string>){
  const total=keys.length,count=keys.filter(k=>completed.has(k)).length;
  return {total,count,percent:total?Math.round(count/total*100):0};
 }
+
+/** Presentation-only labels: never change the persisted topic key or ordering. */
+export function studyDisplayTitle(title:string){
+ return title.replace(/^Tutor pathway — beginner to intermediate \(v1\)/i,'Learning pathway')
+  .replace(/^Beginner — foundations/i,'Core concepts')
+  .replace(/^Intermediate — worked example/i,'Worked example')
+  .replace(/^Independent practice and verification/i,'Independent practice');
+}
+export function studyTopicLayout(text:string,hasDemo:boolean,objective:boolean){
+ if(!hasDemo)return 'reading';
+ if(objective||text.replace(/\[diagram:[^\]]+\]/g,'').trim().split(/\s+/).filter(Boolean).length<85)return 'stacked';
+ return 'paired';
+}

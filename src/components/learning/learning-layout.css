@@ -41,3 +41,31 @@
  .braf-learning .learning-header,.braf-learning .learning-card-body { padding:10px; }
  .braf-learning .learning-workshop > header,.braf-learning .learning-workshop > article { padding:10px; }
 }
+
+/* Adaptive study reader: preserve scrolling and keyboard access without heavy chrome. */
+.braf-learning .learning-sidebar { scrollbar-width:thin; scrollbar-color:transparent transparent; }
+.braf-learning .learning-sidebar:hover,.braf-learning .learning-sidebar:focus-within { scrollbar-color: hsl(var(--muted-foreground)/0.45) transparent; }
+.braf-learning .learning-sidebar::-webkit-scrollbar { width:3px; }
+.braf-learning .learning-sidebar::-webkit-scrollbar-thumb { background:transparent; border-radius:4px; }
+.braf-learning .learning-sidebar:hover::-webkit-scrollbar-thumb,.braf-learning .learning-sidebar:focus-within::-webkit-scrollbar-thumb { background:hsl(var(--muted-foreground)/0.45); }
+.braf-learning .study-topic-header { padding:10px 12px; }
+.braf-learning .learning-topic-progress { accent-color:var(--learning-accent); }
+.braf-learning .learning-objective { background:var(--learning-tint); border-color:var(--learning-edge); }
+.braf-learning .learning-objective-label { color:var(--learning-accent); }
+.dark .braf-learning .learning-objective { background:hsl(var(--card)); border-color:hsl(var(--border)); }
+.dark .braf-learning .learning-objective-label { color:hsl(var(--foreground)); }
+.braf-learning .learning-topic[data-layout="stacked"] .learning-demo { width:100%; max-width:760px; }
+.braf-learning .learning-topic[data-layout="reading"] > section { width:100%; max-width:880px; }
+.braf-learning .learning-topic .learning-demo { container-type:inline-size; }
+.braf-learning .learning-visual-guide { padding:10px; }
+.braf-learning .learning-visual-stage { min-width:0; }
+@container (max-width:520px) {
+ .braf-learning .learning-topic .learning-visual-grid { grid-template-columns:minmax(0,1fr); }
+ .braf-learning .learning-topic .learning-visual-stage { grid-template-columns:88px minmax(0,1fr); }
+}
+@container (min-width:521px) {
+ .braf-learning .learning-topic .learning-visual-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .braf-learning .learning-topic .learning-visual-stage { grid-template-columns:minmax(0,1fr); }
+}
+.braf-learning .learning-demo-details:not([open]) > :not(summary) { display:none; }
+html:has(.braf-learning .study-topic-header) { scrollbar-width:thin; }
