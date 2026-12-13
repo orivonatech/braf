@@ -69,3 +69,11 @@
 }
 .braf-learning .learning-demo-details:not([open]) > :not(summary) { display:none; }
 html:has(.braf-learning .study-topic-header) { scrollbar-width:thin; }
+
+/* Keep the phone toolbar to two rows; the header already provides access to notes. */
+@media (max-width:639px){
+ .braf-learning .learning-toolbar > button[aria-label="My notes"]{display:none;}
+ .braf-learning .learning-toolbar > div:first-child:not(.hidden){flex:0 0 100%;max-width:none;}
+ .braf-learning .learning-toolbar > div:last-child{flex-wrap:nowrap;gap:4px;}
+ .braf-learning .learning-toolbar > div:last-child > button{padding-inline:8px;font-size:12px;white-space:nowrap;}
+}

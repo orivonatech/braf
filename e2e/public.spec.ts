@@ -165,3 +165,19 @@ test('STEM projects use one accessible laboratory directory entry',async({page})
  await expect(entry.locator('a,button')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test('homepage process timeline is card-free and responsive',async({page})=>{
+ await page.goto('/#solution');
+ const journey=page.getByTestId('learning-journey');
+ await expect(journey.getByRole('listitem')).toHaveCount(5);
+ const items=journey.getByRole('listitem');
+ const first=await items.nth(0).boundingBox(),second=await items.nth(1).boundingBox();
+ if(await page.evaluate(()=>window.innerWidth>=1024)){expect(second!.x).toBeGreaterThan(first!.x);expect(Math.abs(second!.y-first!.y)).toBeLessThan(2);}
+ else{expect(second!.y).toBeGreaterThan(first!.y);}
+ for(const item of await items.all()){
+  expect(await item.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');
+  expect(await item.locator('p').evaluate(el=>getComputedStyle(el).textAlign)).not.toBe('justify');
+ }
+ await expect(page.getByRole('link',{name:'Explore available Digital Skills training',exact:true})).toHaveAttribute('href','/programs/digital-skills');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});

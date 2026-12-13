@@ -39,7 +39,7 @@ export default function ImpactSection(){
  const reduced=!!useReducedMotion();
  return <section ref={ref} id="impact" aria-labelledby="impact-title" className="relative overflow-hidden bg-slate-950 text-white">
   <div aria-hidden="true" className="absolute inset-0"><img src={photoAward} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover"/><div className="absolute inset-0 bg-slate-950/95"/></div>
-  <div className="container relative mx-auto px-4 sm:px-6 lg:px-8 py-0">
+  <div className="relative w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-0">
    <header className="text-center mb-4"><h2 id="impact-title" className="font-heading text-xl sm:text-2xl font-bold text-white">Our Reach &amp; Impact</h2></header>
    <div className="grid lg:grid-cols-[3fr_2fr] gap-4 lg:gap-6 items-start w-full">
     <div className="min-w-0">

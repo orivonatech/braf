@@ -82,7 +82,7 @@ export function AssessmentTool({onSave,showSaveCTA=true}:AssessmentToolProps){
 }
 export default function AssessmentSection(){
  return <section id="assessment" className="py-6 sm:py-8 scroll-mt-16 bg-background">
-  <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+  <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6">
    <header className="mb-3"><h2 className="font-heading font-bold text-xl sm:text-2xl text-foreground">Talent assessment</h2><p className="text-sm text-muted-foreground mt-1">Discover your strengths and identify areas for development.</p></header>
    <AssessmentTool/>
   </div>
