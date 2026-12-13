@@ -335,17 +335,17 @@ html.braf-public-scroll .brand-chrome .container { width: 100%; max-width: 1280p
 }
 @media (prefers-reduced-motion: no-preference) {
   .academic-slow-display .braf-open-directory > article {
-    animation: braf-academic-reveal 650ms cubic-bezier(.2,.65,.3,1) both;
+    animation: braf-academic-reveal 1500ms cubic-bezier(.2,.65,.3,1) both;
   }
-  .academic-slow-display .braf-open-directory > article:nth-child(2) { animation-delay: 80ms; }
-  .academic-slow-display .braf-open-directory > article:nth-child(3) { animation-delay: 160ms; }
-  .academic-slow-display .braf-open-directory > article:nth-child(4) { animation-delay: 240ms; }
-  .academic-slow-display .braf-open-directory > article:nth-child(5) { animation-delay: 320ms; }
-  .academic-slow-display .braf-open-directory > article:nth-child(6) { animation-delay: 400ms; }
-  .academic-slow-display .braf-open-directory > article:nth-child(7) { animation-delay: 480ms; }
-  .academic-slow-display .braf-open-directory > article:nth-child(8) { animation-delay: 560ms; }
+  .academic-slow-display .braf-open-directory > article:nth-child(2) { animation-delay: 200ms; }
+  .academic-slow-display .braf-open-directory > article:nth-child(3) { animation-delay: 400ms; }
+  .academic-slow-display .braf-open-directory > article:nth-child(4) { animation-delay: 600ms; }
+  .academic-slow-display .braf-open-directory > article:nth-child(5) { animation-delay: 800ms; }
+  .academic-slow-display .braf-open-directory > article:nth-child(6) { animation-delay: 1000ms; }
+  .academic-slow-display .braf-open-directory > article:nth-child(7) { animation-delay: 1200ms; }
+  .academic-slow-display .braf-open-directory > article:nth-child(8) { animation-delay: 1400ms; }
   .academic-slow-display .academic-detail-reveal {
-    animation: braf-academic-reveal 650ms cubic-bezier(.2,.65,.3,1) both;
+    animation: braf-academic-reveal 1500ms cubic-bezier(.2,.65,.3,1) both;
   }
   .academic-slow-display .braf-open-directory > article:focus-within,
   .academic-slow-display .academic-detail-reveal:focus-within {
