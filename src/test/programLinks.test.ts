@@ -3,10 +3,9 @@ import { PROGRAM_CATEGORIES, ACADEMIC_CATEGORIES, TALENT_CATEGORIES, isTalentCat
 describe('footer program links', () => {
   it.each(PROGRAM_CATEGORIES)('round trips %s',category=>{
     const url=new URL(programLink(category),'https://braf.vercel.app');
-    expect(url.pathname).toMatch(/^\/(programs|talents)\/[a-z-]+$/);
-    expect(categoryFromSlug(url.pathname.split('/')[2])).toBe(category);
+    if(isTalentCategory(category)){expect(url.pathname).toBe('/talents');expect(categoryFromSlug(url.hash.slice(1))).toBe(category);}else{expect(url.pathname).toMatch(/^\/programs\/[a-z-]+$/);expect(categoryFromSlug(url.pathname.split('/')[2])).toBe(category);}
   });
-  it('separates seven academic and three talent categories',()=>{expect(ACADEMIC_CATEGORIES).toHaveLength(7);expect(TALENT_CATEGORIES).toHaveLength(3);for(const c of TALENT_CATEGORIES){expect(isTalentCategory(c)).toBe(true);expect(programLink(c)).toMatch(/^\/talents\//);}expect(ACADEMIC_CATEGORIES.every(c=>programLink(c).startsWith('/programs/'))).toBe(true);});
+  it('separates seven academic and three talent categories',()=>{expect(ACADEMIC_CATEGORIES).toHaveLength(7);expect(TALENT_CATEGORIES).toHaveLength(3);for(const c of TALENT_CATEGORIES){expect(isTalentCategory(c)).toBe(true);expect(programLink(c)).toMatch(/^\/talents#[a-z-]+$/);}expect(ACADEMIC_CATEGORIES.every(c=>programLink(c).startsWith('/programs/'))).toBe(true);});
   it('maps existing administrator categories to public program categories',()=>{
     expect(resolveProgramCategory('Arts & Design')).toBe('Arts');
     expect(resolveProgramCategory('Sports & Athletics')).toBe('Sports (Volleyball & Basketball)');

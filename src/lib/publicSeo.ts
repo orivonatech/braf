@@ -7,4 +7,4 @@ export const directorySeo={title:'Academic Programs in Rwanda | BRAF Ltd',descri
 export function programSeo(category:ProgramCategory){
  return {title:category+(isTalentCategory(category)?' Talent Development in Rwanda | BRAF Ltd':' Training in Rwanda | BRAF Ltd'),description:category==='Digital Skills'?'Learn computer fundamentals, Word, Excel, PowerPoint, Google Workspace, internet skills, AI, digital marketing, cybersecurity and freelancing with BRAF.':categoryDescriptions[category].body.slice(0,158),path:programLink(category)};
 }
-export const programPages=PROGRAM_CATEGORIES.map(category=>({...programSeo(category),category,body:categoryDescriptions[category].body}));
+export const programPages=PROGRAM_CATEGORIES.filter(category=>!isTalentCategory(category)).map(category=>({...programSeo(category),category,body:categoryDescriptions[category].body}));

@@ -76,4 +76,22 @@ test('program search pages and free learning resources have distinct canonical U
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/resources/excel-budget');
 });
 
-test('talent pages are public showcases without enrollment or coursework',async({page})=>{for(const [slug,title] of [['arts','Arts'],['sports','Sports'],['martial-arts','Martial Arts']]){await page.goto('/programs/'+slug);await expect(page).toHaveURL(new RegExp('/talents/'+slug+'$'));await expect(page.getByRole('heading',{name:title,level:1,exact:true})).toBeVisible();await expect(page.getByText('No enrollment is required.',{exact:false})).toBeVisible();await expect(page.getByRole('button',{name:/enroll|start assessment/i})).toHaveCount(0);await expect(page.getByRole('link',{name:/enroll now|start assessment/i})).toHaveCount(0);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);}});
+test('all talents are on one public page, with legacy links and no enrollment',async({page})=>{
+ await page.goto('/talents');
+ await expect(page.getByRole('heading',{name:'Talents',level:1,exact:true})).toBeVisible();
+ for(const title of ['Arts','Sports','Martial Arts'])await expect(page.getByRole('heading',{name:title,level:2,exact:true})).toBeVisible();
+ for(const title of ['Volleyball','Basketball','Kung Fu','Karate'])await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
+ await expect(page.getByText('No enrollment is required.',{exact:false})).toBeVisible();
+ await page.getByRole('navigation',{name:'On this page'}).getByRole('link',{name:'Sports',exact:true}).click();
+ await expect(page).toHaveURL(/\/talents#sports$/);
+ for(const slug of ['arts','sports','martial-arts'])for(const prefix of ['/programs/','/talents/']){
+  await page.goto(prefix+slug);
+  await expect(page).toHaveURL(new RegExp('/talents#'+slug+'$'));
+  await expect(page.locator('#'+slug)).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Talents',level:1,exact:true})).toBeVisible();
+ }
+ await expect(page.getByRole('button',{name:/enroll|start assessment/i})).toHaveCount(0);
+ await expect(page.getByRole('link',{name:/enroll now|start assessment/i})).toHaveCount(0);
+ await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/talents');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});

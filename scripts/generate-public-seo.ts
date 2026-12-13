@@ -1,6 +1,8 @@
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {homeSeo,directorySeo,talentsSeo,programPages} from '../src/lib/publicSeo';
+import {TALENT_CATEGORIES,programLink,programSlugs} from '../src/lib/programLinks';
+import {categoryDescriptions} from '../src/lib/programPresentation';
 import {configuredSiteOrigin,temporarySiteOrigin} from '../src/lib/siteOrigin';
 const siteOrigin=configuredSiteOrigin(process.env.VITE_SITE_ORIGIN);
 import {guides} from '../src/lib/freeResources';
@@ -9,12 +11,12 @@ const original=readFileSync('dist/index.html','utf8').replaceAll(temporarySiteOr
 // Dynamic public articles and private routes need a neutral shell, not the homepage canonical.
 writeFileSync('dist/app-shell.html',original);
 const link=(path:string,title:string)=>'<li><a href="'+esc(path)+'">'+esc(title)+'</a></li>';
-const talents=programPages.filter(p=>p.path.startsWith('/talents/')).map(p=>link(p.path,p.category)).join('');
+const talents=TALENT_CATEGORIES.map(c=>link(programLink(c),c)).join('');
 const programs=programPages.filter(p=>p.path.startsWith('/programs/')).map(p=>link(p.path,p.category)).join('');
 const resources=guides.map(g=>link('/resources/'+g.slug,g.title)).join('');
 const pages=[
  {...homeSeo,body:'<p>'+esc(homeSeo.description)+'</p><h2>Academic programs</h2><ul>'+programs+'</ul><h2>Talents</h2><ul>'+talents+'</ul><h2>Free learning resources</h2><ul>'+resources+'</ul>'},
- {...talentsSeo,body:'<ul>'+talents+'</ul>'},
+ {...talentsSeo,body:'<ul>'+talents+'</ul>'+TALENT_CATEGORIES.map(c=>'<section id="'+esc(programSlugs[c])+'"><h2>'+esc(c)+'</h2><p>'+esc(categoryDescriptions[c].body)+'</p></section>').join('')},
  {...directorySeo,body:'<ul>'+programs+'</ul><p><a href="/resources">Free learning resources</a></p>'},
  ...programPages.map(p=>({...p,body:'<p>'+esc(p.body)+'</p>'+ (p.path.startsWith('/talents/')?'<p><a href="/talents">All talents</a></p>':'<p><a href="/programs">All programs</a> · <a href="/resources">Free resources</a></p>')+ (p.category==='Digital Skills'?'<p>'+esc(p.description)+'</p><a href="/enroll/digital-skills">Enrollment information</a>':'')})),
  {title:'Free Digital Skills Learning Resources | BRAF Ltd',description:'Free practical guides for Excel, Microsoft Word and safe internet research from BRAF Ltd in Rwanda.',path:'/resources',body:'<ul>'+resources+'</ul>'},
