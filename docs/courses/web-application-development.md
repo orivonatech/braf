@@ -78,3 +78,7 @@ Practical assessment: Capstone: build a fictional course catalog using Django wi
 Rubric: Architecture and data model 20; migrations and database 20; URL/view/template integration 25; correct behavior and security 20; evidence and comparison 15.
 
 All 25 lessons include original notes, worked examples or visual flows, practical exercises and self-checks. 25 four-option formative questions are supplied. Five assessment rubrics are 100 marks each, proposed passing mark 70. No claim that these code excerpts are complete runnable projects. Animated diagrams, course-wide enrollment, learner workspace, grading and certificate support must be generalized from Digital Skills and verified before launch.
+
+## Interactive preparation
+
+25 original three-stage process demonstrations with explicit play, pause, next and restart controls, reduced-motion support and formatted worked examples. Administrator-only draft preview uses existing database RLS; draft lessons and questions are retrieved only within the preview. This is an illustrative teaching aid, not a live interpreter. Website Development enrollment, submissions and certification remain disabled until category-aware backend and UI acceptance is complete.
