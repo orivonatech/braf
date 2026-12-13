@@ -319,6 +319,7 @@ test('one web simulation per lesson, with visible state and changed input',async
  await page.goto('/learn/'+draftModuleId+'?topic=1');
  const demo=page.getByTestId('web-course-demo');
  await expect(demo).toHaveCount(1);
+ await expect(demo.locator('[data-diagram-id]')).toHaveCount(1);
  await expect(demo.getByText('GET /courses HTTP/1.1',{exact:false})).toBeVisible();
  await demo.getByLabel('Choose a page').selectOption('1');
  await demo.getByRole('button',{name:'Next',exact:true}).click();
