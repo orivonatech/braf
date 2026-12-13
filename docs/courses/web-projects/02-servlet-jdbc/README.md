@@ -1,0 +1,3 @@
+# Servlet and JDBC lookup
+
+Requirements: JDK 17, Maven 3.9+, Apache Tomcat 10.1. Run mvn clean verify. Copy target/braf-jdbc.war to the local Tomcat webapps directory and start Tomcat using its platform-appropriate startup script. Visit http://127.0.0.1:8080/braf-jdbc/course?code=WEB. PHOTO also exists. An unknown code returns 404; missing code returns 400. The database is a fresh in-memory H2 database for each lookup, so no external credentials or persistent learner records are needed. Study CourseRepository and CourseServlet. Stop Tomcat after the exercise. The tests exercise JDBC directly; the HTTP smoke test in CI deploys the WAR into a compatible container.

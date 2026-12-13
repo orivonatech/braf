@@ -82,3 +82,7 @@ All 25 lessons include original notes, worked examples or visual flows, practica
 ## Interactive preparation
 
 25 original three-stage process demonstrations with explicit play, pause, next and restart controls, reduced-motion support and formatted worked examples. Administrator-only draft preview uses existing database RLS; draft lessons and questions are retrieved only within the preview. This is an illustrative teaching aid, not a live interpreter. Website Development enrollment, submissions and certification remain disabled until category-aware backend and UI acceptance is complete.
+
+## Local coding labs
+
+Five supplementary standalone projects are under [web-projects](web-projects/README.md). They are separate from production BRAF and use fictional data. Each has setup steps and checks; a dedicated GitHub workflow exercises PHP, Java/JDBC, deployed servlet/JSP, Spring form handling and Django migrations/views. Verification must succeed before declaring the examples tested. Code indentation is preserved in the learning player's worked-example view. The course remains a draft.

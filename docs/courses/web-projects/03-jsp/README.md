@@ -1,0 +1,3 @@
+# JSP dynamic course details
+
+Requirements: JDK 17, Maven 3.9+, Tomcat 10.1. Run mvn clean verify, copy target/braf-jsp.war to the local Tomcat webapps directory, and start Tomcat. Visit http://127.0.0.1:8080/braf-jsp/details?code=WEB and ?code=MISSING. The servlet sets a request attribute; the JSP under WEB-INF renders it. The view uses a fixed training record and explicitly escapes text, showing how a legacy JSP expression can be made safe. In maintained applications prefer an appropriate escaping tag library and keep business logic outside JSP. Direct browsing of WEB-INF is blocked by the servlet container. Tests cover escaping; the workflow also requests the deployed JSP.

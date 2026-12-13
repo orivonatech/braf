@@ -1,0 +1,86 @@
+name: Web course projects
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/courses/web-projects/**'
+      - '.github/workflows/web-course-projects.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lab-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: PHP calculator tests
+        working-directory: docs/courses/web-projects/01-php
+        run: |
+          php -v
+          php -l index.php
+          php tests.php
+          php -S 127.0.0.1:8001 >/tmp/braf-php.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS 'http://127.0.0.1:8001/?code=PHOTO&quantity=2' | grep '30000 RWF'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8001/?code=UNKNOWN&quantity=1')" = 400
+      - name: Java compile and tests
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          mvn -B -f docs/courses/web-projects/02-servlet-jdbc/pom.xml verify
+          mvn -B -f docs/courses/web-projects/03-jsp/pom.xml verify
+          mvn -B -f docs/courses/web-projects/04-spring/pom.xml package
+      - name: Servlet and JSP HTTP smoke tests
+        run: |
+          version=10.1.63
+          curl --retry 3 -fsS "https://archive.apache.org/dist/tomcat/tomcat-10/v$version/bin/apache-tomcat-$version.tar.gz" -o /tmp/tomcat.tar.gz
+          curl --retry 3 -fsS "https://archive.apache.org/dist/tomcat/tomcat-10/v$version/bin/apache-tomcat-$version.tar.gz.sha512" -o /tmp/tomcat.sha512
+          hash=$(grep -Eo '[0-9a-fA-F]{128}' /tmp/tomcat.sha512 | head -1)
+          test -n "$hash"
+          echo "$hash  /tmp/tomcat.tar.gz" | sha512sum -c -
+          tar -xzf /tmp/tomcat.tar.gz -C /tmp
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          home="/tmp/apache-tomcat-$version"
+          cp docs/courses/web-projects/02-servlet-jdbc/target/braf-jdbc.war "$home/webapps/"
+          cp docs/courses/web-projects/03-jsp/target/braf-jsp.war "$home/webapps/"
+          "$home/bin/catalina.sh" run >/tmp/braf-tomcat.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -60 /tmp/braf-tomcat.log' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS 'http://127.0.0.1:8080/braf-jdbc/course?code=WEB' | grep -q 'Web Development'; then break; fi
+            sleep 1
+          done
+          curl -fsS 'http://127.0.0.1:8080/braf-jdbc/course?code=WEB' | grep 'Web Development'
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/braf-jdbc/course?code=MISSING')" = 404
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/braf-jdbc/course')" = 400
+          curl -fsS 'http://127.0.0.1:8080/braf-jsp/details?code=WEB' | grep 'Web Development'
+          test "$(curl -s -o /tmp/jsp-missing -w '%{http_code}' 'http://127.0.0.1:8080/braf-jsp/details?code=MISSING')" = 404
+          grep 'Course unavailable' /tmp/jsp-missing
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/braf-jsp/WEB-INF/details.jsp')" = 404
+      - name: Spring MVC HTTP smoke tests
+        run: |
+          "$JAVA_HOME_17_X64/bin/java" -jar docs/courses/web-projects/04-spring/target/braf-spring-1.0.0.jar >/tmp/braf-spring.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -60 /tmp/braf-spring.log' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8004/register | grep -q 'Course registration prototype'; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8004/register | grep 'Course registration prototype'
+          curl -fsS --data-urlencode 'name=Fixture learner' --data 'code=WEB' http://127.0.0.1:8004/register | grep 'Input accepted'
+          test "$(curl -s -o /dev/null -w '%{http_code}' --data 'name=&code=WEB' http://127.0.0.1:8004/register)" = 400
+          curl -fsS --data-urlencode 'name=<script>' --data 'code=WEB' http://127.0.0.1:8004/register | grep '&lt;script&gt;'
+      - name: Django model, migration and view tests
+        working-directory: docs/courses/web-projects/05-django
+        run: |
+          python3 -m venv /tmp/braf-django-venv
+          source /tmp/braf-django-venv/bin/activate
+          python -m pip install -r requirements.txt
+          python manage.py check
+          python manage.py makemigrations --check --dry-run
+          python manage.py migrate
+          python manage.py seed_courses
+          python manage.py test
