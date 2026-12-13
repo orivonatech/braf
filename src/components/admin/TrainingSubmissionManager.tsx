@@ -25,22 +25,29 @@ function Review({row,onSaved}:{row:Submission;onSaved:()=>void}){
 }
 export default function TrainingSubmissionManager(){
  const {user}=useAuth(),client=useQueryClient();
+ const [course,setCourse]=useState<'all'|'Digital Skills'|'Website Development'>('all');
  const [filter,setFilter]=useState<'submitted'|'approved'|'revision_requested'|'all'>('submitted'),[page,setPage]=useState(0),[open,setOpen]=useState<string|null>(null);
- const key=['braf-admin-training-submissions',user?.id,filter,page];
+ const key=['braf-admin-training-submissions',user?.id,course,filter,page];
  const query=useQuery({queryKey:key,enabled:!!user?.id,queryFn:async()=>{
   let request=supabase.from('training_submissions').select('*',{count:'exact'});
   if(filter!=='all')request=request.eq('status',filter);
+  if(course!=='all'){
+   const {data:courseModules,error:courseError}=await supabase.from('training_modules').select('id').eq('category',course);
+   if(courseError)throw courseError;
+   if(!courseModules?.length)return {rows:[],count:0,names:new Map<string,string>(),modules:new Map<string,string>()};
+   request=request.in('module_id',courseModules.map(m=>m.id));
+  }
   const {data,error,count}=await request.order('submitted_at',{ascending:false}).order('id',{ascending:false}).range(page*pageSize,page*pageSize+pageSize-1);
   if(error)throw error;
   const rows=data??[];
   if(!rows.length)return {rows,count:count??0,names:new Map<string,string>(),modules:new Map<string,string>()};
-  const [profiles,modules]=await Promise.all([supabase.from('profiles').select('user_id,full_name').in('user_id',[...new Set(rows.map(r=>r.user_id))]),supabase.from('training_modules').select('id,title').in('id',[...new Set(rows.map(r=>r.module_id))])]);
+  const [profiles,modules]=await Promise.all([supabase.from('profiles').select('user_id,full_name').in('user_id',[...new Set(rows.map(r=>r.user_id))]),supabase.from('training_modules').select('id,title,category').in('id',[...new Set(rows.map(r=>r.module_id))])]);
   if(profiles.error||modules.error)throw profiles.error??modules.error;
-  return {rows,count:count??0,names:new Map((profiles.data??[]).map(p=>[p.user_id,p.full_name])),modules:new Map((modules.data??[]).map(m=>[m.id,m.title]))};
+  return {rows,count:count??0,names:new Map((profiles.data??[]).map(p=>[p.user_id,p.full_name])),modules:new Map((modules.data??[]).map(m=>[m.id,m.category+' · '+m.title]))};
  },retry:false,staleTime:0});
  const total=query.data?.count??0;
  const saved=()=>{setOpen(null);void client.invalidateQueries({queryKey:['braf-admin-training-submissions',user?.id]});};
- return <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-heading font-semibold">Training submissions</h3><p className="text-sm text-muted-foreground">Review practical work and provide participant feedback.</p></div><label className="text-sm">Status <select value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(0);setOpen(null);}} className="rounded-lg border border-border bg-background p-2"><option value="submitted">Awaiting review</option><option value="approved">Approved</option><option value="revision_requested">Revision requested</option><option value="all">All submissions</option></select></label></div>
+ return <section className="space-y-3"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-lg font-heading font-semibold">Training submissions</h3><p className="text-sm text-muted-foreground">Review practical work and provide participant feedback.</p></div><div className="flex flex-wrap items-center gap-2"><label className="text-sm">Course <select aria-label="Submission course" value={course} onChange={e=>{setCourse(e.target.value as typeof course);setPage(0);setOpen(null);}} className="rounded-lg border border-border bg-background p-2"><option value="all">All courses</option><option>Digital Skills</option><option>Website Development</option></select></label><label className="text-sm">Status <select value={filter} onChange={e=>{setFilter(e.target.value as typeof filter);setPage(0);setOpen(null);}} className="rounded-lg border border-border bg-background p-2"><option value="submitted">Awaiting review</option><option value="approved">Approved</option><option value="revision_requested">Revision requested</option><option value="all">All submissions</option></select></label></div></div>
  {query.isLoading?<p role="status">Loading submissions…</p>:query.isError?<p role="alert">Unable to load submissions. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:<>
  <p className="text-xs text-muted-foreground">{total} matching submissions</p>
  {!query.data?.rows.length&&<p className="rounded-lg border border-border p-4 text-sm">No submissions found.</p>}

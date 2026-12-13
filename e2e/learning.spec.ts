@@ -299,3 +299,15 @@ test('paid Website Development requires approval in the simulated learner journe
  await expect(page.getByText('Payment verification and enrollment approval are required.')).toBeVisible();
  await expect(page.getByText('Distinguish the Internet from the Web.',{exact:true})).toHaveCount(0);
 });
+
+test('published courses share one enrollment entry with a course chooser',async({page})=>{
+ await mockLearningBackend(page,{webPublished:true});
+ await page.goto('/programs');
+ const band=page.locator('.braf-enrollment-band');
+ await expect(band.getByText('Online enrollment is available for Digital Skills and Website Development.')).toBeVisible();
+ await expect(band.getByRole('link')).toHaveCount(1);
+ await band.getByRole('link',{name:'Enroll now'}).click();
+ await expect(page.getByRole('heading',{name:'Choose your course'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'Digital Skills',exact:true})).toHaveAttribute('href','/enroll/digital-skills');
+ await expect(page.getByRole('link',{name:'Website Development',exact:true})).toHaveAttribute('href','/enroll/website-development');
+});

@@ -1,5 +1,6 @@
 import ProgramIcon from '@/components/landing/ProgramIcon';
 import {Link} from 'react-router-dom';
+import {useCourseAvailability} from '@/hooks/useCourseAvailability';
 import EnrollNow from '@/components/landing/EnrollNow';
 import {ACADEMIC_CATEGORIES,programLink} from '@/lib/programLinks';
 import {useProgramSettings} from '@/hooks/useProgramSettings';
@@ -14,6 +15,7 @@ const academicPresentation={
  'Coaching & Refereeing':{summary:'Explore sports leadership, coaching methods, competition rules and professional officiating. Develop communication, discipline and decision-making skills that promote fair competition and effective athlete development.'},
 };
 export default function AcademicDirectory({settings}:{settings:ReturnType<typeof useProgramSettings>}){
+ const web=useCourseAvailability("Website Development");
  return <section aria-label="All academic programs" className="space-y-4">
   <div data-testid="academic-program-grid" className="braf-open-directory grid sm:grid-cols-2 gap-x-8 gap-y-5 sm:gap-y-6 border-t border-border pt-4">
    {ACADEMIC_CATEGORIES.map(category=>{
@@ -25,6 +27,6 @@ export default function AcademicDirectory({settings}:{settings:ReturnType<typeof
    })}
    <article className="flex items-start gap-3 min-w-0"><ProgramIcon category="resources" size="section"/><div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base"><Link to="/resources" className="inline-flex items-center min-h-7 hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Free learning resources</Link></h3><p data-testid="academic-summary" className="text-sm text-muted-foreground leading-relaxed public-prose">Access educational materials, practical guides and interactive learning exercises designed to support independent study, strengthen understanding and develop useful everyday skills.</p></div></article>
   </div>
-  <div className="braf-enrollment-band border-t border-border pt-4 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 flex-1"><h3 className="font-heading font-semibold text-lg">Begin your learning journey</h3><p className="text-sm text-muted-foreground">Online enrollment is currently available for Digital Skills.</p></div><EnrollNow/></div>
+  <div className="braf-enrollment-band border-t border-border pt-4 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 flex-1"><h3 className="font-heading font-semibold text-lg">Begin your learning journey</h3><p className="text-sm text-muted-foreground">{web.available?'Online enrollment is available for Digital Skills and Website Development.':'Online enrollment is currently available for Digital Skills.'}</p></div>{web.available?<Link className="btn-accent inline-flex" to="/enroll">Enroll now</Link>:<EnrollNow/>}</div>
  </section>;
 }
