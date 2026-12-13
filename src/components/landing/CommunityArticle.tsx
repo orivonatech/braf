@@ -14,7 +14,7 @@ function CommunityGallery({title,images}:{title:string;images:string[]}){
  if(!images.length)return null;
  const arrow='inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-35';
  return <div role="group" aria-label={title+' photo gallery'} className="w-full min-w-0 space-y-3">
-  <div className="flex w-full aspect-[4/3] items-center justify-center">
+  <div className="flex w-full items-start justify-center">
    <ArticleImage src={images[current]} alt={title+' — photo '+(current+1)} loading="lazy" decoding="async" wrapperClassName="w-fit max-w-full mx-auto" className="block max-w-full w-auto h-auto max-h-[280px] sm:max-h-[340px] object-contain rounded-lg"/>
   </div>
   {images.length>1&&<>
@@ -36,10 +36,10 @@ export default function CommunityArticle({item}:{item:Item}){
  const video=isVideo?safeArticleLink(item.file_url):null;
  const images=[...new Set([isVideo?null:item.file_url,...(item.additional_images??[])].flatMap(value=>{const url=value?safeArticleLink(value):null;return url?[url]:[];}))];
  const hasMedia=Boolean(video||images.length);
- return <article data-testid="community-full-article" aria-labelledby={'community-article-'+item.id} className="min-w-0 py-5 sm:py-6 space-y-3">
-  <header className="space-y-1.5">
+ return <article data-testid="community-full-article" aria-labelledby={'community-article-'+item.id} className="min-w-0 py-3 sm:py-4 space-y-2">
+  <header className="space-y-1">
    {date&&<time dateTime={item.publish_date!} className="text-xs italic text-muted-foreground">{date}</time>}
-   <h4 id={'community-article-'+item.id} className="font-heading text-base sm:text-lg font-semibold leading-snug break-words">{item.title}</h4>
+   <h4 id={'community-article-'+item.id} className="font-heading text-lg font-semibold leading-snug break-words">{item.title}</h4>
   </header>
   <div className={'grid min-w-0 items-start gap-4 '+(hasMedia?'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8':'')}>
    <div className="min-w-0"><ArticleBody text={item.description??''} title={item.title} images={item.additional_images??[]} editorial headingLevel={5}/></div>
