@@ -2,7 +2,7 @@
 .editorial-hero{padding-top:56px;background:hsl(var(--background));color:hsl(var(--foreground));border-bottom:1px solid hsl(var(--border))}
 .editorial-hero-shell{max-width:1280px;margin-inline:auto}
 .editorial-hero-stage{display:grid;grid-template-columns:minmax(0,45fr) minmax(0,55fr);min-height:380px;overflow:hidden}
-.editorial-copy{position:relative;min-width:0;display:grid;align-items:center;padding:clamp(24px,3.5vw,54px);padding-bottom:max(46px,3.5vw);background:linear-gradient(120deg,hsl(var(--card)),hsl(var(--muted)))}
+.editorial-copy{position:relative;min-width:0;display:grid;align-items:center;padding:clamp(24px,3.5vw,54px);background:linear-gradient(120deg,hsl(var(--card)),hsl(var(--muted)))}
 .editorial-copy-inner{display:flex;flex-direction:column;align-items:flex-start;gap:15px;max-width:540px}
 .editorial-kicker{color:#92520c;font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;line-height:1.5}
 .dark .editorial-kicker{color:#fbbf24}
@@ -32,7 +32,7 @@
 @media(min-width:1280px){.editorial-hero-stage{min-height:400px}}
 @media(max-width:767px){
  .editorial-hero-stage{grid-template-columns:minmax(0,1fr);min-height:0}
- .editorial-copy{padding:26px 20px 46px}
+ .editorial-copy{padding:26px 20px}
  .editorial-copy-inner{gap:12px;max-width:100%}
  .editorial-heading{font-size:clamp(1.75rem,5vw,2.25rem)}
  .editorial-photo{aspect-ratio:16/9}
@@ -40,9 +40,3 @@
 @media(prefers-reduced-motion:reduce){
  .editorial-photo .hero-photo-enter,.editorial-first-photo,.editorial-current>*{animation:none}
 }
-
-/* No visible carousel chrome. Keep one unboxed playback action for accessibility. */
-.editorial-pause{position:absolute;right:16px;bottom:0;min-height:44px;padding:0 4px;color:hsl(var(--muted-foreground));font-size:12px;text-decoration:underline;text-underline-offset:3px;opacity:0;transition:opacity .15s ease}
-.editorial-hero:hover .editorial-pause,.editorial-hero:focus-within .editorial-pause,.editorial-pause:focus-visible{opacity:1}
-@media(hover:none),(pointer:coarse){.editorial-pause{opacity:1}}
-@media(prefers-reduced-motion:reduce){.editorial-pause{transition:none}}

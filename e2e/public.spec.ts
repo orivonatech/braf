@@ -273,14 +273,14 @@ test('brand hierarchy and compact navigation remain responsive',async({page})=>{
 });
 
 test('editorial slideshow stays clean and responsive without visible carousel chrome',async({page})=>{
- await page.emulateMedia({reducedMotion:'reduce'});
+ await page.emulateMedia({reducedMotion:'no-preference'});
  await page.clock.install();
  await page.goto('/');
  const hero=page.locator('#home');
  const stage=hero.getByTestId('hero-editorial-stage'),copy=hero.getByTestId('hero-editorial-copy'),photo=hero.getByTestId('hero-editorial-photo');
  await expect(stage).toBeVisible();
- const play=hero.getByRole('button',{name:'Play slideshow'});
- await expect(play).toBeAttached();
+ await expect(hero.getByRole('button',{name:'Play slideshow'})).toHaveCount(0);
+ await expect(hero.getByRole('button',{name:'Pause slideshow'})).toHaveCount(0);
  await expect(hero.locator('.editorial-controls,.editorial-number,.editorial-progress,.editorial-track')).toHaveCount(0);
  await expect(hero.getByRole('button',{name:'Next slide'})).toHaveCount(0);
  await expect(hero.getByRole('button',{name:'Previous slide'})).toHaveCount(0);
@@ -289,10 +289,6 @@ test('editorial slideshow stays clean and responsive without visible carousel ch
  const a=(await copy.boundingBox())!,b=(await photo.boundingBox())!;
  if(desktop){expect(b.x).toBeGreaterThanOrEqual(a.x+a.width-1);expect(Math.abs(a.y-b.y)).toBeLessThan(2);}
  else{expect(b.y).toBeGreaterThanOrEqual(a.y+a.height-1);}
- await play.focus();
- await expect(play).toHaveCSS('opacity','1');
- await play.click();
- await expect(hero.getByRole('button',{name:'Pause slideshow'})).toBeAttached();
  await page.clock.fastForward(12100);
  await expect(hero.getByRole('heading',{name:'Build skills for work and business'})).toBeVisible();
  await page.clock.fastForward(12000);
@@ -302,7 +298,8 @@ test('editorial slideshow stays clean and responsive without visible carousel ch
  await expect.poll(()=>image.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
  await expect(image).toHaveAttribute('src',/photo-presentation/);
  expect(Math.abs((await stage.boundingBox())!.height-originalHeight)).toBeLessThanOrEqual(1);
- await hero.getByRole('button',{name:'Pause slideshow'}).click();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(photo).toHaveAttribute('data-running','false');
  await page.clock.fastForward(13000);
  await expect(hero.getByRole('heading',{name:'Turn ideas into practical projects'})).toBeVisible();
  await page.setViewportSize({width:320,height:700});

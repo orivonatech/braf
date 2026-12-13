@@ -11,7 +11,8 @@ describe('homepage highlights',()=>{
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
   expect(screen.queryByRole('button',{name:'Next slide'})).not.toBeInTheDocument();
   expect(screen.queryByRole('button',{name:'Previous slide'})).not.toBeInTheDocument();
-  expect(screen.getByRole('button',{name:'Pause slideshow'})).toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'Pause slideshow'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'Play slideshow'})).not.toBeInTheDocument();
  });
  it('holds each slide for twelve seconds before advancing',()=>{
   vi.useFakeTimers();
@@ -45,16 +46,15 @@ describe('homepage highlights',()=>{
   expect(incoming).toHaveClass('hero-photo-enter');
   expect(container.querySelector('[data-hero-image="previous"]')).toBeInTheDocument();
  });
- it('loops continuously, and retains a compact pause control',()=>{
+ it('loops continuously without any playback controls',()=>{
   vi.useFakeTimers();
   render(<MemoryRouter><HeroSection/></MemoryRouter>);
   for(const title of ['Build skills for work and business','Turn ideas into practical projects','Find your next step','BRAF introduction']){
    act(()=>vi.advanceTimersByTime(12000));
    expect(screen.getByRole('heading',{name:title})).toBeInTheDocument();
   }
-  fireEvent.click(screen.getByRole('button',{name:'Pause slideshow'}));
-  act(()=>vi.advanceTimersByTime(10000));
-  expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
+  act(()=>vi.advanceTimersByTime(12000));
+  expect(screen.getByRole('heading',{name:'Build skills for work and business'})).toBeInTheDocument();
  });
  it('retains the correct project destination during automatic rotation',()=>{
   vi.useFakeTimers();
@@ -78,17 +78,29 @@ describe('homepage highlights',()=>{
   act(()=>vi.advanceTimersByTime(12000));
   expect(screen.getByRole('heading',{name:'Build skills for work and business'})).toBeInTheDocument();
  });
- it('resumes the remaining interval when paused midway',()=>{
+ it('resumes the remaining interval after keyboard focus leaves the slide',()=>{
   vi.useFakeTimers();
   render(<MemoryRouter><HeroSection/></MemoryRouter>);
   act(()=>vi.advanceTimersByTime(3000));
-  fireEvent.click(screen.getByRole('button',{name:'Pause slideshow'}));
-  act(()=>vi.advanceTimersByTime(10000));
+  const link=screen.getByRole('link',{name:'Explore Academic Programs'});
+  fireEvent.focus(link);
+  act(()=>vi.advanceTimersByTime(15000));
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:'Play slideshow'}));
+  fireEvent.blur(link,{relatedTarget:null});
   act(()=>vi.advanceTimersByTime(8999));
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
   act(()=>vi.advanceTimersByTime(1));
   expect(screen.getByRole('heading',{name:'Build skills for work and business'})).toBeInTheDocument();
+ });
+ it('respects the device reduced-motion setting without a manual toggle',()=>{
+  vi.useFakeTimers();
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const mock=vi.spyOn(window,'matchMedia').mockReturnValue({...media,matches:true});
+  try{
+   render(<MemoryRouter><HeroSection/></MemoryRouter>);
+   act(()=>vi.advanceTimersByTime(36000));
+   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
+   expect(screen.queryByRole('button',{name:'Play slideshow'})).not.toBeInTheDocument();
+  }finally{mock.mockRestore();}
  });
 });

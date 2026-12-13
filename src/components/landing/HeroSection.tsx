@@ -21,14 +21,14 @@ export default function HeroSection(){
  ];
  const [{active,previous},setSlideFrame]=useState<{active:number;previous:number|null}>({active:0,previous:null});
  const [loaded,setLoaded]=useState<number[]>([]);
- const [playing,setPlaying]=useState(()=>typeof window!=='undefined'&&!window.matchMedia(motionQuery).matches);
+ const [reducedMotion,setReducedMotion]=useState(()=>typeof window!=='undefined'&&window.matchMedia(motionQuery).matches);
  const [contentFocused,setContentFocused]=useState(false);
  const [visible,setVisible]=useState(()=>typeof document!=='undefined'&&!document.hidden);
  const clock=useRef({index:0,remaining:interval});
- const running=playing&&visible&&!contentFocused;
+ const running=!reducedMotion&&visible&&!contentFocused;
  useEffect(()=>{
   const media=window.matchMedia(motionQuery);
-  const change=(event:MediaQueryListEvent)=>{if(event.matches)setPlaying(false);};
+  const change=(event:MediaQueryListEvent)=>setReducedMotion(event.matches);
   const visibility=()=>setVisible(!document.hidden);
   media.addEventListener('change',change);
   document.addEventListener('visibilitychange',visibility);
@@ -69,7 +69,6 @@ export default function HeroSection(){
        </div>
       </div>;
      })}
-     <button type="button" className="editorial-pause" aria-label={playing?'Pause slideshow':'Play slideshow'} onClick={()=>setPlaying(v=>!v)}>{playing?'Pause animation':'Play animation'}</button>
     </div>
     <div className="editorial-photo" data-testid="hero-editorial-photo" aria-hidden="true" data-running={running}>
      {(previous===null?[active]:[previous,active]).map(index=>{
