@@ -1,7 +1,7 @@
 import {managedQuizActivity,canonicalQuizActivity} from '@/lib/managedQuiz';
 import CourseAnimation from '@/components/learning/CourseAnimation';
 import {useState,useEffect,useRef,lazy,Suspense} from 'react';
-import {Link,useParams,useSearchParams} from 'react-router-dom';
+import {Link,Navigate,useParams,useSearchParams} from 'react-router-dom';
 import {Helmet} from 'react-helmet-async';
 import {useQuery} from '@tanstack/react-query';
 import {ArrowLeft,ChevronLeft,ChevronRight,ChevronDown,List,BookOpen,Download,CheckCircle2,Maximize,Minimize,NotebookPen,Layers,PanelLeftClose,PanelLeftOpen,Circle,ClipboardCheck,ClipboardList} from 'lucide-react';
@@ -11,7 +11,7 @@ import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
 import {ModuleAssessment} from '@/components/learning/DigitalSkillsWorkspace';
 import {modulesKey,modulePath,studyPath,useTrainingModules,type TrainingModule} from '@/hooks/useTrainingModules';
 import {useTrainingLessons} from '@/hooks/useTrainingLessons';
-import {isProgramArticleId} from '@/lib/programLinks';
+import {isProgramArticleId,isTalentCategory,resolveProgramCategory,programLink} from '@/lib/programLinks';
 const PowerPointCourse=lazy(()=>import('@/components/learning/PowerPointCourse'));
 const ExcelFullCourse=lazy(()=>import('@/components/learning/ExcelFullCourse'));
 const InternetSkillsCourse=lazy(()=>import('@/components/learning/InternetSkillsCourse'));
@@ -125,6 +125,8 @@ export default function StudyPlayer(){
  const {id}=useParams(),valid=isProgramArticleId(id);
  const q=useQuery({queryKey:[...modulesKey,'public-detail',id],enabled:valid,queryFn:async()=>{const {data,error}=await supabase.from('training_module_catalog').select('*').eq('id',id!).maybeSingle();if(error)throw error;return data;},retry:false,staleTime:0});
  const module=q.data,access=useLearningAccess(module?.category??'Digital Skills');
+ const category=resolveProgramCategory(module?.category??null);
+ if(isTalentCategory(category))return <Navigate replace to={programLink(category)}/>;
  const exit=access.allowed?(access.isAdmin?'/dashboard?tab=platform&section=modules':'/dashboard?tab=learning'):module?modulePath(module.id):'/programs';
  return <div className="min-h-screen bg-background"><Helmet><title>BRAF Learning</title><meta name="robots" content="noindex,nofollow"/></Helmet><header className="sticky top-0 z-40 brand-chrome min-h-14 flex items-center justify-between gap-3 px-4 sm:px-6"><Link to={exit} className="text-white text-sm inline-flex items-center gap-2 min-h-11"><ArrowLeft size={18}/>Exit learning</Link><span className="text-white font-heading text-sm font-semibold flex gap-2 items-center min-w-0"><BookOpen size={18} className="shrink-0"/><span className="truncate">{module?.title??"BRAF Learning"}</span></span>{access.isAdmin&&<span className="text-white text-xs hidden sm:inline">Admin preview</span>}</header>
  {!valid?<p className="p-5">Module unavailable.</p>:q.isLoading?<p className="p-5" role="status">Loading…</p>:q.isError?<p className="p-5" role="alert">Unable to load module. <button onClick={()=>q.refetch()} className="underline">Retry</button></p>:!module?<p className="p-5">Module unavailable.</p>:access.allowed&&access.user?<PrivatePlayer key={access.user.id+':'+module.id} id={module.id} category={module.category} account={access.user.id} admin={access.isAdmin}/>:<main className="max-w-xl mx-auto p-5"><EnrollmentPanel category={module.category} access={access}/></main>}

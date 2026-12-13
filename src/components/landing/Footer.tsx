@@ -33,6 +33,11 @@ const quickLinks = [
   { label: 'About', href: '/#features' },
   { label: 'Contact', href: '/#footer' },
 ];
+const talents = [
+  {label:'Arts',category:'Arts'},
+  {label:'Sports',category:'Sports (Volleyball & Basketball)'},
+  {label:'Martial Arts',category:'Martial Arts (KungFu & Karate)'},
+] as const;
 const programs = [
   { label: 'Digital Skills', category: 'Digital Skills' },
   { label: 'Website Development', category: 'Website Development' },
@@ -83,6 +88,7 @@ export default function Footer() {
                 <li><Link to="/programs" className={linkClass+' gap-1 min-h-11'}>All programs <ArrowUpRight size={13} aria-hidden="true"/></Link></li>
               </ul>
             </details>
+            <details className="group"><summary className="flex items-center justify-between gap-2 min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-semibold text-sm text-white">Talents <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180"/></summary><ul className="grid grid-cols-2 gap-x-3 gap-y-1 pb-3 text-sm font-body">{talents.map(p=><li key={p.category}><Link to={programLink(p.category)} className={linkClass+' min-h-11'}>{p.label}</Link></li>)}</ul></details>
           </nav>
           <nav aria-label="Footer quick links" className="hidden md:block min-w-0">
             <h2 className={headingClass}>Quick Links</h2>
@@ -95,7 +101,7 @@ export default function Footer() {
             <ul className="text-sm font-body">
               {programs.map(p => <li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{settings.find(p.category)?.name??p.label}</Link></li>)}
               <li><Link to="/programs" className={linkClass+' gap-1'}>All programs <ArrowUpRight size={13} aria-hidden="true"/></Link></li>
-            </ul>
+            </ul><h2 className={headingClass+' mt-3'}>Talents</h2><ul className="text-sm font-body">{talents.map(p=><li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{p.label}</Link></li>)}</ul>
           </nav>
           <div className="min-w-0">
             <h2 className={headingClass}>Contact</h2>

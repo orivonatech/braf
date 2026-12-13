@@ -1,7 +1,7 @@
 import { useState,useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useProgramSettings,programSettingsKey,type ProgramSettings } from '@/hooks/useProgramSettings';
-import { PROGRAM_CATEGORIES } from '@/lib/programLinks';
+import { ACADEMIC_CATEGORIES,TALENT_CATEGORIES } from '@/lib/programLinks';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import {validEnrollmentFee} from '@/lib/enrollmentPricing';
@@ -37,7 +37,7 @@ export default function ProgramManager({pricingOnly=false}:{pricingOnly?:boolean
   return <section className="braf-card p-3 sm:p-4 space-y-3">
     <h3 className="font-heading font-semibold text-lg">{pricingOnly?'Enrollment pricing':'Program details'}</h3>
     <p className="text-sm text-muted-foreground">{pricingOnly?'Manage fees and official payment instructions for available training.':'Edit the public program name, overview and schedule. Existing content and projects stay linked to the original category.'}</p>
-    {!pricingOnly&&<label className="block text-sm font-medium">Program<select className={field} value={category} disabled={saving} onChange={e=>{if(draft&&!window.confirm('Discard unsaved program changes?'))return;setCategory(e.target.value);setDraft(null);}}>{PROGRAM_CATEGORIES.map(c=><option key={c} value={c}>{query.name(c)}</option>)}</select></label>}
+    {!pricingOnly&&<label className="block text-sm font-medium">Program<select className={field} value={category} disabled={saving} onChange={e=>{if(draft&&!window.confirm('Discard unsaved program changes?'))return;setCategory(e.target.value);setDraft(null);}}><optgroup label="Academic programs">{ACADEMIC_CATEGORIES.map(c=><option key={c} value={c}>{query.name(c)}</option>)}</optgroup><optgroup label="Talents">{TALENT_CATEGORIES.map(c=><option key={c} value={c}>{query.name(c)}</option>)}</optgroup></select></label>}
     {query.isLoading?<p role="status">Loading program…</p>:!value?<p role="alert">Unable to load program. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:<form onSubmit={save} className="space-y-3">
       <fieldset disabled={saving} className="space-y-3">
         {!pricingOnly&&<><label className="block text-sm font-medium">Display name<input className={field} required maxLength={100} value={value.name} onChange={e=>edit('name',e.target.value)}/></label>
