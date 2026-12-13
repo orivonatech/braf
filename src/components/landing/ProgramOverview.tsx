@@ -17,6 +17,6 @@ export default function ProgramOverview({category,settings}:{category:string;set
    <span className="inline-flex items-center gap-1.5"><Clock size={15} className="shrink-0" aria-hidden="true"/>{timeline.frequency}</span>
    <span className="inline-flex items-center gap-1.5"><BookOpen size={15} className="shrink-0" aria-hidden="true"/>{timeline.totalSessions}</span>
   </div>:<p className="text-sm text-muted-foreground">Training schedule to be announced.</p>}
-  {isLearningCourse(category)&&availability.available?<EnrollNow category={category}/>:<p className="text-sm text-muted-foreground">Online enrollment is not currently available for this program.</p>}
+  {isLearningCourse(category)&&availability.available?<EnrollNow category={category}/>:<p className="text-sm text-muted-foreground italic">Online enrollment is not currently available for this program.</p>}
  </section>;
 }

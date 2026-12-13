@@ -25,10 +25,10 @@ export default function EnrollmentPanel({category,access}:{category:string;acces
    toast.success(fee===0?'Free enrollment activated.':'Enrollment request received.');
   }catch{toast.error('Unable to request enrollment. Please try again.');}finally{lock.current=false;setSaving(false);}
  }
- if(!isLearningCourse(category))return <p className="text-sm">Online enrollment is not available for this program.</p>;
+ if(!isLearningCourse(category))return <p className="text-sm italic">Online enrollment is not available for this program.</p>;
  if(availability.loading)return <p role="status" className="text-sm">Checking course availability…</p>;
  if(availability.error)return <p role="alert" className="text-sm">Unable to check course availability. <button className="underline" onClick={()=>availability.refetch()}>Retry</button></p>;
- if(!availability.available)return <p className="text-sm">This course is being prepared. Online enrollment is not open yet.</p>;
+ if(!availability.available)return <p className="text-sm italic">This course is being prepared. Online enrollment is not open yet.</p>;
  if(access.loading)return <p role="status" className="text-sm text-muted-foreground py-4">Checking enrollment…</p>;
  if(access.error)return <div role="alert" className="rounded-lg border p-4 text-sm">Unable to verify enrollment. <button type="button" className="underline" onClick={()=>access.refetch()}>Retry</button></div>;
  if(access.allowed)return <section className="rounded-lg border bg-card p-4 space-y-3"><p className="font-semibold">{access.isAdmin?'Administrator access':terms?.fee_rwf===0?'Free enrollment active':'Enrollment approved'}</p><Link className="btn-accent inline-flex" to={access.isAdmin?'/dashboard?tab=platform&section=modules':learningPath(category)}>{access.isAdmin?'Manage training':'Continue learning'}</Link></section>;

@@ -9,7 +9,7 @@ const steps=[
 export default function SolutionSection(){
  return <section id="solution" className="py-6 sm:py-8 bg-card scroll-mt-16">
   <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 space-y-5">
-   <header className="space-y-1"><h2 className="font-heading text-xl sm:text-2xl font-bold">How BRAF works</h2><p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">From discovering your interests to applying practical skills, BRAF supports your development through five stages.</p></header>
+   <header className="space-y-1"><h2 className="font-heading text-xl sm:text-2xl font-bold">How BRAF works</h2><p className="max-w-3xl text-sm leading-relaxed text-muted-foreground italic">From discovering your interests to applying practical skills, BRAF supports your development through five stages.</p></header>
    <ol data-testid="learning-journey" aria-label="Five stages of the BRAF learning journey" className="braf-process grid grid-cols-1 lg:grid-cols-5 gap-0 lg:gap-5">
     {steps.map((step,i)=><li key={step.title} className="relative min-w-0 grid grid-cols-[44px_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0 lg:flex lg:flex-col lg:items-center lg:text-center lg:gap-2 lg:pb-0">
      {i<steps.length-1&&<span aria-hidden="true" className="absolute left-[21px] top-11 bottom-0 w-px bg-amber-500/70 lg:left-[calc(50%+22px)] lg:top-[21px] lg:bottom-auto lg:w-[calc(100%+20px-44px)] lg:h-px"/>}
