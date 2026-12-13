@@ -331,3 +331,20 @@ test('one web simulation per lesson, with visible state and changed input',async
  await expect(page.getByTestId('learning-topic-layout')).toBeVisible();
  await expect(page.getByTestId('web-course-demo')).toHaveCount(0);
 });
+
+test('guided web tutorial appears once on the existing practical page with an accessible coding project link',async({page})=>{
+ await mockLearningBackend(page,{profile:'pending',webPublished:true,webEnrollment:'approved'});
+ await signIn(page);
+ await page.goto('/learn/'+draftModuleId+'?topic=3');
+ const tutorial=page.getByTestId('guided-tutorial');
+ await expect(tutorial).toHaveCount(1);
+ await expect(tutorial.getByRole('heading',{name:'Understand the concept'})).toBeVisible();
+ await expect(tutorial.getByRole('heading',{name:'Expected result'})).toBeVisible();
+ await expect(tutorial.getByRole('heading',{name:'Common mistake to avoid'})).toBeVisible();
+ await expect(tutorial.locator('ol li')).toHaveCount(4);
+ await expect(tutorial.getByRole('link',{name:'Open the complete local coding project'})).toHaveAttribute('href','https://github.com/orivonatech/braf/tree/main/docs/courses/web-projects/01-php');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.goto('/learn/'+draftModuleId+'?topic=2');
+ await expect(page.getByTestId('learning-topic-layout')).toBeVisible();
+ await expect(tutorial).toHaveCount(0);
+});
