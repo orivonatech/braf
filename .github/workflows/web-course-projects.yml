@@ -48,7 +48,7 @@ jobs:
           cp docs/courses/web-projects/03-jsp/target/braf-jsp.war "$home/webapps/"
           "$home/bin/catalina.sh" run >/tmp/braf-tomcat.log 2>&1 &
           pid=$!
-          trap 'kill "$pid" 2>/dev/null || true; tail -60 /tmp/braf-tomcat.log' EXIT
+          trap 'kill "$pid" 2>/dev/null || true; tail -60 /tmp/braf-tomcat.log; tail -80 "$home"/logs/localhost.*.log 2>/dev/null || true' EXIT
           for i in $(seq 1 60); do
             if curl -fsS 'http://127.0.0.1:8080/braf-jdbc/course?code=WEB' | grep -q 'Web Development'; then break; fi
             sleep 1
@@ -61,6 +61,7 @@ jobs:
           grep 'Course unavailable' /tmp/jsp-missing
           test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:8080/braf-jsp/WEB-INF/details.jsp')" = 404
       - name: Spring MVC HTTP smoke tests
+        if: ${{ !cancelled() }}
         run: |
           "$JAVA_HOME_17_X64/bin/java" -jar docs/courses/web-projects/04-spring/target/braf-spring-1.0.0.jar >/tmp/braf-spring.log 2>&1 &
           pid=$!
@@ -74,6 +75,7 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' --data 'name=&code=WEB' http://127.0.0.1:8004/register)" = 400
           curl -fsS --data-urlencode 'name=<script>' --data 'code=WEB' http://127.0.0.1:8004/register | grep '&lt;script&gt;'
       - name: Django model, migration and view tests
+        if: ${{ !cancelled() }}
         working-directory: docs/courses/web-projects/05-django
         run: |
           python3 -m venv /tmp/braf-django-venv
