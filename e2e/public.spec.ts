@@ -140,5 +140,11 @@ test('free lessons share a compact responsive side-by-side reading and practice 
   else{expect(b!.y).toBeGreaterThanOrEqual(a!.y+a!.height);}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
   await expect(practice.getByRole('button',{name:'Reset exercise'})).toBeVisible();
+  const tools=page.getByTestId('resource-tools'),nav=page.getByTestId('resource-navigation');
+  await expect(tools.getByRole('link',{name:/Download (CSV|RTF)/})).toBeVisible();
+  await expect(nav.getByRole('link',{name:'Explore Digital Skills training',exact:true})).toHaveCount(1);
+  const toolsBox=await tools.boundingBox();
+  if(desktop){expect(Math.abs(toolsBox!.x-a!.x)).toBeLessThan(2);expect(toolsBox!.y-a!.y-a!.height).toBeLessThanOrEqual(16);expect(Math.abs(toolsBox!.width-a!.width)).toBeLessThan(2);}
+  else{expect(toolsBox!.y).toBeGreaterThanOrEqual(b!.y+b!.height);}
  }
 });
