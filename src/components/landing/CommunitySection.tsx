@@ -9,15 +9,15 @@ import { programArticleLink } from '@/lib/programLinks';
 import { formatArticleDate } from '@/lib/articleCatalog';
 import { articleExcerpt } from '@/lib/articleFormatting';
 import type { PublicProgramContent } from './ProgramContentCard';
-function AchievementCard({item,featured}:{item:PublicProgramContent;featured:boolean}){
+function CommunityArticleCard({item,featured}:{item:PublicProgramContent;featured:boolean}){
  const date=formatArticleDate(item.publish_date);
- return <article className="min-w-0 rounded-lg border border-border bg-card overflow-hidden">
- <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className={'group grid items-center gap-4 p-3 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary '+(featured?'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7':'sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
- <div className="rounded-lg overflow-hidden bg-muted/30 aspect-[4/3] max-h-[320px] flex items-center justify-center">
+ return <article className="h-full min-w-0 rounded-lg border border-border bg-card overflow-hidden">
+ <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className={'group grid h-full items-start gap-3 p-3 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary '+(featured?'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7':'grid-cols-1 content-start')}>
+ <div className={"rounded-lg overflow-hidden aspect-[4/3] flex items-center justify-center "+(featured?"max-h-[280px]":"max-h-[220px]")}>
  {item.file_type==='video'&&!item.thumbnail_url?<video src={item.file_url} muted playsInline preload="metadata" className="w-full h-full object-contain"/>:<img src={item.thumbnail_url||item.file_url} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain"/>}
  </div>
- <div className="min-w-0 space-y-3">{date&&<time dateTime={item.publish_date!} className="text-sm text-muted-foreground">{date}</time>}
- <h4 className={'font-heading font-bold leading-snug break-words group-hover:text-primary '+(featured?'text-lg sm:text-2xl':'text-base sm:text-lg')}>{item.title}</h4>
+ <div className="min-w-0 space-y-2">{date&&<time dateTime={item.publish_date!} className="text-xs text-muted-foreground italic">{date}</time>}
+ <h4 className={'font-heading font-bold leading-snug break-words group-hover:text-primary '+(featured?'text-lg sm:text-xl':'text-base sm:text-lg')}>{item.title}</h4>
  <p className="text-sm leading-relaxed text-muted-foreground line-clamp-4">{articleExcerpt(item.description??'',item.title)}</p>
  <span className="inline-flex items-center gap-2 font-semibold text-sm text-primary group-hover:underline">Read full article <ArrowRight size={16} aria-hidden="true"/></span></div>
  </Link></article>;
@@ -41,7 +41,7 @@ function CommunityArticles({camp=false}:{camp?:boolean}){
  const items=query.data?.items??[],pages=Math.max(1,Math.ceil((query.data?.count??0)/ARTICLE_PAGE_SIZE));
  return <section id={id} aria-labelledby={id+'-heading'} className="mt-6 pt-4 border-t border-border space-y-3 scroll-mt-20">
  <header className="space-y-1"><h3 id={id+'-heading'} className="font-heading font-bold text-lg flex items-center gap-2"><Icon size={20} className="text-primary" aria-hidden="true"/>{category}</h3><p className="text-sm text-muted-foreground italic">{camp?'Learning, creativity and talent development during school holidays.':'Celebrating learner achievements and participation in competitions.'}</p></header>
- {query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading {subject}…</p>:query.isError?<p role="alert" className="text-sm">Unable to load {subject}. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:items.length?<div className="grid md:grid-cols-2 gap-4">{items.map((item,i)=><div key={item.id} className={i===0?"md:col-span-2":"min-w-0"}><AchievementCard item={item} featured={i===0}/></div>)}</div>:<p className="text-sm text-muted-foreground italic">No {subject} published yet.</p>}
+ {query.isLoading?<p role="status" className="text-sm text-muted-foreground">Loading {subject}…</p>:query.isError?<p role="alert" className="text-sm">Unable to load {subject}. <button type="button" className="underline" onClick={()=>query.refetch()}>Retry</button></p>:items.length?<div className={"grid gap-4 "+(items.length===1?"grid-cols-1":items.length===2?"md:grid-cols-2":"sm:grid-cols-2 lg:grid-cols-3")}>{items.map(item=><CommunityArticleCard key={item.id} item={item} featured={items.length===1}/>)}</div>:<p className="text-sm text-muted-foreground italic">No {subject} published yet.</p>}
  {pages>1&&<nav aria-label={category+' article pages'} className="flex items-center gap-2 text-sm"><button type="button" disabled={page<=1} onClick={()=>setPage(p=>p-1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40"><ChevronLeft size={15} aria-hidden="true"/>Previous</button><span>Page {page} of {pages}</span><button type="button" disabled={page>=pages} onClick={()=>setPage(p=>p+1)} className="inline-flex items-center gap-1 border rounded-md px-3 min-h-11 disabled:opacity-40">Next<ChevronRight size={15} aria-hidden="true"/></button></nav>}
  </section>;
 }
