@@ -144,10 +144,11 @@ test('shared learning layout preserves notes, demonstrations and separate assess
  await expect(page.getByText('Identify a cell.',{exact:true})).toBeVisible();
  const noteBox=await topic.locator('section').first().boundingBox(),demoBox=await topic.locator('.learning-demo').boundingBox();
  expect(demoBox!.y).toBeGreaterThanOrEqual(noteBox!.y+noteBox!.height);
- const details=topic.locator('details.learning-demo-details');
- await expect(details).not.toHaveAttribute('open','');
- await details.locator('summary').click();
- await expect(details).toHaveAttribute('open','');
+ const diagram=topic.locator('[data-diagram-id]');
+ await expect(diagram).toHaveCount(1);
+ await expect(diagram).toBeVisible();
+ expect(await diagram.evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(361);
+ await expect(topic.getByRole('button',{name:'Next',exact:true})).toBeVisible();
  if(await page.evaluate(()=>window.innerWidth>=1024)){
   expect(await workspace.locator('aside').evaluate(el=>el.getBoundingClientRect().width)).toBeCloseTo(248,0);
  }
@@ -320,6 +321,7 @@ test('one web simulation per lesson, with visible state and changed input',async
  const demo=page.getByTestId('web-course-demo');
  await expect(demo).toHaveCount(1);
  await expect(demo.locator('[data-diagram-id]')).toHaveCount(1);
+ expect(await demo.locator('[data-diagram-id]').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(361);
  await expect(demo.getByText('GET /courses HTTP/1.1',{exact:false})).toBeVisible();
  await demo.getByLabel('Choose a page').selectOption('1');
  await demo.getByRole('button',{name:'Next',exact:true}).click();

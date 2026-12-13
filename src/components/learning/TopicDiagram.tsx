@@ -28,11 +28,11 @@ export default function TopicDiagram({name,stage,label}:{name:string;stage:numbe
   if(horizontal){const sign=dx>cx?1:-1,start=cx+sign*boxWidth/2,end=dx-sign*boxWidth/2;return `M${start} ${cy} H${(start+end)/2} V${dy} H${end}`;}
   const sign=dy>cy?1:-1,start=cy+sign*boxHeight/2,end=dy-sign*boxHeight/2;return `M${cx} ${start} V${(start+end)/2} H${dx} V${end}`;
  };
- return <figure data-diagram-id={name} className="rounded-md border bg-[#f8fafc] p-2 min-w-0 text-slate-900">
+ return <figure data-diagram-id={name} className="mx-auto w-full max-w-[360px] rounded-md border bg-[#f8fafc] p-2 min-w-0 text-slate-900">
  <svg viewBox={`0 0 392 ${height}`} role="img" aria-labelledby={id} className="block w-full h-auto"><title id={id}>{label??name} — original instructional illustration</title><defs><marker id={marker} markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#64748b"/></marker></defs>
  {spec.edges.map((e,i)=><path key={i} d={edgePath(e.from,e.to)} fill="none" stroke="#64748b" strokeWidth="1.5" markerEnd={`url(#${marker})`}/>)}
- {spec.nodes.map((node,i)=>{const [x,y]=positions[i],isActive=i===active;return <g key={i}><rect x={x} y={y} width={boxWidth} height={boxHeight} rx="5" fill={isActive?'#fef3c7':'#ffffff'} stroke={isActive?'#b45309':'#94a3b8'} strokeWidth={isActive?2:1}/><text x={x+9} y={y+14} fontSize="10" fill="#334155" fontWeight="700">{wrap(node.title,26).slice(0,2).map((line,n)=><tspan key={n} x={x+9} dy={n?11:0}>{line}</tspan>)}</text><text x={x+9} y={y+37} fontSize="9.5" fill="#475569">{wrap(node.detail,27).slice(0,2).map((line,n)=><tspan key={n} x={x+9} dy={n?11:0}>{line}</tspan>)}</text></g>;})}
+ {spec.nodes.map((node,i)=>{const [x,y]=positions[i],isActive=i===active;return <g key={i}><rect x={x} y={y} width={boxWidth} height={boxHeight} rx="5" fill={isActive?'#fef3c7':'#ffffff'} stroke={isActive?'#b45309':'#94a3b8'} strokeWidth={isActive?2:1}/><text x={x+9} y={y+14} fontSize="12" fill="#334155" fontWeight="700">{wrap(node.title,23).slice(0,2).map((line,n)=><tspan key={n} x={x+9} dy={n?12:0}>{line}</tspan>)}</text><text x={x+9} y={y+39} fontSize="11" fill="#475569">{wrap(node.detail,25).slice(0,2).map((line,n)=><tspan key={n} x={x+9} dy={n?11:0}>{line}</tspan>)}</text></g>;})}
  </svg>
- {spec.edges.length>0&&<figcaption className="text-[11px] text-slate-600 grid gap-1 pt-2 border-t">{spec.edges.map((e,i)=><span key={i}>{spec.nodes[e.from].title} → {spec.nodes[e.to].title}: {e.label}</span>)}</figcaption>}
+ {spec.edges.length>0&&<figcaption className="text-xs text-slate-700 pt-1.5 border-t"><details><summary className="cursor-pointer font-medium min-h-8 flex items-center">Diagram relationships</summary><div className="grid gap-1 pb-1">{spec.edges.map((e,i)=><span key={i}>{spec.nodes[e.from].title} → {spec.nodes[e.to].title}: {e.label}</span>)}</div></details></figcaption>}
  </figure>;
 }

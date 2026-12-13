@@ -1,6 +1,6 @@
 import AnimatedLesson from './AnimatedLesson';
 import {ArrowRight,ArrowDown,Keyboard,Cpu,Monitor,HardDrive,Folder,FileText,Search,CheckCircle2,ClipboardList} from 'lucide-react';
-const frame='rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-6 space-y-4';
+const frame='mx-auto w-full max-w-[420px] min-w-0 rounded-lg border border-primary/20 bg-primary/5 p-2.5 sm:p-3 space-y-2.5';
 const node='rounded-lg border border-primary/20 bg-card p-2 sm:p-4 flex flex-col items-center text-center gap-2 [&>svg]:text-primary';
 function StaticDiagram({kind}:{kind:string}){
  if(kind==='computer-flow')return <figure className={frame}><figcaption className="font-heading font-semibold text-primary">How a computer handles information</figcaption><div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1 sm:gap-2"><div className={node}><Keyboard size={24}/><strong className="text-xs sm:text-sm">Input</strong><span className="text-xs text-muted-foreground">Keyboard</span></div><ArrowRight size={16}/><div className={node}><Cpu size={24}/><strong className="text-xs sm:text-sm">Process</strong><span className="text-xs text-muted-foreground">CPU + RAM</span></div><ArrowRight size={16}/><div className={node}><Monitor size={24}/><strong className="text-xs sm:text-sm">Output</strong><span className="text-xs text-muted-foreground">Screen</span></div></div><div className="flex flex-col items-center gap-1"><ArrowDown size={16}/><div className={node+' w-40'}><HardDrive size={22}/><strong className="text-sm">Storage</strong><span className="text-xs text-muted-foreground">Save and retrieve files</span></div></div><p className="text-xs text-muted-foreground">The processor uses working memory during calculation. Files can be saved to and retrieved from persistent storage.</p></figure>;
@@ -12,4 +12,4 @@ function StaticDiagram({kind}:{kind:string}){
  return null;
 }
 
-export default function LessonDiagram({kind}:{kind:string}){return <div className="space-y-4"><StaticDiagram kind={kind}/><AnimatedLesson key={kind} kind={kind}/></div>;}
+export default function LessonDiagram({kind}:{kind:string}){return <div className="space-y-3"><StaticDiagram kind={kind}/><AnimatedLesson key={kind} kind={kind}/></div>;}

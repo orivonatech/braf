@@ -1,6 +1,6 @@
 import AnimatedLesson from './AnimatedLesson';
 import {ArrowRight,ArrowDown,FileText,Table2,CheckCircle2,Mail} from 'lucide-react';
-const frame='rounded-xl border border-primary/20 bg-primary/5 p-4 sm:p-6 space-y-4';
+const frame='mx-auto w-full max-w-[420px] min-w-0 rounded-lg border border-primary/20 bg-primary/5 p-2.5 sm:p-3 space-y-2.5';
 const line='h-1.5 rounded-full bg-primary/40';
 function Flow({items}:{items:string[]}){return <div className="flex flex-col sm:flex-row gap-2 items-center">{items.map((item,i)=><div key={item} className="flex flex-col sm:flex-row gap-2 items-center flex-1 w-full min-w-0">{i>0&&<><ArrowRight className="hidden sm:block shrink-0" size={16} aria-hidden="true"/><ArrowDown className="sm:hidden" size={16} aria-hidden="true"/></>}<div className="rounded-lg border border-primary/20 bg-card p-3 text-center text-sm font-semibold text-primary flex-1 w-full">{item}</div></div>)}</div>;}
 function StaticDiagram({kind}:{kind:string}){
@@ -15,4 +15,4 @@ function StaticDiagram({kind}:{kind:string}){
  return null;
 }
 
-export default function WordDiagram({kind}:{kind:string}){return <div className="space-y-4"><StaticDiagram kind={kind}/><AnimatedLesson key={kind} kind={kind}/></div>;}
+export default function WordDiagram({kind}:{kind:string}){return <div className="space-y-3"><StaticDiagram kind={kind}/><AnimatedLesson key={kind} kind={kind}/></div>;}
