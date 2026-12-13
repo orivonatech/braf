@@ -31,7 +31,7 @@ import WordTopicLab from '@/components/learning/WordTopicLab';
 import WordDiagram from '@/components/learning/WordDiagram';
 import WordPracticeResources from '@/components/learning/WordPracticeResources';
 import {wordModuleId,wordDiagramFor} from '@/lib/wordPractice';
-import GuidedTutorial from '@/components/learning/GuidedTutorial';
+const GuidedTutorial=lazy(()=>import('@/components/learning/GuidedTutorial'));
 import LessonText from '@/components/learning/LessonText';
 import PracticeQuiz from '@/components/learning/PracticeQuiz';
 import {worksheetText} from '@/lib/lessonContent';
