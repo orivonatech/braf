@@ -361,8 +361,9 @@ test('academic programs reveal gently without a page loading animation and respe
  const entries=grid.locator(':scope > article');
  await expect(entries).toHaveCount(8);
  await expect(entries.first()).toHaveCSS('animation-name','braf-academic-reveal');
- await expect(entries.nth(1)).toHaveCSS('animation-delay','0.08s');
- await expect(entries.last()).toHaveCSS('animation-delay','0.56s');
+ await expect(entries.first()).toHaveCSS('animation-duration','1.5s');
+ await expect(entries.nth(1)).toHaveCSS('animation-delay','0.2s');
+ await expect(entries.last()).toHaveCSS('animation-delay','1.4s');
  await expect(page.locator('main.program-catalog')).toHaveCSS('animation-name','none');
  await expect(grid.getByRole('link').first()).toBeEnabled();
  await page.emulateMedia({reducedMotion:'reduce'});
@@ -372,6 +373,7 @@ test('academic programs reveal gently without a page loading animation and respe
  await expect(page.locator('.academic-detail-reveal')).toHaveCSS('animation-name','none');
  await page.emulateMedia({reducedMotion:'no-preference'});
  await expect(page.locator('.academic-detail-reveal')).toHaveCSS('animation-name','braf-academic-reveal');
+ await expect(page.locator('.academic-detail-reveal')).toHaveCSS('animation-duration','1.5s');
  await page.goto('/');
  await expect(page.locator('#home h1')).toBeVisible();
  await expect(page.locator('.academic-slow-display')).toHaveCount(0);
