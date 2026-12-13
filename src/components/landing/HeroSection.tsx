@@ -8,7 +8,7 @@ import students from '@/assets/photo-students.jpg';
 import {useSiteSettings,defaultSiteSettings} from '@/hooks/useSiteSettings';
 import './hero-editorial.css';
 
-const interval=7000;
+const interval=12000;
 const motionQuery='(prefers-reduced-motion: reduce)';
 export function nextSlide(index:number,delta:number,count:number){return (index+delta+count)%count;}
 export default function HeroSection(){

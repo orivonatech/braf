@@ -293,9 +293,9 @@ test('editorial slideshow stays clean and responsive without visible carousel ch
  await expect(play).toHaveCSS('opacity','1');
  await play.click();
  await expect(hero.getByRole('button',{name:'Pause slideshow'})).toBeAttached();
- await page.clock.runFor(7100);
+ await page.clock.fastForward(12100);
  await expect(hero.getByRole('heading',{name:'Build skills for work and business'})).toBeVisible();
- await page.clock.runFor(7000);
+ await page.clock.fastForward(12000);
  await expect(hero.getByRole('heading',{name:'Turn ideas into practical projects'})).toBeVisible();
  await expect(hero.getByRole('link',{name:'Explore Projects'})).toHaveAttribute('href','/#projects');
  const image=hero.locator('[data-hero-image="active"]');
@@ -303,7 +303,7 @@ test('editorial slideshow stays clean and responsive without visible carousel ch
  await expect(image).toHaveAttribute('src',/photo-presentation/);
  expect(Math.abs((await stage.boundingBox())!.height-originalHeight)).toBeLessThanOrEqual(1);
  await hero.getByRole('button',{name:'Pause slideshow'}).click();
- await page.clock.runFor(8000);
+ await page.clock.fastForward(13000);
  await expect(hero.getByRole('heading',{name:'Turn ideas into practical projects'})).toBeVisible();
  await page.setViewportSize({width:320,height:700});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);

@@ -13,6 +13,14 @@ describe('homepage highlights',()=>{
   expect(screen.queryByRole('button',{name:'Previous slide'})).not.toBeInTheDocument();
   expect(screen.getByRole('button',{name:'Pause slideshow'})).toBeInTheDocument();
  });
+ it('holds each slide for twelve seconds before advancing',()=>{
+  vi.useFakeTimers();
+  render(<MemoryRouter><HeroSection/></MemoryRouter>);
+  act(()=>vi.advanceTimersByTime(11999));
+  expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
+  act(()=>vi.advanceTimersByTime(1));
+  expect(screen.getByRole('heading',{name:'Build skills for work and business'})).toBeInTheDocument();
+ });
  it('reserves all slide text sizes without exposing inactive links or headings',()=>{
   vi.useFakeTimers();
   const {container}=render(<MemoryRouter><HeroSection/></MemoryRouter>);
@@ -20,7 +28,7 @@ describe('homepage highlights',()=>{
   expect(container.querySelectorAll('[data-slide-layout="reserve"]')).toHaveLength(3);
   expect(screen.getAllByRole('heading')).toHaveLength(1);
   expect(screen.getAllByRole('link')).toHaveLength(1);
-  act(()=>vi.advanceTimersByTime(7000));
+  act(()=>vi.advanceTimersByTime(12000));
   expect(container.querySelectorAll('[data-slide-layout]')).toHaveLength(4);
   expect(screen.getAllByRole('heading')).toHaveLength(1);
   expect(screen.getAllByRole('link')).toHaveLength(1);
@@ -29,7 +37,7 @@ describe('homepage highlights',()=>{
   vi.useFakeTimers();
   const {container}=render(<MemoryRouter><HeroSection/></MemoryRouter>);
   expect(container.querySelectorAll('[data-hero-image]')).toHaveLength(1);
-  act(()=>vi.advanceTimersByTime(7000));
+  act(()=>vi.advanceTimersByTime(12000));
   expect(container.querySelectorAll('[data-hero-image]')).toHaveLength(2);
   const incoming=container.querySelector('[data-hero-image="active"]')!;
   expect(incoming).toHaveClass('opacity-0');
@@ -41,7 +49,7 @@ describe('homepage highlights',()=>{
   vi.useFakeTimers();
   render(<MemoryRouter><HeroSection/></MemoryRouter>);
   for(const title of ['Build skills for work and business','Turn ideas into practical projects','Find your next step','BRAF introduction']){
-   act(()=>vi.advanceTimersByTime(7000));
+   act(()=>vi.advanceTimersByTime(12000));
    expect(screen.getByRole('heading',{name:title})).toBeInTheDocument();
   }
   fireEvent.click(screen.getByRole('button',{name:'Pause slideshow'}));
@@ -54,8 +62,8 @@ describe('homepage highlights',()=>{
   expect(container.querySelector('.editorial-controls')).toBeNull();
   expect(container.querySelector('.editorial-number')).toBeNull();
   expect(container.querySelector('.editorial-progress')).toBeNull();
-  act(()=>vi.advanceTimersByTime(7000));
-  act(()=>vi.advanceTimersByTime(7000));
+  act(()=>vi.advanceTimersByTime(12000));
+  act(()=>vi.advanceTimersByTime(12000));
   expect(screen.getByRole('heading',{name:'Turn ideas into practical projects'})).toBeInTheDocument();
   expect(screen.getByRole('link',{name:'Explore Projects'})).toHaveAttribute('href','/#projects');
  });
@@ -64,10 +72,10 @@ describe('homepage highlights',()=>{
   render(<MemoryRouter><HeroSection/></MemoryRouter>);
   const link=screen.getByRole('link',{name:'Explore Academic Programs'});
   fireEvent.focus(link);
-  act(()=>vi.advanceTimersByTime(7000));
+  act(()=>vi.advanceTimersByTime(12000));
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
   fireEvent.blur(link,{relatedTarget:null});
-  act(()=>vi.advanceTimersByTime(7000));
+  act(()=>vi.advanceTimersByTime(12000));
   expect(screen.getByRole('heading',{name:'Build skills for work and business'})).toBeInTheDocument();
  });
  it('resumes the remaining interval when paused midway',()=>{
@@ -78,7 +86,7 @@ describe('homepage highlights',()=>{
   act(()=>vi.advanceTimersByTime(10000));
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button',{name:'Play slideshow'}));
-  act(()=>vi.advanceTimersByTime(3999));
+  act(()=>vi.advanceTimersByTime(8999));
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
   act(()=>vi.advanceTimersByTime(1));
   expect(screen.getByRole('heading',{name:'Build skills for work and business'})).toBeInTheDocument();
