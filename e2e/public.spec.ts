@@ -41,6 +41,8 @@ test('program navigation excludes STEM and legacy URL redirects to projects',asy
  const directory=page.getByTestId('academic-program-grid');
  await expect(directory).toBeVisible();
  await expect(directory.getByRole('link')).toHaveCount(7);
+ await expect(directory.locator('[data-program-icon][aria-hidden="true"]')).toHaveCount(7);
+ await expect(directory.locator('svg.lucide-arrow-right')).toHaveCount(0);
  await expect(page.getByRole('navigation',{name:'Program categories',includeHidden:true})).toHaveCount(0);
  await expect(page.locator('#program-category')).toHaveCount(0);
  await expect(page.getByRole('link',{name:/Free learning resources.*Explore free learning resources/i})).toBeVisible();
@@ -88,6 +90,7 @@ test('program search pages and free learning resources have distinct canonical U
 test('all talents are on one public page, with legacy links and no enrollment',async({page})=>{
  await page.goto('/talents');
  await expect(page.getByRole('heading',{name:'Talents',level:1,exact:true})).toBeVisible();
+ await expect(page.locator('main [data-program-icon][aria-hidden="true"]')).toHaveCount(6);
  for(const title of ['Arts','Sports','Martial Arts'])await expect(page.getByRole('heading',{name:title,level:2,exact:true})).toBeVisible();
  for(const title of ['Volleyball','Basketball','Kung Fu','Karate'])await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
  await expect(page.getByText('No enrollment is required.',{exact:false})).toBeVisible();

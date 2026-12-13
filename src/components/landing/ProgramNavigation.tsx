@@ -1,5 +1,6 @@
 import { ACADEMIC_CATEGORIES, type ProgramCategory } from '@/lib/programLinks';
-import {ChevronRight,ListTree} from 'lucide-react';
+import {ListTree} from 'lucide-react';
+import ProgramIcon from '@/components/landing/ProgramIcon';
 type Props={active:string;onSelect:(value:ProgramCategory|'all')=>void;name:(category:string)=>string;includeAll?:boolean};
 export default function ProgramNavigation({active,onSelect,name,includeAll=true}:Props){
  const categories:(ProgramCategory|'all')[]=includeAll?['all',...ACADEMIC_CATEGORIES]:[...ACADEMIC_CATEGORIES];
@@ -13,7 +14,7 @@ export default function ProgramNavigation({active,onSelect,name,includeAll=true}
   </div>
   <nav aria-label="Program categories" className="hidden lg:block rounded-lg border border-border bg-card p-1.5">
    <div className="flex items-center gap-2 px-2.5 py-2 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground"><ListTree size={15}/>Academic programs</div>
-   <div className="space-y-0.5">{categories.map(c=><button key={c} type="button" aria-current={active===c?'page':undefined} onClick={()=>onSelect(c)} className={'flex w-full items-center gap-2 text-left border-l-2 px-2.5 py-1 min-h-8 rounded-r-md text-sm leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary '+(active===c?'border-accent bg-muted/60 text-foreground font-semibold':'border-transparent text-foreground hover:bg-muted/40')}><span className="min-w-0 flex-1 break-words">{label(c)}</span>{active===c&&<ChevronRight size={14} className="shrink-0 text-muted-foreground" aria-hidden="true"/>}</button>)}</div>
+   <div className="space-y-0.5">{categories.map(c=><button key={c} type="button" aria-current={active===c?'page':undefined} onClick={()=>onSelect(c)} className={'flex w-full items-center gap-2 text-left border-l-2 px-2.5 py-1 min-h-10 rounded-r-md text-sm leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary '+(active===c?'border-accent bg-muted/60 text-foreground font-semibold':'border-transparent text-foreground hover:bg-muted/40')}><ProgramIcon category={c} size="inline"/><span className="min-w-0 flex-1 break-words">{label(c)}</span></button>)}</div>
   </nav>
  </aside>;
 }
