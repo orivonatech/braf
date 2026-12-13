@@ -31,7 +31,7 @@ function ProjectCards({projects}:{projects:Project[]}) {
   return <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 items-stretch">
     {projects.map(p=>{
       const url=safeProjectUrl(p.website_url);
-      return <article key={p.id} className="rounded-[8px] bg-card border border-border p-4 min-w-0 flex flex-col gap-2">
+      return <article key={p.id} className="rounded-lg bg-card border border-border p-4 min-w-0 flex flex-col gap-2">
         <div className="flex items-center gap-3 min-w-0"><span className="inline-flex w-10 h-10 shrink-0 items-center justify-center rounded-[8px] bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200"><Code2 size={22} aria-hidden="true"/></span><div className="min-w-0"><span className="block text-xs font-medium text-muted-foreground break-words">{p.category}</span><h3 className="font-heading text-base font-semibold leading-snug break-words">{p.title}</h3></div></div>
         <p className="text-sm leading-relaxed text-muted-foreground whitespace-pre-wrap break-words flex-1 public-prose">{p.category===STEM_PROJECT_CATEGORY?shortProjectSummary(p.description,p.title):p.description}</p>
         {url && <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline min-h-10 self-start">Visit website <ExternalLink size={14} aria-hidden="true"/></a>}

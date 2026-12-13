@@ -58,7 +58,7 @@ export default function Navbar() {
             </button>
           ))}
 
-          <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 rounded-md px-3 py-2 whitespace-nowrap">{accountLabel}</Link>
+          <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 rounded-sm px-3 py-2 whitespace-nowrap">{accountLabel}</Link>
         </div>
 
         <button ref={toggle} type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="mobile-main-navigation" className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-white" onClick={() => setOpen(!open)}>
@@ -81,7 +81,7 @@ export default function Navbar() {
                 </button>
               ))}
 
-              <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 text-center rounded-md px-4 py-2.5" onClick={() => setOpen(false)}>{accountLabel}</Link>
+              <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 text-center rounded-sm px-4 py-2.5" onClick={() => setOpen(false)}>{accountLabel}</Link>
             </div>
           </motion.div>
         )}

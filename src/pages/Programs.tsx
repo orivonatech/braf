@@ -75,12 +75,12 @@ export default function Programs() {
               <form role="search" className="flex flex-wrap items-center gap-2 flex-1 min-w-0" onSubmit={e=>{e.preventDefault();change({q:draftSearch.trim()||null,page:null});}}>
                 <div className="relative flex-1 min-w-[100px]">
                   <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" aria-hidden="true"/>
-                  <input type="search" aria-label="Search article titles" placeholder="Search articles..." maxLength={150} value={draftSearch} onChange={e=>setDraftSearch(e.target.value)} className="min-h-11 w-full rounded-lg border border-border bg-card pl-9 pr-3 text-sm"/>
+                  <input type="search" aria-label="Search article titles" placeholder="Search articles..." maxLength={150} value={draftSearch} onChange={e=>setDraftSearch(e.target.value)} className="min-h-11 w-full rounded-md border border-border bg-card pl-9 pr-3 text-sm"/>
                 </div>
-                <button type="submit" className="rounded-lg border border-border bg-card px-3 min-h-11 text-sm font-semibold">Search</button>
+                <button type="submit" className="rounded-sm border border-border bg-card px-3 min-h-11 text-sm font-semibold">Search</button>
                 {search&&<button type="button" title="Clear search" aria-label="Clear search" onClick={()=>{setDraftSearch('');change({q:null,page:null});}} className="min-h-11 min-w-11 inline-flex justify-center items-center rounded-lg border border-border bg-card"><X size={16}/></button>}
               </form>
-              <select aria-label="Sort articles" value={sort} onChange={e=>change({sort:e.target.value==='oldest'?'oldest':null,page:null})} className="min-h-11 rounded-lg border border-border bg-card px-3 text-sm"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
+              <select aria-label="Sort articles" value={sort} onChange={e=>change({sort:e.target.value==='oldest'?'oldest':null,page:null})} className="min-h-11 rounded-md border border-border bg-card px-3 text-sm"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select>
             </div>
             {query.isLoading?<p role="status" className="py-2 text-sm text-muted-foreground">Loading articles…</p>:query.isError?<div role="alert" className="rounded-lg border border-border p-4 text-sm">Unable to load articles. <button type="button" onClick={()=>query.refetch()} className="font-semibold underline">Try again</button></div>:!articles.length?<p className="rounded-lg border border-border bg-card p-4 text-sm text-muted-foreground">{search?'No matching articles. Try another title.':'No articles published yet.'}</p>:<>
               <div className="grid grid-cols-1 xl:grid-cols-2 gap-3 auto-rows-fr">

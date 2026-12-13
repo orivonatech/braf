@@ -35,7 +35,12 @@
     --input: 214 32% 91%;
     --ring: 224 76% 33%;
 
-    --radius: 1rem;
+    --radius: 12px;
+    --radius-button: 6px;
+    --radius-control: 8px;
+    --radius-media: 10px;
+    --radius-card: 12px;
+    --radius-dialog: 16px;
 
     --surface: 0 0% 100%;
 
@@ -101,7 +106,7 @@
 
 @layer components {
   .braf-card {
-    @apply bg-card rounded-2xl;
+    @apply bg-card rounded-lg;
     box-shadow: 0 4px 24px rgba(0, 0, 0, 0.07);
     transition: all 300ms ease;
   }
@@ -112,7 +117,7 @@
   }
 
   .btn-accent {
-    @apply bg-accent text-accent-foreground font-heading font-semibold px-6 py-3 rounded-lg;
+    @apply bg-accent text-accent-foreground font-heading font-semibold px-6 py-3 rounded-sm;
     transition: all 300ms ease;
   }
 
@@ -122,7 +127,7 @@
   }
 
   .btn-ghost-white {
-    @apply border-2 border-primary-foreground text-primary-foreground font-heading font-semibold px-6 py-3 rounded-lg bg-transparent;
+    @apply border-2 border-primary-foreground text-primary-foreground font-heading font-semibold px-6 py-3 rounded-sm bg-transparent;
     transition: all 300ms ease;
   }
 
@@ -178,7 +183,7 @@
 }
 
 /* Workspaces prioritize stable, dense controls rather than decorative card motion. */
-.workspace-compact .braf-card { border: 1px solid hsl(var(--border)); border-radius: .75rem; box-shadow: 0 1px 3px rgb(0 0 0 / .04); transition: none; }
+.workspace-compact .braf-card { border: 1px solid hsl(var(--border)); border-radius: var(--radius-card); box-shadow: 0 1px 3px rgb(0 0 0 / .04); transition: none; }
 .workspace-compact .braf-card:hover { transform: none; box-shadow: 0 1px 3px rgb(0 0 0 / .04); }
 .workspace-compact .btn-accent { padding: .55rem 1rem; min-height: 2.5rem; font-size: .875rem; }
 .workspace-compact .btn-accent:hover { transform: none; }
@@ -243,7 +248,7 @@ section[id], footer[id] { scroll-margin-top: 4.5rem; }
 html.braf-public-scroll { scrollbar-width: none; -ms-overflow-style: none; }
 html.braf-public-scroll::-webkit-scrollbar { display: none; }
 html.braf-public-scroll .public-motion,
-html.braf-public-scroll .brand-chrome { --radius: 10px; }
+
 html.braf-public-scroll .public-motion .container,
 html.braf-public-scroll .brand-chrome .container { width: 100%; max-width: 1280px; }
 .public-reading-shell { width: 100%; max-width: 800px; margin-inline: auto; padding-inline: 16px; }

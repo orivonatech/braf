@@ -67,9 +67,12 @@ export default {
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        lg: "var(--radius-card)",
+        md: "var(--radius-control)",
+        sm: "var(--radius-button)",
+        xl: "var(--radius-card)",
+        "2xl": "var(--radius-dialog)",
+        media: "var(--radius-media)",
       },
       keyframes: {
         "accordion-down": {
