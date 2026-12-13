@@ -35,6 +35,14 @@ describe('CD4511B virtual laboratory',()=>{
   expect(screen.getByRole('link',{name:'Open original MP4'})).toHaveAttribute('href','/images/Bibary.mp4');
   expect(screen.getByTestId('bcd-result')).toHaveTextContent('0101 = 5');
  });
+ it('keeps the worked examples synchronized with the compact circuit',()=>{
+  render(<BcdDecoderLab/>);
+  fireEvent.click(screen.getByRole('group',{name:'Try the worked examples'}).querySelectorAll('button')[1]);
+  expect(screen.getByTestId('bcd-result')).toHaveTextContent('0110 = 6');
+  expect(screen.getByTestId('bcd-explanation-result')).toHaveTextContent('0110 = 6');
+  fireEvent.click(screen.getByRole('button',{name:'Try binary 1010'}));
+  expect(screen.getByTestId('bcd-explanation-result')).toHaveTextContent('1010 = blank');
+ });
  it('plays, pauses and loops within valid decimal codes',()=>{
   vi.useFakeTimers();render(<BcdDecoderLab/>);
   fireEvent.click(screen.getByRole('button',{name:'Display digit 9'}));

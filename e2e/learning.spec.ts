@@ -95,8 +95,21 @@ test('BCD laboratory includes original video and responsive interactive circuit'
  expect((await response.body()).subarray(4,8).toString()).toBe('ftyp');
  const layout=page.getByTestId('bcd-lab-layout');
  expect(await layout.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=1024?2:1));
+ const circuit=page.getByTestId('bcd-compact-circuit'),explanation=page.getByTestId('bcd-explanation');
+ await expect(explanation).toBeVisible();
+ if(await page.evaluate(()=>window.innerWidth>=1024)){
+  expect(await circuit.evaluate(el=>getComputedStyle(el).position)).toBe('sticky');
+  const a=await circuit.boundingBox(),b=await explanation.boundingBox();
+  expect(a!.width).toBeLessThanOrEqual(381);
+  expect(b!.x).toBeGreaterThan(a!.x+a!.width-1);
+  expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);
+ }
+ await page.getByRole('group',{name:'Try the worked examples'}).getByRole('button',{name:'0110',exact:true}).click();
+ await expect(page.getByTestId('bcd-result')).toHaveText('0110 = 6');
+ await expect(page.getByTestId('bcd-explanation-result')).toHaveText('0110 = 6');
  await page.getByRole('button',{name:'Display digit 5'}).click();
  await expect(page.getByTestId('bcd-result')).toHaveText('0101 = 5');
+ await expect(page.getByTestId('bcd-explanation-result')).toHaveText('0101 = 5');
  await page.getByRole('button',{name:'Try binary 1010'}).click();
  await expect(page.getByTestId('bcd-result')).toHaveText('1010 = blank');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
