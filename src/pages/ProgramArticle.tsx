@@ -42,7 +42,7 @@ export default function ProgramArticle(){
   return <div className="min-h-screen flex flex-col bg-background">
     <PublicSeo title={item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'} description={item?((isStem?stemSummary(item):articleExcerpt(item.description??'',item.title))||item.title).slice(0,160):'BRAF program article'} path={programArticleLink(id??'')} noindex={!item||query.isError} image={item?.file_type==='video'?item.thumbnail_url??undefined:item?.file_url}/>
     <Navbar/>
-    <main className="public-motion public-page-entry flex-1 w-full public-inner-page pb-6 sm:pb-8">
+    <main id="main-content" tabIndex={-1} className="public-motion public-page-entry flex-1 w-full public-inner-page pb-6 sm:pb-8">
       <div className="public-reading-shell">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-3">
           <Link to={isStem?"/#projects":"/programs"} className="hover:underline">{isStem?"Projects":"Programs"}</Link>

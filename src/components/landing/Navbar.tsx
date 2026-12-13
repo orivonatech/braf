@@ -42,7 +42,7 @@ export default function Navbar() {
 
   return (
     <nav aria-label="Main navigation" className="fixed top-0 left-0 right-0 z-50 brand-chrome border-b border-white/15">
-      <a href="#main-content" onClick={event=>{const main=document.querySelector<HTMLElement>('main');if(!main)return;event.preventDefault();setOpen(false);main.tabIndex=-1;main.focus({preventScroll:true});main.scrollIntoView({block:'start',behavior:'auto'});}} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-3 focus:z-[60] focus:bg-[#111827] focus:text-white focus:px-4 focus:py-3 focus:rounded-md">Skip to main content</a>
+      <a href="#main-content" onClick={event=>{const main=document.getElementById('main-content')??document.querySelector<HTMLElement>('main');if(!main)return;event.preventDefault();setOpen(false);main.tabIndex=-1;main.focus({preventScroll:true});main.scrollIntoView({block:'start',behavior:'auto'});}} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-3 focus:z-[60] focus:bg-[#111827] focus:text-white focus:px-4 focus:py-3 focus:rounded-md">Skip to main content</a>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-2">
         <Link to="/" className="flex items-center gap-2">
           <img src={brafLogo} alt="BRAF Ltd" className="h-10 w-10 rounded-md bg-white p-0.5 object-contain" />

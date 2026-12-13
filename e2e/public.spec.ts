@@ -207,11 +207,14 @@ test('redundant promotional links are removed without losing main destinations',
 
 test('keyboard skip navigation, mobile menu dismissal and protected laboratory routes',async({page},info)=>{
  await page.goto('/programs');
+ // Wait for the lazy-loaded interactive route before sending a real keyboard event.
+ await expect(page.getByTestId('academic-program-grid')).toBeVisible();
  const skip=page.getByRole('link',{name:'Skip to main content'});
+ await expect(skip).toBeAttached();
  await page.keyboard.press('Tab');
  await expect(skip).toBeFocused();
  await page.keyboard.press('Enter');
- await expect(page.locator('main')).toBeFocused();
+ await expect(page.locator('main#main-content')).toBeFocused();
  if(info.project.name==='mobile'){
   const menu=page.getByRole('button',{name:'Open navigation'});
   await menu.click();

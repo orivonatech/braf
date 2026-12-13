@@ -14,7 +14,7 @@ export default function LegalInformation({ kind }: { kind: 'privacy' | 'terms' }
   function toggleTracking(){try{if(optOut)localStorage.removeItem(visitorOptOutKey);else{localStorage.setItem(visitorOptOutKey,'1');localStorage.removeItem(visitorStorageKey);}setOptOut(!optOut);}catch{/* Storage unavailable. */}}
   return <div className="min-h-screen flex flex-col bg-background">
     <Navbar/>
-    <main className="public-motion public-page-entry flex-1 public-inner-page bg-background">
+    <main id="main-content" tabIndex={-1} className="public-motion public-page-entry flex-1 public-inner-page bg-background">
       <article className="public-reading-shell pb-6 sm:pb-8 space-y-4 text-foreground">
         <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={16}/>Back to home</Link>
         <h1 className="font-heading text-2xl sm:text-3xl font-bold">{privacy?'Privacy Policy':'Terms of Service'}</h1>

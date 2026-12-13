@@ -26,7 +26,7 @@ const Index = () => {
   return (
   <>
     <PublicSeo {...homeSeo}/><Navbar />
-    <main id="main-content" className="public-motion public-home">
+    <main id="main-content" tabIndex={-1} className="public-motion public-home">
       <HeroSection />
       <PublicReveal><ProgramsSection /></PublicReveal>
       <ImpactSection/>
