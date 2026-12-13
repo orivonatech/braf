@@ -361,3 +361,11 @@ html.braf-public-scroll .brand-chrome .container { width: 100%; max-width: 1280p
   .academic-slow-display .braf-open-directory > article,
   .academic-slow-display .academic-detail-reveal { animation: none; }
 }
+
+/* Academic editorial directory: open columns, aligned actions and accessible motion. */
+.academic-editorial-grid .academic-program-link { text-decoration: none; }
+.academic-enrollment-band { border-radius: var(--radius-card); padding: 16px; background: linear-gradient(110deg,hsl(var(--accent)/.10),hsl(var(--card)) 85%); }
+@media (prefers-reduced-motion: no-preference) {
+ .academic-program-link [data-program-icon] { transition: transform 180ms ease; }
+ .academic-program-link:hover [data-program-icon] { transform: translateY(-3px); }
+}
