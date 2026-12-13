@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {mockLearningBackend,signIn,moduleId,certificateId} from './fixtures/learningBackend';
+import {mockLearningBackend,signIn,moduleId,certificateId,draftModuleId} from './fixtures/learningBackend';
 test('registration without a session routes to sign-in (simulated service)',async({page})=>{
  const state=await mockLearningBackend(page,{profile:'pending',enrollment:null});
  await page.goto('/register?enroll=digital-skills');
@@ -193,4 +193,30 @@ test('registration validation identifies invalid fields without sending signup',
  await expect(name).toHaveAttribute('aria-invalid','true');
  await expect(name).toHaveAccessibleDescription('Full name is required');
  expect(state.signup).toBeNull();
+});
+
+test('administrator can preview draft web lessons and quizzes without writes',async({page})=>{
+ const state=await mockLearningBackend(page,{admin:true});
+ await signIn(page);
+ await page.goto('/learn/'+draftModuleId+'?preview=draft');
+ await expect(page.getByText('Administrator · Draft preview')).toBeVisible();
+ await expect(page.getByText('Distinguish the Internet from the Web.',{exact:true})).toBeVisible();
+ await expect(page.getByRole('region',{name:'Web request'})).toBeVisible();
+ await page.getByRole('region',{name:'Web request'}).getByRole('button',{name:'Next',exact:true}).click();
+ await expect(page.getByRole('button',{name:/Server processes request/})).toHaveAttribute('aria-pressed','true');
+ await expect(page).toHaveURL(/preview=draft/);
+ await page.goto('/learn/'+draftModuleId+'?preview=draft&activity=quiz');
+ await page.getByRole('button',{name:'Start practice quiz'}).click();
+ await expect(page.getByText('Which component requests a web document?')).toBeVisible();
+ await page.goto('/learn/'+draftModuleId+'?preview=draft&activity=assignment');
+ await expect(page.getByRole('link',{name:'Manage module'})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Submit assignment'})).toHaveCount(0);
+ expect(state.writes).toEqual([]);
+});
+test('ordinary learner cannot read an administrator draft preview',async({page})=>{
+ const state=await mockLearningBackend(page);
+ await signIn(page);
+ await page.goto('/learn/'+draftModuleId+'?preview=draft');
+ await expect(page.getByRole('alert')).toHaveText('Draft preview unavailable.');
+ expect(state.privateReads).toEqual([]);
 });

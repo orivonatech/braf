@@ -1,6 +1,7 @@
 import {managedQuizActivity,canonicalQuizActivity} from '@/lib/managedQuiz';
 import WebCourseDemo from '@/components/learning/WebCourseDemo';
 import {findWebCourseDemo} from '@/lib/webCourseDemos';
+import {useAuth} from '@/hooks/useAuth';
 import {useAdmin} from '@/hooks/useAdmin';
 import CourseAnimation,{findCourseDemo} from '@/components/learning/CourseAnimation';
 import '@/components/learning/learning-layout.css';
@@ -94,14 +95,14 @@ function Reader({module,account,admin,draft=false}:{module:TrainingModule;accoun
  const reviewStore=admin?undefined:{completed,complete:record.complete};
  const completion=studyCompletion(keys.filter((_,i)=>trackable(steps[i])),completed);
  const isComplete=completed.has(key);
- useEffect(()=>{if(ready&&step){if(requested!==String(index+1)||activity!==activeActivity)setParams(activeActivity?{topic:String(index+1),activity:activeActivity}:{topic:String(index+1)},{replace:true});if(!admin&&lastSaved.current!==key){lastSaved.current=key;saveCursor(account,module.id,String(index+1));void record.writePosition(key);}}},[ready,key,requested,activity,activeActivity,account,module.id,admin,index,setParams]);
+ useEffect(()=>{if(ready&&step){if(requested!==String(index+1)||activity!==activeActivity)setParams({...draft?{preview:'draft'}:{},topic:String(index+1),...activeActivity?{activity:activeActivity}:{}},{replace:true});if(!admin&&lastSaved.current!==key){lastSaved.current=key;saveCursor(account,module.id,String(index+1));void record.writePosition(key);}}},[ready,key,requested,activity,activeActivity,account,module.id,admin,draft,index,setParams]);
  useEffect(()=>{if(ready&&step){setExpanded(step.lesson||null);window.scrollTo(0,0);}},[ready,step?.id]);
  useEffect(()=>{if(!ready||!toolbar.current)return;const element=toolbar.current;const observer=new ResizeObserver(()=>setToolbarHeight(element.getBoundingClientRect().height));observer.observe(element);return()=>observer.disconnect();},[ready]);
  useEffect(()=>{if(notesOpen)notesPanel.current?.scrollIntoView({block:'nearest'});},[notesOpen]);
- function go(n:number){const target=steps[n];if(!target)return;setParams(isActivity(target)?{topic:String(n+1),activity:target.id}:{topic:String(n+1)});setMenu(false);}
+ function go(n:number){const target=steps[n];if(!target)return;setParams({...draft?{preview:'draft'}:{},topic:String(n+1),...isActivity(target)?{activity:target.id}:{}});setMenu(false);}
  async function mark(){if(admin||!step||!trackable(step)||markLock.current)return;markLock.current=true;setMarking(true);try{if(!await record.complete(key)){toast.error('Unable to save completion. Please try again.');return;}if(nextIndex!==undefined)go(nextIndex);}catch{toast.error('Unable to save completion.');}finally{markLock.current=false;setMarking(false);}}
  if(!ready)return <main className="p-6">{lessons.isError||quiz.isError||record.position.isError||record.progress.isError?<p role="alert">Unable to load learning materials or progress. <button className="underline" onClick={()=>{lessons.refetch();quiz.refetch();if(!admin){record.position.refetch();record.progress.refetch();}}}>Retry</button></p>:<p role="status">Loading topics…</p>}</main>;
- const nextModule=modules.data?.[(modules.data?.findIndex(m=>m.id===module.id)??-1)+1];
+ const nextModule=draft?undefined:modules.data?.[(modules.data?.findIndex(m=>m.id===module.id)??-1)+1];
  return <div data-testid="learning-workspace" data-subject={learningSubject(module.title)} style={{paddingBottom:toolbarHeight+10}} className={"braf-learning "+(focus?"lg:grid lg:grid-cols-[52px_minmax(0,1fr)] ":"lg:grid lg:grid-cols-[248px_minmax(0,1fr)] ")+"w-full min-h-[calc(100dvh-56px)]"}>
  <div className="lg:hidden border-b bg-card px-3 py-1.5"><button type="button" aria-expanded={menu} className="flex w-full items-center justify-between font-semibold min-h-10" onClick={()=>{setFocus(false);setMenu(!menu);}}><span className="flex items-center gap-2"><List size={18}/>Course contents</span><ChevronDown size={16}/></button></div>
  <aside className={(menu&&!focus?'block':'hidden')+' learning-sidebar lg:block bg-card border-r border-border lg:sticky lg:top-14 self-start overflow-y-auto overscroll-contain'} style={{maxHeight:'max(160px, calc(100dvh - 56px - '+toolbarHeight+'px))'}}>
@@ -139,12 +140,13 @@ function PrivatePlayer({id,category,account,admin}:{id:string;category:string;ac
 export default function StudyPlayer(){
  const {id}=useParams(),valid=isProgramArticleId(id);
  const [search]=useSearchParams();const wantsDraft=search.get('preview')==='draft';
+ const {user:previewUser,loading:previewAuthLoading}=useAuth();
  const {isAdmin,loading:adminLoading}=useAdmin();
- const draft=wantsDraft&&isAdmin&&!adminLoading;
- const draftQuery=useQuery({queryKey:[...modulesKey,'admin-draft-preview',id,isAdmin],enabled:valid&&draft,queryFn:async()=>{const {data,error}=await supabase.from('training_modules').select('*').eq('id',id!).eq('category','Website Development').eq('status','draft').maybeSingle();if(error)throw error;return data;},retry:false,staleTime:0,gcTime:0});
+ const draft=wantsDraft&&isAdmin&&!adminLoading&&!previewAuthLoading&&!!previewUser;
+ const draftQuery=useQuery({queryKey:[...modulesKey,'admin-draft-preview',previewUser?.id,id],enabled:valid&&draft,queryFn:async()=>{const {data,error}=await supabase.from('training_modules').select('*').eq('id',id!).eq('category','Website Development').eq('status','draft').maybeSingle();if(error)throw error;return data;},retry:false,staleTime:0,gcTime:0});
  const q=useQuery({queryKey:[...modulesKey,'public-detail',id],enabled:valid&&!wantsDraft,queryFn:async()=>{const {data,error}=await supabase.from('training_module_catalog').select('*').eq('id',id!).maybeSingle();if(error)throw error;return data;},retry:false,staleTime:0});
  const module=q.data,access=useLearningAccess(module?.category??'Digital Skills');
- if(wantsDraft){return <div className="min-h-screen bg-background"><Helmet><title>BRAF draft preview</title><meta name="robots" content="noindex,nofollow"/></Helmet><header className="brand-chrome min-h-14 flex items-center justify-between gap-2 px-4"><Link className="text-white text-sm" to="/admin?section=modules">Exit preview</Link><span className="text-white text-sm font-semibold">Administrator · Draft preview</span></header>{adminLoading?<p role="status" className="p-5">Checking access…</p>:!draft||!valid?<p role="alert" className="p-5">Draft preview unavailable.</p>:draftQuery.isLoading?<p role="status" className="p-5">Loading draft…</p>:draftQuery.isError||!draftQuery.data||!access.user?<p role="alert" className="p-5">Draft preview unavailable.</p>:<Reader key={access.user.id+':'+id+':draft'} module={draftQuery.data} account={access.user.id} admin draft/>}</div>;}
+ if(wantsDraft){return <div className="min-h-screen bg-background"><Helmet><title>BRAF draft preview</title><meta name="robots" content="noindex,nofollow"/></Helmet><header className="brand-chrome min-h-14 flex items-center justify-between gap-2 px-4"><Link className="text-white text-sm" to="/admin?section=modules">Exit preview</Link><span className="text-white text-sm font-semibold">Administrator · Draft preview</span></header>{(adminLoading||previewAuthLoading)?<p role="status" className="p-5">Checking access…</p>:!draft||!valid?<p role="alert" className="p-5">Draft preview unavailable.</p>:draftQuery.isLoading?<p role="status" className="p-5">Loading draft…</p>:draftQuery.isError||!draftQuery.data||!access.user?<p role="alert" className="p-5">Draft preview unavailable.</p>:<Reader key={access.user.id+':'+id+':draft'} module={draftQuery.data} account={access.user.id} admin draft/>}</div>;}
  const category=resolveProgramCategory(module?.category??null);
  if(isTalentCategory(category))return <Navigate replace to={programLink(category)}/>;
  const exit=access.allowed?(access.isAdmin?'/dashboard?tab=platform&section=modules':'/dashboard?tab=learning'):module?modulePath(module.id):'/programs';
