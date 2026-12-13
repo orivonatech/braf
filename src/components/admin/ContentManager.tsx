@@ -237,7 +237,8 @@ export default function ContentManager() {
             </div>
           </div>
 
-          <ArticleEditor value={description} onChange={setDescription} title={title} images={savedImages}/>
+          <ArticleEditor value={description} onChange={setDescription} title={title} images={savedImages} community={category===ACHIEVEMENTS_CATEGORY||category===HOLIDAY_CAMP_CATEGORY}/>
+          {(category===ACHIEVEMENTS_CATEGORY||category===HOLIDAY_CAMP_CATEGORY)&&<p className="text-xs text-muted-foreground italic">Community articles display in full with automatic typography and a photo gallery. Use Heading for section titles and upload the main photograph and additional images below.</p>}
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
