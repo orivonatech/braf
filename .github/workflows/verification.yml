@@ -22,6 +22,8 @@ jobs:
       - run: bun run build
       - name: Verify independent production build and public API
         run: node scripts/build-independent.mjs
+      - name: Verify production asset budgets
+        run: node scripts/check-build-budget.mjs
       - name: TypeScript verification
         run: bunx tsc --noEmit -p tsconfig.app.json
       - name: ESLint verification

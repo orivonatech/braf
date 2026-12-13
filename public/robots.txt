@@ -7,5 +7,7 @@ Disallow: /reset-password
 Disallow: /admin
 Disallow: /learn/
 Disallow: /learning/
+Disallow: /labs
+Disallow: /enroll
 
 Sitemap: https://braf.vercel.app/sitemap.xml

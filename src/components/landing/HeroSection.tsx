@@ -36,11 +36,14 @@ export default function HeroSection(){
   const timer=window.setTimeout(()=>setSlideFrame(frame=>({active:nextSlide(frame.active,1,slides.length),previous:frame.active})),interval);
   return()=>window.clearTimeout(timer);
  },[active,playing,contentFocused,visible,slides.length]);
+ const nextImage=slides[nextSlide(active,1,slides.length)].image;
  useEffect(()=>{
-  if(!playing)return;
+  if(!playing||!visible||contentFocused)return;
+  const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+  if(connection?.saveData||/^(slow-2g|2g)$/.test(connection?.effectiveType??''))return;
   const image=new Image();
-  image.src=slides[nextSlide(active,1,slides.length)].image;
- },[active,playing]);
+  image.src=nextImage;
+ },[nextImage,playing,visible,contentFocused]);
  return <section id="home" aria-label="BRAF highlights" aria-roledescription="carousel" className="relative overflow-hidden bg-slate-900 text-white scroll-mt-16">
   <div className="absolute inset-0" aria-hidden="true">
    {(previous===null?[active]:[previous,active]).map(index=>{

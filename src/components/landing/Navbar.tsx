@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { useAdmin } from '@/hooks/useAdmin';
@@ -19,6 +19,13 @@ const navLinks = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const toggle=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!open)return;
+    const close=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);toggle.current?.focus();}};
+    document.addEventListener('keydown',close);
+    return()=>document.removeEventListener('keydown',close);
+  },[open]);
   const navigate=useNavigate();
   const location=useLocation();
   const {user,loading}=useAuth();
@@ -30,11 +37,12 @@ export default function Navbar() {
     setOpen(false);
     if(href.startsWith('/')){navigate(href);return;}
     if(location.pathname!=='/' || location.hash!==href){navigate('/'+href);return;}
-    document.getElementById(href.slice(1))?.scrollIntoView({behavior:'smooth'});
+    document.getElementById(href.slice(1))?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 brand-chrome border-b border-white/15">
+    <nav aria-label="Main navigation" className="fixed top-0 left-0 right-0 z-50 brand-chrome border-b border-white/15">
+      <a href="#main-content" onClick={event=>{const main=document.querySelector<HTMLElement>('main');if(!main)return;event.preventDefault();setOpen(false);main.tabIndex=-1;main.focus({preventScroll:true});main.scrollIntoView({block:'start',behavior:'auto'});}} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-3 focus:z-[60] focus:bg-[#111827] focus:text-white focus:px-4 focus:py-3 focus:rounded-md">Skip to main content</a>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-2">
         <Link to="/" className="flex items-center gap-2">
           <img src={brafLogo} alt="BRAF Ltd" className="h-10 w-10 rounded-md bg-white p-0.5 object-contain" />
@@ -51,7 +59,7 @@ export default function Navbar() {
           <Link to={accountPath} className="text-sm font-semibold text-accent-foreground bg-accent hover:opacity-90 rounded-md px-3 py-2 whitespace-nowrap">{accountLabel}</Link>
         </div>
 
-        <button type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-white" onClick={() => setOpen(!open)}>
+        <button ref={toggle} type="button" aria-label={open ? "Close navigation" : "Open navigation"} aria-expanded={open} aria-controls="mobile-main-navigation" className="lg:hidden inline-flex items-center justify-center h-11 w-11 text-white" onClick={() => setOpen(!open)}>
           {open ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
@@ -62,7 +70,7 @@ export default function Navbar() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            className="lg:hidden overflow-hidden brand-chrome border-t border-white/15"
+            id="mobile-main-navigation" className="lg:hidden overflow-y-auto max-h-[calc(100dvh-60px)] overscroll-contain brand-chrome border-t border-white/15"
           >
             <div className="container mx-auto flex flex-col gap-2 px-4 sm:px-6 lg:px-8 py-3">
               {navLinks.map(l => (

@@ -204,3 +204,24 @@ test('redundant promotional links are removed without losing main destinations',
  await page.goto('/resources');
  await expect(page.locator('main').getByRole('link',{name:'Explore Digital Skills training',exact:true})).toHaveCount(0);
 });
+
+test('keyboard skip navigation, mobile menu dismissal and protected laboratory routes',async({page},info)=>{
+ await page.goto('/programs');
+ const skip=page.getByRole('link',{name:'Skip to main content'});
+ await page.keyboard.press('Tab');
+ await expect(skip).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(page.locator('main')).toBeFocused();
+ if(info.project.name==='mobile'){
+  const menu=page.getByRole('button',{name:'Open navigation'});
+  await menu.click();
+  await expect(page.getByRole('button',{name:'Close navigation'})).toHaveAttribute('aria-expanded','true');
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveAttribute('aria-expanded','false');
+  await expect(menu).toBeFocused();
+ }
+ for(const route of ['/labs','/labs/bcd-decoder','/labs/logic-gates/assessment']){
+  await page.goto(route);
+  await expect(page).toHaveURL(/\/login$/);
+ }
+});

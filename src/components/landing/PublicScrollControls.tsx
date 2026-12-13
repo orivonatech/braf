@@ -3,7 +3,7 @@ import {useLocation} from 'react-router-dom';
 import {ArrowUp} from 'lucide-react';
 
 export function usesPublicScrollControls(path:string){
- return path==='/'||path==='/talents'||path==='/resources'||/^\/resources\/[^/]+\/?$/.test(path)||path==='/programs'||/^\/programs\/(articles|modules)\/[^/]+\/?$/.test(path)||path==='/enroll/digital-skills'||path==='/privacy'||path==='/terms';
+ return path==='/'||path==='/talents'||path==='/resources'||/^\/resources\/[^/]+\/?$/.test(path)||path==='/programs'||/^\/programs\/(?:[^/]+|(?:articles|modules)\/[^/]+)\/?$/.test(path)||path==='/enroll/digital-skills'||path==='/privacy'||path==='/terms';
 }
 export default function PublicScrollControls(){
  const {pathname}=useLocation();
