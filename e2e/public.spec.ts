@@ -154,3 +154,14 @@ test('free lessons share a compact responsive side-by-side reading and practice 
   else{expect(toolsBox!.y).toBeGreaterThanOrEqual(b!.y+b!.height);}
  }
 });
+
+test('STEM projects use one accessible laboratory directory entry',async({page})=>{
+ await page.goto('/#stem-projects');
+ const entry=page.getByTestId('virtual-laboratories-entry');
+ await expect(entry).toBeVisible();
+ await expect(entry).toHaveAttribute('href','/labs');
+ await expect(page.locator('#stem-projects a[href="/labs"]')).toHaveCount(1);
+ await expect(page.locator('#stem-projects a[href="/labs/bcd-decoder"]')).toHaveCount(0);
+ await expect(entry.locator('a,button')).toHaveCount(0);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
