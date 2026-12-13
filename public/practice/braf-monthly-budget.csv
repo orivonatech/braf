@@ -1,0 +1,9 @@
+Category,Amount (RWF)
+Transport,10000
+Food,30000
+Airtime,5000
+Savings,15000
+Total,=SUM(B2:B5)
+,
+Planned income,80000
+Remaining funds,=B8-B6

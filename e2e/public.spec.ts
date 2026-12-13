@@ -83,6 +83,13 @@ test('program search pages and free learning resources have distinct canonical U
  await page.getByRole('link',{name:/Create a simple monthly budget in Excel/}).click();
  await expect(page.getByRole('heading',{name:'Create a simple monthly budget in Excel',level:1})).toBeVisible();
  await expect(page.getByText(/The result should be 60000/)).toBeVisible();
+ await page.getByLabel('Transport amount (RWF)').fill('12000');
+ await expect(page.getByTestId('budget-total')).toHaveText('62,000');
+ await expect(page.getByTestId('budget-remaining')).toHaveText('18,000');
+ await page.getByRole('button',{name:'Reset exercise'}).click();
+ await expect(page.getByTestId('budget-total')).toHaveText('60,000');
+ await expect(page.getByRole('link',{name:'Download CSV'})).toHaveAttribute('href','/practice/braf-monthly-budget.csv');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await expect(page.getByRole('navigation',{name:'Share this page'}).getByRole('link',{name:'WhatsApp'})).toBeVisible();
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/resources/excel-budget');
 });
@@ -106,4 +113,17 @@ test('all talents are on one public page, with legacy links and no enrollment',a
  await expect(page.getByRole('link',{name:/enroll now|start assessment/i})).toHaveCount(0);
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/talents');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
+
+test('Word and research resources have interactive exercises and practice files',async({page,request})=>{
+ await page.goto('/resources/word-professional-letter');
+ await page.getByLabel('Letter subject').fill('Training schedule');
+ await expect(page.getByRole('article',{name:'Letter preview'})).toContainText('Subject: Training schedule');
+ await expect(page.getByRole('link',{name:'Download RTF'})).toHaveAttribute('href','/practice/braf-professional-letter.rtf');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.goto('/resources/safe-internet-research');
+ await page.getByRole('radio',{name:/Source A/}).check();
+ await expect(page.getByRole('status')).toContainText('better supported');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ for(const [file,marker] of [['braf-monthly-budget.csv','=SUM(B2:B5)'],['braf-professional-letter.rtf','rtf1'],['braf-source-comparison.csv','Publication date']]){const response=await request.get('/practice/'+file);expect(response.ok()).toBe(true);expect(await response.text()).toContain(marker);}
 });
