@@ -10,7 +10,7 @@ export function clipboardArticleText(html:string,plain:string,force=false):strin
   const el=node as HTMLElement,tag=el.tagName.toLowerCase();
   if(['script','style','iframe','object','svg','img'].includes(tag))return '';
   const text=Array.from(el.childNodes).map(render).join('');
-  const image=el.dataset.articleImage;if(image&&/^https?:\/\/[^\s)]+$/.test(image))return '\n\n!['+text.replace(/[\[\]]/g,'')+']('+image+')\n\n';
+  const image=el.dataset.articleImage;if(image&&/^https?:\/\/[^\s)]+$/.test(image))return '\n\n!['+text.replace(/[[\]]/g,'')+']('+image+')\n\n';
   if(tag==='a'){const href=el.getAttribute('href')??'';return /^https?:\/\/[^\s)]+$/.test(href)?'['+text+']('+href+')':text;}
   if(tag==='br')return '\n';
   if(/^h[1-6]$/.test(tag))return '\n\n'+(tag==='h1'||tag==='h2'?'## ':'### ')+text.trim()+'\n\n';
