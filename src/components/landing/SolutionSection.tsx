@@ -1,5 +1,4 @@
 import {Search,ClipboardCheck,UserPlus,BookOpen,Award} from 'lucide-react';
-import {Link} from 'react-router-dom';
 const steps=[
  {icon:Search,title:'Explore your interests',desc:'Discover academic programs and talents. Compare your interests, learning goals and practical projects.'},
  {icon:ClipboardCheck,title:'Assess your starting point',desc:'Use the free Talent Index Score to reflect on your abilities and identify areas for development.'},
@@ -18,7 +17,7 @@ export default function SolutionSection(){
      <div className="min-w-0 space-y-1"><span className="block text-xs font-semibold text-amber-700 dark:text-amber-300 tabular-nums">STEP 0{i+1}</span><h3 className="font-heading font-semibold text-sm leading-snug">{step.title}</h3><p className="text-sm text-muted-foreground leading-relaxed text-left lg:text-center hyphens-none break-words">{step.desc}</p></div>
     </li>)}
    </ol>
-   <div className="border-t border-border pt-3 flex flex-wrap items-center justify-between gap-3"><p className="text-xs leading-relaxed text-muted-foreground flex-1 min-w-[min(100%,260px)]">Online enrollment is currently available for Digital Skills. Talents require no enrollment. The self-assessment is not a verified qualification, and training does not guarantee employment.</p><Link to="/programs/digital-skills" className="inline-flex min-h-11 items-center text-sm text-primary font-semibold hover:underline">Explore available Digital Skills training</Link></div>
+   <div className="border-t border-border pt-3"><p className="text-xs leading-relaxed text-muted-foreground">Online enrollment is currently available for Digital Skills. Talents require no enrollment. The self-assessment is not a verified qualification, and training does not guarantee employment.</p></div>
   </div>
  </section>;
 }

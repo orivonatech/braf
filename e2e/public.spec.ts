@@ -178,6 +178,6 @@ test('homepage process timeline is card-free and responsive',async({page})=>{
   expect(await item.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');
   expect(await item.locator('p').evaluate(el=>getComputedStyle(el).textAlign)).not.toBe('justify');
  }
- await expect(page.getByRole('link',{name:'Explore available Digital Skills training',exact:true})).toHaveAttribute('href','/programs/digital-skills');
+ await expect(page.locator('#solution').getByRole('link',{name:'Explore available Digital Skills training',exact:true})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
