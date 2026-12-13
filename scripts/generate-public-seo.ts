@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync,readdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {homeSeo,directorySeo,talentsSeo,programPages} from '../src/lib/publicSeo';
 import {TALENT_CATEGORIES,programLink,programSlugs} from '../src/lib/programLinks';
@@ -7,6 +7,7 @@ import {configuredSiteOrigin,temporarySiteOrigin} from '../src/lib/siteOrigin';
 const siteOrigin=configuredSiteOrigin(process.env.VITE_SITE_ORIGIN);
 import {guides} from '../src/lib/freeResources';
 const esc=(s:string)=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const manifest=JSON.parse(readFileSync('dist/.vite/manifest.json','utf8')) as Record<string,{file:string;imports?:string[]}>;
 const original=readFileSync('dist/index.html','utf8').replaceAll(temporarySiteOrigin,siteOrigin);
 // Dynamic public articles and private routes need a neutral shell, not the homepage canonical.
 writeFileSync('dist/app-shell.html',original);
@@ -29,14 +30,20 @@ for(const p of pages){
  for(const key of ['og:title','twitter:title'])html=setMeta(html,key,p.title);
  html=setMeta(html,'og:url',siteOrigin+p.path);
  html=html.replace('</head>','<link data-rh="true" rel="canonical" href="'+esc(siteOrigin+p.path)+'"></head>');
- const logo=readdirSync('dist/assets').find(f=>f.startsWith('braf-logo.png-')&&f.endsWith('.webp'));
- const hero=readdirSync('dist/assets').find(f=>f.startsWith('hero-bg.jpg-')&&f.endsWith('.webp'));
- const brand='<a href="/" style="display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:700;font-size:20px">'+(logo?'<img alt="" width="40" height="40" src="/assets/'+esc(logo)+'" style="background:white;border-radius:6px;object-fit:contain">':'')+'BRAF Ltd</a>';
- const nav='<header style="background:#102440;color:white"><nav aria-label="Main navigation" style="max-width:1200px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 16px">'+brand+'<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="/programs" style="color:white">Academic</a><a href="/talents" style="color:white">Talents</a><a href="/resources" style="color:white">Resources</a><a href="/login" style="background:#f5b944;color:#102440;padding:8px 12px;border-radius:5px;font-weight:600">Sign In</a></div></nav></header>';
- const home=p.path==='/';
- const first=home?'<section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:center;background:#f4f5f7"><div style="padding:clamp(24px,4vw,54px)"><p style="font-size:12px;font-weight:700;color:#92520c;text-transform:uppercase">Youth talent development · Rwanda</p><h1 style="font-size:clamp(28px,4vw,46px);font-weight:700;line-height:1.15;margin:12px 0">Discover and Develop Youth Talent Early</h1><p style="line-height:1.65;margin-bottom:20px">BRAF Ltd identifies, measures, and transforms raw potential into real-world skills and income opportunities.</p><a href="/programs" style="display:inline-block;background:#f5b944;color:#102440;padding:12px 16px;font-weight:650;border-radius:7px">Explore Academic Programs</a></div>'+(hero?'<img alt="BRAF learning activities" fetchpriority="high" width="640" height="400" src="/assets/'+esc(hero)+'" style="width:100%;height:auto;object-fit:cover">':'')+'</section>':'<h1 style="font-size:clamp(22px,3vw,30px);font-weight:700;margin:8px 0 16px">'+esc(p.title.split(' | ')[0])+'</h1>';
- const body='<div data-public-first-paint style="min-height:100vh;background:white;color:#102440;font-family:system-ui,sans-serif">'+nav+'<main id="main-content" style="max-width:1200px;margin:auto;padding:'+(home?'0':'16px')+'">'+first+'<div style="padding:16px;line-height:1.7" class="public-first-paint-content">'+p.body+'</div></main></div>';
- html=html.replace('<div id="root"></div>','<div id="root">'+body+'</div>');
+ // Never place an alternate design in the application root. The real React
+ // route is the only visible design in a JavaScript-enabled browser.
+ const fallback='<noscript><main><h1>'+esc(p.title.split(' | ')[0])+'</h1>'+p.body+'<p>Enable JavaScript to use BRAF’s interactive features.</p></main></noscript>';
+ html=html.replace('</body>',fallback+'</body>');
+ const route=p.path.startsWith('/programs')?'src/pages/Programs.tsx':p.path.startsWith('/talents')?'src/pages/Talents.tsx':p.path.startsWith('/resources')?'src/pages/Resources.tsx':null;
+ if(route){
+  const visited=new Set<string>(),assets=new Set<string>();
+  function collect(key:string){if(visited.has(key))return;visited.add(key);const chunk=manifest[key];if(!chunk)return;if(chunk.file.endsWith('.js'))assets.add(chunk.file);for(const imported of chunk.imports??[])collect(imported);}
+  if(!manifest[route])throw Error('Missing public route chunk '+route);
+  collect(route);
+  const preloads=[...assets].filter(file=>!html.includes('href="/'+file+'"')).map(file=>'<link rel="modulepreload" crossorigin href="/'+esc(file)+'">').join('');
+  html=html.replace('</head>',preloads+'</head>');
+ }
+ if(!html.includes('<div id="root"></div>')||html.includes('data-public-first-paint'))throw Error('Unexpected visible placeholder for '+p.path);
  const file=p.path==='/'?'dist/index.html':join('dist',p.path.slice(1)+'.html');
  mkdirSync(dirname(file),{recursive:true});writeFileSync(file,html);
  if(!html.includes('href="'+siteOrigin+p.path+'"'))throw Error('Missing canonical '+p.path);

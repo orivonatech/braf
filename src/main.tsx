@@ -7,8 +7,7 @@ import "./index.css";
 const root=document.getElementById("root")!;
 function start(){createRoot(root).render(<HelmetProvider><App/></HelmetProvider>);}
 installPublicLinkPrefetch();
-// Retain the server-delivered public HTML while the matching page bundle downloads.
-// Private routes have no public snapshot and retain their secure authorization flow.
-const publicSnapshot=root.querySelector('[data-public-first-paint]');
-const route=publicSnapshot?preloadPublicRoute(window.location.pathname):undefined;
+// Preload the actual destination on direct visits before mounting. No alternative
+// page is inserted or briefly shown while the public bundle is being prepared.
+const route=preloadPublicRoute(window.location.pathname);
 if(route)void route.then(start,start);else start();

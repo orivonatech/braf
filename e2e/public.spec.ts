@@ -376,3 +376,25 @@ test('academic programs reveal gently without a page loading animation and respe
  await expect(page.locator('#home h1')).toBeVisible();
  await expect(page.locator('.academic-slow-display')).toHaveCount(0);
 });
+
+test('refresh never displays a simplified alternate website while scripts download',async({page})=>{
+ const entry='**/assets/index-*.js';
+ const block=async(route:import('@playwright/test').Route)=>route.abort();
+ await page.route(entry,block);
+ for(const path of ['/','/programs','/programs/website-development','/resources']){
+  const response=await page.goto(path,{waitUntil:'domcontentloaded'});
+  expect(response?.status()).toBe(200);
+  const html=await response!.text();
+  expect(html).not.toContain('data-public-first-paint');
+  expect(html).toContain('<div id="root"></div>');
+  expect(await page.locator('#root').evaluate(el=>el.childElementCount)).toBe(0);
+ }
+ await page.unroute(entry,block);
+ await page.goto('/programs');
+ const grid=page.getByTestId('academic-program-grid');
+ await expect(grid.locator(':scope > article')).toHaveCount(8);
+ await page.reload();
+ await expect(grid.locator(':scope > article')).toHaveCount(8);
+ await expect(page.locator('[data-public-first-paint]')).toHaveCount(0);
+ await expect(page.getByRole('heading',{name:'Academic Programs',level:1})).toBeVisible();
+});
