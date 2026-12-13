@@ -6,11 +6,11 @@ vi.mock('@/hooks/useSiteSettings',()=>({defaultSiteSettings:{hero_title:'BRAF in
 afterEach(()=>{cleanup();vi.useRealTimers();});
 describe('homepage highlights',()=>{
  it('wraps in both directions',()=>{expect(nextSlide(0,-1,4)).toBe(3);expect(nextSlide(3,1,4)).toBe(0);});
- it('keeps the saved introduction and provides manual controls',()=>{
+ it('keeps the saved introduction without the progress strip or boxed controls',()=>{
   render(<MemoryRouter><HeroSection/></MemoryRouter>);
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
-  expect(screen.getByRole('button',{name:'Next slide'})).toBeInTheDocument();
-  expect(screen.getByRole('button',{name:'Previous slide'})).toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'Next slide'})).not.toBeInTheDocument();
+  expect(screen.queryByRole('button',{name:'Previous slide'})).not.toBeInTheDocument();
   expect(screen.getByRole('button',{name:'Pause slideshow'})).toBeInTheDocument();
  });
  it('reserves all slide text sizes without exposing inactive links or headings',()=>{
@@ -48,16 +48,16 @@ describe('homepage highlights',()=>{
   act(()=>vi.advanceTimersByTime(10000));
   expect(screen.getByRole('heading',{name:'BRAF introduction'})).toBeInTheDocument();
  });
- it('selects topics manually and retains the correct project destination',()=>{
-  render(<MemoryRouter><HeroSection/></MemoryRouter>);
-  fireEvent.click(screen.getByRole('button',{name:'Innovate'}));
+ it('retains the correct project destination during automatic rotation',()=>{
+  vi.useFakeTimers();
+  const {container}=render(<MemoryRouter><HeroSection/></MemoryRouter>);
+  expect(container.querySelector('.editorial-controls')).toBeNull();
+  expect(container.querySelector('.editorial-number')).toBeNull();
+  expect(container.querySelector('.editorial-progress')).toBeNull();
+  act(()=>vi.advanceTimersByTime(7000));
+  act(()=>vi.advanceTimersByTime(7000));
   expect(screen.getByRole('heading',{name:'Turn ideas into practical projects'})).toBeInTheDocument();
   expect(screen.getByRole('link',{name:'Explore Projects'})).toHaveAttribute('href','/#projects');
-  expect(screen.getByRole('button',{name:'Innovate'})).toHaveAttribute('aria-pressed','true');
-  fireEvent.click(screen.getByRole('button',{name:'Next slide'}));
-  expect(screen.getByRole('heading',{name:'Find your next step'})).toBeInTheDocument();
-  fireEvent.click(screen.getByRole('button',{name:'Previous slide'}));
-  expect(screen.getByRole('heading',{name:'Turn ideas into practical projects'})).toBeInTheDocument();
  });
  it('pauses while a slide link has focus and resumes after blur',()=>{
   vi.useFakeTimers();

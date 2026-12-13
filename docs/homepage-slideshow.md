@@ -1,9 +1,9 @@
 # Homepage photographic editorial carousel
 
-Four original BRAF photographs remain imported from src/assets. The hero uses an open 45:55 text/photo grid on desktop, stacked layout below 768px, and a consistent height reserved across all slide titles and descriptions. The administrator-managed introduction remains authoritative. Each slide has one relevant action. Innovation links to Projects, not the program directory.
+The four original BRAF photographs remain imported from src/assets. Desktop uses an open 45:55 text/photo grid; mobile stacks the panels below 768px. All slide text reserves a consistent height. Administrator-managed introduction content remains authoritative. The innovation slide links directly to Projects.
 
-Automatic progression is seven seconds. The named controls select any slide, previous/next wrap, and pause preserves the remaining interval. Rotation pauses while the document is hidden or the active content has focus. Reduced-motion preference starts paused and suppresses decorative animations. Data-saving and slow-connection detection suppresses speculative next-image prefetching. The previous image stays underneath the incoming image until it loads.
+Automatic rotation is seven seconds. At the owner's request, the progress bars, topic navigation strip, boxed previous/pause/next controls and numeric slide counter have been removed. One unboxed text-only pause/play action remains for accessibility: on pointer devices it appears on hover or keyboard focus, and on touch devices it remains available. Pause preserves the remaining interval. Rotation pauses when the active slide link has focus or the document is hidden. Reduced-motion preference starts paused and suppresses decorative animations. Data-saving and slow-connection detection avoids speculative image prefetching.
 
-The visual treatment combines a light text surface, staged text entrance, original photographic reveal and subtle zoom, gold progress tracks and compact 44px controls. The header, footer, page order and database settings are unchanged.
+The original photo reveal, gentle zoom, animated text and responsive layout are preserved. No change to the header, footer or database.
 
-Verification: unit tests for timing, controls, preserved introduction, image transition, pause and focus; browser tests for responsive geometry, stable height, original image loading, correct project link, reduced motion and narrow-screen overflow. Actual physical-device visual acceptance remains separate.
+Verification covers clean layout, automatic progression, pause/resume, correct destinations, photo loading, reduced motion and narrow-screen geometry.
