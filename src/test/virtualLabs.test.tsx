@@ -1,10 +1,10 @@
 import {afterEach,describe,it,expect} from 'vitest';
 import {cleanup,render,fireEvent,screen} from '@testing-library/react';
-import {virtualLabs,gateOutput,gates,circuitValues,motionValues,robotStops,sortFrames} from '@/lib/virtualLabs';
+import {virtualLabs,findLab,gateOutput,gates,circuitValues,motionValues,robotStops,sortFrames} from '@/lib/virtualLabs';
 import VirtualExperiment from '@/components/learning/VirtualExperiments';
 afterEach(cleanup);
 describe('virtual laboratories',()=>{
- it('has nine distinct experiments and complete assessment questions',()=>{expect(virtualLabs).toHaveLength(9);expect(new Set(virtualLabs.map(l=>l.slug)).size).toBe(9);for(const lab of virtualLabs){expect(lab.questions).toHaveLength(3);for(const [,options,answer,explanation] of lab.questions){expect(options[answer]).toBeTruthy();expect(explanation).toBeTruthy();}}});
+ it('has nine distinct experiments and complete assessment questions',()=>{expect(virtualLabs).toHaveLength(9);expect(findLab('bcd-decoder')?.questions).toHaveLength(3);expect(new Set(virtualLabs.map(l=>l.slug)).size).toBe(9);for(const lab of virtualLabs){expect(lab.questions).toHaveLength(3);for(const [,options,answer,explanation] of lab.questions){expect(options[answer]).toBeTruthy();expect(explanation).toBeTruthy();}}});
  it('matches all gate truth tables',()=>{const expected=['0001','0111','0110','1110','1000','1100'];gates.forEach((g,i)=>expect([[false,false],[false,true],[true,false],[true,true]].map(([a,b])=>+gateOutput(g,a,b)).join('')).toBe(expected[i]));});
  it('calculates DC and parallel circuit values',()=>{expect(circuitValues(6,300).current).toBeCloseTo(.02);expect(circuitValues(6,300,300).resistance).toBe(600);const p=circuitValues(6,300,300,true);expect(p.resistance).toBe(150);expect(p.current).toBeCloseTo(p.i1+p.i2);expect(p.v1).toBe(6);expect(circuitValues(0,300).power).toBe(0);});
  it('calculates ideal motion and threshold boundaries',()=>{expect(motionValues(6,2,2)).toEqual({a:3,v:6,s:6,k:36});expect(robotStops(30,30)).toBe(true);expect(robotStops(31,30)).toBe(false);});

@@ -362,7 +362,8 @@ export const virtualLabs:readonly VirtualLab[]=[
     ]
   }
 ];
-export function findLab(slug:string|undefined){return virtualLabs.find(l=>l.slug===slug);}
+export const bcdLab:VirtualLab={slug:'bcd-decoder',category:'Digital electronics',title:'Binary to 7-segment display',description:'CD4511B decoder and interactive truth table.',theory:'Binary-coded decimal represents one decimal digit using four bits.',task:'Predict and check the segments for the decimal digit 4.',questions:[['What decimal digit is represented by 0100?',['2','4','8'],1,'Only the input of weight 4 is HIGH.'],['Which segments are HIGH for the digit 4?',['a,b,c,d','b,c,f,g','a,d,e,f'],1,'Segments b, c, f and g form the digit 4.'],['What does the CD4511B display for 1010 in normal decoding mode?',['0','A','Blank'],2,'Inputs 10–15 are invalid single-digit BCD codes and blank the display.']]};
+export function findLab(slug:string|undefined){return slug===bcdLab.slug?bcdLab:virtualLabs.find(l=>l.slug===slug);}
 export type Gate='AND'|'OR'|'XOR'|'NAND'|'NOR'|'NOT';
 export const gates:readonly Gate[]=['AND','OR','XOR','NAND','NOR','NOT'];
 export function gateOutput(gate:Gate,a:boolean,b:boolean):boolean{
