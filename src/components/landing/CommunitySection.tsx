@@ -7,19 +7,24 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { programArticleLink } from '@/lib/programLinks';
 import { formatArticleDate } from '@/lib/articleCatalog';
-import { articleExcerpt } from '@/lib/articleFormatting';
+import { articleExcerpt, parseArticle } from '@/lib/articleFormatting';
 import type { PublicProgramContent } from './ProgramContentCard';
 function CommunityArticleCard({item,featured}:{item:PublicProgramContent;featured:boolean}){
  const date=formatArticleDate(item.publish_date);
+ const paragraphs=parseArticle(item.description??'',item.title).filter(b=>b.kind==='paragraph');
+ const first=paragraphs[0],second=paragraphs[1];
+ const intro=first&&'text' in first?first.text:'';
+ const summary=articleExcerpt(intro.length<100&&second&&'text' in second?second.text:intro);
+ const mediaClass="absolute inset-0 block w-full h-full object-contain";
  return <article className="h-full min-w-0 rounded-lg border border-border bg-card overflow-hidden">
- <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className={'group grid h-full items-start gap-3 p-3 sm:p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary '+(featured?'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-7':'grid-cols-1 content-start')}>
- <div className={"rounded-lg overflow-hidden aspect-[4/3] flex items-center justify-center "+(featured?"max-h-[280px]":"max-h-[220px]")}>
- {item.file_type==='video'&&!item.thumbnail_url?<video src={item.file_url} muted playsInline preload="metadata" className="w-full h-full object-contain"/>:<img src={item.thumbnail_url||item.file_url} alt="" loading="lazy" decoding="async" className="w-full h-full object-contain"/>}
+ <Link to={programArticleLink(item.id)} aria-label={'Read more about '+item.title} className={'group h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary '+(featured?'grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]':'flex flex-col')}>
+ <div className={"relative w-full aspect-video overflow-hidden bg-muted/50 "+(featured?"md:self-center":"")}>
+ {item.file_type==='video'&&!item.thumbnail_url?<video src={item.file_url} muted playsInline preload="metadata" className={mediaClass}/>:<img src={item.thumbnail_url||item.file_url} alt="" loading="lazy" decoding="async" className={mediaClass}/>}
  </div>
- <div className="min-w-0 space-y-2">{date&&<time dateTime={item.publish_date!} className="text-xs text-muted-foreground italic">{date}</time>}
- <h4 className={'font-heading font-bold leading-snug break-words group-hover:text-primary '+(featured?'text-lg sm:text-xl':'text-base sm:text-lg')}>{item.title}</h4>
- <p className="text-sm leading-relaxed text-muted-foreground line-clamp-4">{articleExcerpt(item.description??'',item.title)}</p>
- <span className="inline-flex items-center gap-2 font-semibold text-sm text-primary group-hover:underline">Read full article <ArrowRight size={16} aria-hidden="true"/></span></div>
+ <div className="min-w-0 flex flex-1 flex-col items-start gap-2 p-4">{date&&<time dateTime={item.publish_date!} className="text-xs text-muted-foreground italic">{date}</time>}
+ <h4 className="font-heading font-semibold text-base leading-snug break-words group-hover:text-primary">{item.title}</h4>
+ {summary&&<p className="text-sm leading-relaxed text-muted-foreground line-clamp-3">{summary}</p>}
+ <span className="mt-auto pt-2 inline-flex items-center gap-2 font-semibold text-sm text-primary group-hover:underline">Read full article <ArrowRight size={16} aria-hidden="true"/></span></div>
  </Link></article>;
 }
 import { motion, useReducedMotion } from 'framer-motion';
