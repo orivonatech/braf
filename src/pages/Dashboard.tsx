@@ -8,10 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LogOut, RefreshCw, Shield, AlertTriangle, CheckCircle2, X, AlertCircle, Users, Clock } from 'lucide-react';
 import { AssessmentTool } from '@/components/landing/AssessmentSection';
 import { getTier } from '@/lib/tis';
-import ContentManager from '@/components/admin/ContentManager';
-import UserManager from '@/components/admin/UserManager';
 import DigitalSkillsWorkspace from '@/components/learning/DigitalSkillsWorkspace';
-import PlatformManager from '@/components/admin/PlatformManager';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { toast } from 'sonner';
 
@@ -35,16 +32,18 @@ interface Assessment {
 
 export default function Dashboard() {
   const { user, loading: authLoading, signOut } = useAuth();
-  const { isAdmin, loading: adminLoading } = useAdmin();
+  const { loading: adminLoading } = useAdmin();
   const userId = user?.id;
   const navigate = useNavigate();
   const [params,setParams]=useSearchParams();
-  const activeTab = ['users','content','platform','learning'].includes(params.get('tab') ?? '') ? params.get('tab') : 'overview';
-  const setActiveTab = (tab:string) => setParams(previous=>{const next=new URLSearchParams(previous); if(tab==='overview')next.delete('tab');else next.set('tab',tab); if(tab!=='platform')next.delete('section'); return next;});
+  const activeTab = params.get('tab') === 'learning' ? 'learning' : 'overview';
+  const setActiveTab = (tab:string) => setParams(previous=>{const next=new URLSearchParams(previous); if(tab==='overview')next.delete('tab');else next.set('tab',tab); next.delete('section'); return next;});
   const [profile, setProfile] = useState<Profile | null>(null);
   const [assessments, setAssessments] = useState<Assessment[]>([]);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError,setLoadError]=useState(false);
+  const [loadAttempt,setLoadAttempt]=useState(0);
   const [pendingAssessment, setPendingAssessment] = useState(false);
   const [showSavedConfirmation, setShowSavedConfirmation] = useState(false);
   const [showFlushError, setShowFlushError] = useState(false);
@@ -70,6 +69,7 @@ export default function Dashboard() {
     if (!userId) return;
     let cancelled = false;
     setLoading(true);
+    setLoadError(false);
     setProfile(null);
     setAssessments([]);
     const fetchData = async () => {
@@ -113,14 +113,15 @@ export default function Dashboard() {
         supabase.from('assessments').select('*').eq('user_id', userId).order('created_at', { ascending: false }),
       ]);
       if (cancelled) return;
+      if(profileRes.error||assessRes.error){setLoadError(true);setLoading(false);return;}
       if (profileRes.data) setProfile(profileRes.data);
       if (assessRes.data) setAssessments(assessRes.data);
       if (justFlushed) setShowSavedConfirmation(true);
       setLoading(false);
     };
-    fetchData();
+    void fetchData().catch(()=>{if(!cancelled){setLoadError(true);setLoading(false);}});
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [userId,loadAttempt]);
 
   const handleRetake = async (scores: { potential: number; skill: number; consistency: number; marketValue: number; tis: number; tier: string }) => {
     if (!user) return;
@@ -145,9 +146,9 @@ export default function Dashboard() {
     return <div className="min-h-screen flex items-center justify-center bg-background"><div className="animate-spin w-8 h-8 border-2 border-accent border-t-transparent rounded-full" /></div>;
   }
 
-  // Gate members who are not yet approved (admins always have access).
-  // Fail closed: if the profile could not be loaded, don't expose the dashboard.
-  if (!isAdmin && (!profile || profile.status !== 'approved')) {
+  if(loadError||!profile)return <main className="min-h-screen grid place-items-center px-4"><section className="w-full max-w-sm space-y-3"><h1 className="font-heading font-bold text-xl">Unable to open dashboard</h1><p role="alert" className="text-sm text-muted-foreground">Your account information could not be loaded. Please check your connection and try again.</p><div className="flex flex-wrap gap-3 items-center"><button type="button" className="btn-accent min-h-11" onClick={()=>setLoadAttempt(n=>n+1)}>Try again</button><button type="button" className="text-sm underline min-h-11" onClick={signOut}>Sign out</button></div></section></main>;
+  // WorkspaceRoute directs administrators to /admin. Only approved participants use this page.
+  if (profile.status !== 'approved') {
     const rejected = profile?.status === 'rejected';
 
     return (
@@ -201,16 +202,8 @@ export default function Dashboard() {
         <div className="w-full max-w-screen-2xl mx-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <Link to="/" className="font-heading font-bold text-white"><span className="text-accent">B</span>RAF Ltd</Link>
           <div className="contents">
-            {isAdmin && (
-              <div className="flex order-last w-full md:order-none md:w-auto min-w-0 overflow-x-auto gap-1 pb-0.5" role="group" aria-label="Administrator sections">
-                <button onClick={() => setActiveTab('overview')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors ${activeTab === 'overview' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}>Overview</button>
-                <button onClick={() => setActiveTab('users')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'users' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}><Users size={12} /> Members</button>
-                <button onClick={() => setActiveTab('content')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold transition-colors flex items-center gap-1 ${activeTab === 'content' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}><Shield size={12} /> Content</button>
-                <button onClick={() => setActiveTab('platform')} className={`shrink-0 min-h-10 md:min-h-9 text-xs px-3 py-1.5 rounded-md font-heading font-semibold ${activeTab === 'platform' ? 'bg-accent text-accent-foreground' : 'text-white hover:text-accent'}`}>Platform</button>
-              </div>
-            )}
-            {!isAdmin&&<div className="flex gap-1 order-last w-full md:order-none md:w-auto" aria-label="Participant sections"><button onClick={()=>setActiveTab('overview')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='overview'?'bg-accent text-accent-foreground':'text-white')}>Overview</button><button onClick={()=>setActiveTab('learning')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='learning'?'bg-accent text-accent-foreground':'text-white')}>My learning</button></div>}
-            <span className="text-xs sm:text-sm font-body text-white truncate max-w-[35vw] sm:max-w-[13rem] ml-auto md:ml-0">{isAdmin ? "Administrator" : profile?.full_name}</span>
+            {<div className="flex gap-1 order-last w-full md:order-none md:w-auto" aria-label="Participant sections"><button onClick={()=>setActiveTab('overview')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='overview'?'bg-accent text-accent-foreground':'text-white')}>Overview</button><button onClick={()=>setActiveTab('learning')} className={'min-h-10 px-3 text-sm rounded-md '+(activeTab==='learning'?'bg-accent text-accent-foreground':'text-white')}>My learning</button></div>}
+            <span className="text-xs sm:text-sm font-body text-white truncate max-w-[35vw] sm:max-w-[13rem] ml-auto md:ml-0">{profile.full_name}</span>
             {tier && <span className="text-xs px-2 py-0.5 rounded-full font-heading" style={{ backgroundColor: `${tier.color}30`, color: "#F8FAFC" }}>{tier.label}</span>}
             <button onClick={signOut} aria-label="Sign out" title="Sign out" className="inline-flex items-center justify-center min-w-10 min-h-10 text-white hover:text-accent transition-colors"><LogOut size={18} /></button>
           </div>
@@ -280,14 +273,8 @@ export default function Dashboard() {
           )}
         </AnimatePresence>
 
-        {activeTab === 'learning' && !isAdmin ? (
+        {activeTab === 'learning' ? (
           <div className="space-y-3"><Link to="/labs" className="inline-flex min-h-11 items-center px-3 rounded-md border bg-card font-semibold text-sm text-primary hover:bg-muted">Explore virtual learning laboratories</Link><DigitalSkillsWorkspace /></div>
-        ) : activeTab === 'platform' && isAdmin ? (
-          <PlatformManager />
-        ) : activeTab === 'content' && isAdmin ? (
-          <ContentManager />
-        ) : activeTab === 'users' && isAdmin ? (
-          <UserManager />
         ) : (
         <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 sm:gap-4">
           {/* Sidebar */}

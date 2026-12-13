@@ -247,3 +247,11 @@ test('keyboard skip navigation, mobile menu dismissal and protected laboratory r
   await expect(page).toHaveURL(/\/login$/);
  }
 });
+
+test('unknown route provides accessible recovery navigation',async({page})=>{
+ await page.goto('/not-a-real-braf-page');
+ await expect(page.getByRole('heading',{name:"We couldn't find that page."})).toBeVisible();
+ await page.getByRole('link',{name:'Academic programs',exact:true}).click();
+ await expect(page).toHaveURL(/\/programs$/);
+ await expect(page.getByTestId('academic-program-grid')).toBeVisible();
+});

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useArticleCatalog } from '@/hooks/useArticleCatalog';
 import { ARTICLE_PAGE_SIZE, articlePage } from '@/lib/articleCatalog';
 import ProgramNavigation from '@/components/landing/ProgramNavigation';
@@ -32,11 +32,11 @@ export default function Programs() {
   const page=articlePage(searchParams.get('page'));
   const [draftSearch,setDraftSearch]=useState(search);
   useEffect(()=>{setDraftSearch(search);},[search]);
-  const change=(changes:Record<string,string|null>,replace=false)=>setSearchParams(prev=>{
+  const change=useCallback((changes:Record<string,string|null>,replace=false)=>setSearchParams(prev=>{
     const next=new URLSearchParams(prev);
     Object.entries(changes).forEach(([key,value])=>value?next.set(key,value):next.delete(key));
     return next;
-  },{replace});
+  },{replace}),[setSearchParams]);
   const setActiveCategory=(category:ProgramCategory|'all')=>navigate(category==='all'?'/programs':programLink(category));
   const query=useArticleCatalog(activeCategory==='all'?'academic':activeCategory,search,sort,page);
   const total=query.data?.count??0;
@@ -44,7 +44,7 @@ export default function Programs() {
   const articles=query.data?.items??[];
   useEffect(()=>{
     if(query.isSuccess&&page>pages)change({page:pages===1?null:String(pages)},true);
-  },[query.isSuccess,page,pages]);
+  },[query.isSuccess,page,pages,change]);
   const jump=(next:number)=>{change({page:next===1?null:String(next)});document.getElementById('program-articles')?.scrollIntoView({block:'start'});};
   if(searchParams.get('category')===STEM_PROJECT_CATEGORY)return <Navigate to={STEM_PROJECT_LINK} replace/>;
   if(activeCategory!=='all'&&isTalentCategory(activeCategory))return <Navigate to={programLink(activeCategory)} replace/>;

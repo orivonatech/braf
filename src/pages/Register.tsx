@@ -42,7 +42,9 @@ export default function Register() {
     if (!form.email.trim() || !/\S+@\S+\.\S+/.test(form.email)) e.email = 'Valid email required';
     if (form.password.length < 8) e.password = 'Password must be at least 8 characters';
     setErrors(e);
-    return Object.keys(e).length === 0;
+    const first=Object.keys(e)[0];
+    if(first)document.getElementById('register-'+first)?.focus();
+    return !first;
   };
 
   const handleSubmit = async (ev: React.FormEvent) => {
@@ -129,18 +131,19 @@ export default function Register() {
 
         {serverError && <div role="alert" className="auth-error"><AlertCircle size={16} aria-hidden="true"/><span>{serverError}</span></div>}
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form noValidate onSubmit={handleSubmit} className="space-y-3">
+          {Object.keys(errors).length>0&&<p role="alert" className="text-sm text-destructive">Please correct the highlighted fields.</p>}
           <div>
             <label htmlFor="register-full_name" className="text-sm font-heading font-semibold text-foreground">Full Name *</label>
-            <input id="register-full_name" autoComplete="name" className={inputClass('full_name')} value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} />
-            {errors.full_name && <p className="text-xs text-destructive mt-1">{errors.full_name}</p>}
+            <input id="register-full_name" required aria-invalid={!!errors.full_name} aria-describedby={errors.full_name?'register-full_name-error':undefined} autoComplete="name" className={inputClass('full_name')} value={form.full_name} onChange={e => setForm(p => ({ ...p, full_name: e.target.value }))} />
+            {errors.full_name && <p id="register-full_name-error" className="text-xs text-destructive mt-1">{errors.full_name}</p>}
           </div>
 
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
             <div>
               <label htmlFor="register-age" className="text-sm font-heading font-semibold text-foreground">Age *</label>
-              <input type="number" min={15} max={35} id="register-age" autoComplete="off" className={inputClass('age')} value={form.age} onChange={e => setForm(p => ({ ...p, age: e.target.value }))} />
-              {errors.age && <p className="text-xs text-destructive mt-1">{errors.age}</p>}
+              <input type="number" min={15} max={35} id="register-age" required aria-invalid={!!errors.age} aria-describedby={errors.age?'register-age-error':undefined} autoComplete="off" className={inputClass('age')} value={form.age} onChange={e => setForm(p => ({ ...p, age: e.target.value }))} />
+              {errors.age && <p id="register-age-error" className="text-xs text-destructive mt-1">{errors.age}</p>}
             </div>
             <div>
               <label htmlFor="register-gender" className="text-sm font-heading font-semibold text-foreground">Gender</label>
@@ -155,22 +158,22 @@ export default function Register() {
 
           <div>
             <label htmlFor="register-education_level" className="text-sm font-heading font-semibold text-foreground">Education Level *</label>
-            <select id="register-education_level" className={inputClass('education_level')} value={form.education_level} onChange={e => setForm(p => ({ ...p, education_level: e.target.value }))}>
+            <select id="register-education_level" required aria-invalid={!!errors.education_level} aria-describedby={errors.education_level?'register-education_level-error':undefined} className={inputClass('education_level')} value={form.education_level} onChange={e => setForm(p => ({ ...p, education_level: e.target.value }))}>
               <option value="">Select</option>
               {educationLevels.map(l => <option key={l}>{l}</option>)}
             </select>
-            {errors.education_level && <p className="text-xs text-destructive mt-1">{errors.education_level}</p>}
+            {errors.education_level && <p id="register-education_level-error" className="text-xs text-destructive mt-1">{errors.education_level}</p>}
           </div>
 
           <div>
             <label htmlFor="register-location" className="text-sm font-heading font-semibold text-foreground">Location *</label>
-            <input id="register-location" autoComplete="address-level2" className={inputClass('location')} value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))} />
-            {errors.location && <p className="text-xs text-destructive mt-1">{errors.location}</p>}
+            <input id="register-location" required aria-invalid={!!errors.location} aria-describedby={errors.location?'register-location-error':undefined} autoComplete="address-level2" className={inputClass('location')} value={form.location} onChange={e => setForm(p => ({ ...p, location: e.target.value }))} />
+            {errors.location && <p id="register-location-error" className="text-xs text-destructive mt-1">{errors.location}</p>}
           </div>
 
           <div>
-            <label className="text-sm font-heading font-semibold text-foreground">Talent Category Interest *</label>
-            <div className="flex flex-wrap gap-2 mt-1">
+            <p id="register-interests-label" className="text-sm font-heading font-semibold text-foreground">Talent Category Interest *</p>
+            <div id="register-talent_categories" tabIndex={-1} role="group" aria-labelledby="register-interests-label" aria-describedby={errors.talent_categories?"register-interests-error":undefined} className="flex flex-wrap gap-2 mt-1">
               {talentCategories.map(cat => (
                 <button
                   key={cat}
@@ -183,24 +186,24 @@ export default function Register() {
                 </button>
               ))}
             </div>
-            {errors.talent_categories && <p className="text-xs text-destructive mt-1">{errors.talent_categories}</p>}
+            {errors.talent_categories && <p id="register-interests-error" className="text-xs text-destructive mt-1">{errors.talent_categories}</p>}
           </div>
 
           <div>
             <label htmlFor="register-email" className="text-sm font-heading font-semibold text-foreground">Email *</label>
-            <input type="email" id="register-email" autoComplete="email" className={inputClass('email')} value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
-            {errors.email && <p className="text-xs text-destructive mt-1">{errors.email}</p>}
+            <input type="email" id="register-email" required aria-invalid={!!errors.email} aria-describedby={errors.email?'register-email-error':undefined} autoComplete="email" className={inputClass('email')} value={form.email} onChange={e => setForm(p => ({ ...p, email: e.target.value }))} />
+            {errors.email && <p id="register-email-error" className="text-xs text-destructive mt-1">{errors.email}</p>}
           </div>
 
           <div>
             <label htmlFor="register-phone" className="text-sm font-heading font-semibold text-foreground">Phone</label>
-            <input id="register-phone" autoComplete="tel" className={inputClass('phone')} value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
+            <input type="tel" id="register-phone" autoComplete="tel" className={inputClass('phone')} value={form.phone} onChange={e => setForm(p => ({ ...p, phone: e.target.value }))} />
           </div>
 
           <div>
             <label htmlFor="register-password" className="text-sm font-heading font-semibold text-foreground">Password *</label>
-            <PasswordField id="register-password" autoComplete="new-password" value={form.password} onChange={value=>setForm(p=>({...p,password:value}))} invalid={!!errors.password} describedBy="register-password-hint" placeholder="Create a password" /><p id="register-password-hint" className="mt-1 text-xs text-muted-foreground">At least 8 characters.</p>
-            {errors.password && <p className="text-xs text-destructive mt-1">{errors.password}</p>}
+            <PasswordField id="register-password" autoComplete="new-password" value={form.password} onChange={value=>setForm(p=>({...p,password:value}))} invalid={!!errors.password} required describedBy={errors.password?"register-password-hint register-password-error":"register-password-hint"} placeholder="Create a password" /><p id="register-password-hint" className="mt-1 text-xs text-muted-foreground">At least 8 characters.</p>
+            {errors.password && <p id="register-password-error" className="text-xs text-destructive mt-1">{errors.password}</p>}
           </div>
 
           <button type="submit" disabled={loading} className="auth-submit">

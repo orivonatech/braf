@@ -38,7 +38,8 @@ function Editor({slides,setSlides,selected,setSelected,lesson}:{slides:Slide[];s
  function move(delta:number){const i=selected+delta;if(i<0||i>=slides.length)return;const list=[...slides];[list[selected],list[i]]=[list[i],list[selected]];setSlides(list);select(i);}
  function start(i:number){select(i);setShow(true);}
  useEffect(()=>{if(show)showRef.current?.focus();},[show]);
- useEffect(()=>{setPhase(show&&slide.animations[0]==='Entrance'?'Waiting':'Normal');setEffectIndex(0);},[slide.id,show]);
+ const entranceFirst=slide.animations[0]==='Entrance';
+ useEffect(()=>{setPhase(show&&entranceFirst?'Waiting':'Normal');setEffectIndex(0);},[slide.id,show,entranceFirst]);
  useEffect(()=>{setTab(['Home','Home','File','Home','Home','Design','Transitions','Insert','Animations','Slide Show','File','Home'][lesson]??'Home');},[lesson]);
  function nextEffect(){const effect=slide.animations[effectIndex];if(!effect){setEffectIndex(0);setPhase('Normal');return;}setPhase(effect);setEffectIndex(effectIndex+1);}
  function shiftEffect(i:number,d:number){const next=i+d;if(next<0||next>=slide.animations.length)return;const a=[...slide.animations];[a[i],a[next]]=[a[next],a[i]];patch({animations:a});setEffectIndex(0);setPhase('Normal');}

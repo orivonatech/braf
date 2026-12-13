@@ -171,3 +171,15 @@ test('laboratory directory is grouped, card-free and responsive with all experim
  await expect(page).toHaveURL(/\/labs\/logic-gates\/assessment$/);
  await expect(page.getByText('Practice assessment only.',{exact:false})).toBeVisible();
 });
+
+test('registration validation identifies invalid fields without sending signup',async({page})=>{
+ const state=await mockLearningBackend(page,{profile:'pending',enrollment:null});
+ await page.goto('/register');
+ await page.getByRole('button',{name:'Create Account'}).click();
+ await expect(page.getByRole('alert')).toContainText('Please correct the highlighted fields.');
+ const name=page.getByLabel('Full Name *',{exact:true});
+ await expect(name).toBeFocused();
+ await expect(name).toHaveAttribute('aria-invalid','true');
+ await expect(name).toHaveAccessibleDescription('Full name is required');
+ expect(state.signup).toBeNull();
+});
