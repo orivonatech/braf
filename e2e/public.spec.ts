@@ -38,7 +38,14 @@ test('homepage layout and grouped full mobile footer',async({page},info)=>{
 test('program navigation excludes STEM and legacy URL redirects to projects',async({page})=>{
  await page.goto('/programs');
  await expect(page.getByRole('heading',{name:'Academic Programs',exact:true,level:1})).toBeVisible();
- await expect(page.getByRole('heading',{name:'All academic programs',exact:true})).toBeVisible();
+ const directory=page.getByTestId('academic-program-grid');
+ await expect(directory).toBeVisible();
+ await expect(directory.getByRole('link')).toHaveCount(7);
+ await expect(page.getByRole('navigation',{name:'Program categories',includeHidden:true})).toHaveCount(0);
+ await expect(page.locator('#program-category')).toHaveCount(0);
+ await expect(page.getByRole('link',{name:/Free learning resources.*Explore free learning resources/i})).toBeVisible();
+ expect(await directory.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=1024?3:window.innerWidth>=640?2:1));
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await expect(page.locator('a[href*="category=STEM"]')).toHaveCount(0);
  await page.goto('/programs?category=STEM');
  await expect(page).toHaveURL(/\/#stem-projects$/);
@@ -65,6 +72,8 @@ test('program search pages and free learning resources have distinct canonical U
  await page.goto('/programs?category=Digital+Skills');
  await expect(page).toHaveURL(/\/programs\/digital-skills$/);
  await expect(page.getByRole('heading',{name:'Digital Skills',level:1})).toBeVisible();
+ await expect(page.getByRole('navigation',{name:'Program categories',includeHidden:true})).toHaveCount(1);
+ await expect(page.locator('#program-category')).toHaveCount(1);
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/programs/digital-skills');
  await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
  await page.getByRole('link',{name:'Explore free learning resources',exact:true}).click();

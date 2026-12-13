@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { useArticleCatalog } from '@/hooks/useArticleCatalog';
 import { ARTICLE_PAGE_SIZE, articlePage } from '@/lib/articleCatalog';
 import ProgramNavigation from '@/components/landing/ProgramNavigation';
+import AcademicDirectory from '@/components/landing/AcademicDirectory';
 import ProgramDetails from '@/components/landing/ProgramDetails';
 import ProgramOverview from '@/components/landing/ProgramOverview';
-import {showArticleSection,categoryDescriptions} from '@/lib/programPresentation';
+import {showArticleSection} from '@/lib/programPresentation';
 import TrainingCurriculum from '@/components/landing/TrainingCurriculum';
 import ProgramContentCard from '@/components/landing/ProgramContentCard';
 import { ProgramProjects } from '@/components/landing/ProjectsSection';
@@ -12,7 +13,7 @@ import { useProgramSettings } from '@/hooks/useProgramSettings';
 import PublicSeo from '@/components/landing/PublicSeo';
 import SharePage from '@/components/landing/SharePage';
 import {programSeo,directorySeo} from '@/lib/publicSeo';
-import { ArrowRight, Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Search, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { Link, Navigate, useSearchParams, useParams, useNavigate } from 'react-router-dom';
 import { ACADEMIC_CATEGORIES as CATEGORIES, isTalentCategory, resolveProgramCategory, categoryFromSlug, programLink, type ProgramCategory, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
 import Navbar from '@/components/landing/Navbar';
@@ -55,12 +56,12 @@ export default function Programs() {
       <Navbar />
       <main className="public-motion public-page-entry bg-background public-inner-page program-catalog">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <header className="mb-3"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">{activeCategory==='all'?'Academic Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">Explore our {CATEGORIES.length} academic and skills development areas. Compare learning objectives and available training.</p></header>
-          <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
-            <ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>
+          <header className="mb-5 sm:mb-6"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">{activeCategory==='all'?'Academic Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">{activeCategory==='all'?'Develop practical knowledge and professional skills for your future. Explore '+CATEGORIES.length+' learning areas.':'Explore learning objectives, available training and related resources.'}</p></header>
+          <div className={activeCategory==='all'?'block':'grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start'}>
+            {activeCategory!=='all'&&<ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>}
             <div className="min-w-0 space-y-3">
-              {activeCategory==='all'?<section aria-label="All programs" className="rounded-lg border border-border bg-card p-4 space-y-3"><h2 className="font-heading font-semibold text-lg">All academic programs</h2><div className="grid sm:grid-cols-2 gap-2">{CATEGORIES.map(category=><Link key={category} to={programLink(category)} className="flex gap-2 items-center border border-border rounded-md p-3 hover:border-primary/60"><span className="flex-1 min-w-0"><span className="block font-semibold text-sm break-words">{settings.name(category)}</span><span className="block text-xs mt-1 text-muted-foreground line-clamp-2">{settings.find(category)?.headline??categoryDescriptions[category]?.headline}</span></span><ArrowRight size={16} className="shrink-0 text-muted-foreground"/></Link>)}</div></section>:<ProgramOverview category={activeCategory} settings={settings}/>}
-          {activeCategory!=='all'&&<SharePage title={seo.title} path={seo.path}/>}<Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link>
+              {activeCategory==='all'?<AcademicDirectory settings={settings}/>:<ProgramOverview category={activeCategory} settings={settings}/>}
+          {activeCategory!=='all'&&<><SharePage title={seo.title} path={seo.path}/><Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link></>}
           {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
           {activeCategory!=='all'&&<ProgramDetails category={activeCategory}/>}
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}
