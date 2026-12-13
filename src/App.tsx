@@ -30,6 +30,7 @@ const StudyPlayer = lazy(() => import("./pages/StudyPlayer"));
 const TrainingModule = lazy(() => import("./pages/TrainingModule"));
 const ProgramArticle = lazy(() => import("./pages/ProgramArticle"));
 const LegalInformation = lazy(() => import("./pages/LegalInformation"));
+const BcdDecoder = lazy(() => import("./pages/BcdDecoder"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({defaultOptions:{queries:{staleTime:60_000,refetchOnWindowFocus:false,refetchOnReconnect:false}}});
@@ -57,6 +58,7 @@ const App = () => (
             <Route path="/resources/:slug" element={<Resources />} />
             <Route path="/learning/certificates/:id" element={<TrainingCertificate />} />
             <Route path="/enroll/digital-skills" element={<DigitalSkillsEnrollment />} />
+            <Route path="/labs/bcd-decoder" element={<ProtectedRoute><BcdDecoder /></ProtectedRoute>} />
             <Route path="/learn/:id" element={<StudyPlayer />} />
             <Route path="/programs/modules/:id" element={<TrainingModule />} />
             <Route path="/programs/articles/:id" element={<ProgramArticle />} />
