@@ -13,7 +13,7 @@ import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import { supabase } from '@/integrations/supabase/client';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
-import { programLink, isTalentCategory, resolveProgramCategory, isProgramArticleId, programArticleLink, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK } from '@/lib/programLinks';
+import { programLink, isTalentCategory, resolveProgramCategory, isProgramArticleId, programArticleLink, STEM_PROJECT_CATEGORY, STEM_PROJECT_LINK, ACHIEVEMENTS_CATEGORY, ACHIEVEMENTS_LINK } from '@/lib/programLinks';
 
 export default function ProgramArticle(){
   const {id}=useParams();
@@ -34,9 +34,10 @@ export default function ProgramArticle(){
   });
   const item=query.data;
   const isStem=item?.program_category===STEM_PROJECT_CATEGORY;
+  const isAchievement=item?.program_category===ACHIEVEMENTS_CATEGORY;
   const category=resolveProgramCategory(item?.program_category??null);
   const categoryName=category==='all'?(item?.program_category??'Programs'):settings.name(category);
-  const back=isStem?STEM_PROJECT_LINK:category==='all'?'/programs':programLink(category);
+  const back=isAchievement?ACHIEVEMENTS_LINK:isStem?STEM_PROJECT_LINK:category==='all'?'/programs':programLink(category);
   useEffect(()=>{window.scrollTo({top:0,behavior:'instant'});},[id]);
   if(isTalentCategory(category))return <Navigate to={programLink(category)} replace/>;
   return <div className="min-h-screen flex flex-col bg-background">
@@ -45,7 +46,7 @@ export default function ProgramArticle(){
     <main id="main-content" tabIndex={-1} className="public-motion public-page-entry flex-1 w-full public-inner-page pb-6 sm:pb-8">
       <div className="public-reading-shell">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-3">
-          <Link to={isStem?"/#projects":"/programs"} className="hover:underline">{isStem?"Projects":"Programs"}</Link>
+          <Link to={isAchievement?"/#community":isStem?"/#projects":"/programs"} className="hover:underline">{isAchievement?"Community":isStem?"Projects":"Programs"}</Link>
           {item&&<><ChevronRight size={14} aria-hidden="true"/><Link to={back} className="hover:underline">{categoryName}</Link></>}
         </nav>
         {!valid?<section className="py-8"><h1 className="font-heading text-2xl font-bold">Article not found</h1><p className="mt-2 text-muted-foreground">This article is unavailable.</p><Link className="inline-flex mt-4 text-primary font-semibold" to="/programs">Browse programs</Link></section>

@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Pencil, Upload, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { CONTENT_CATEGORIES, resolveContentCategory, STEM_PROJECT_CATEGORY } from '@/lib/programLinks';
+import { CONTENT_CATEGORIES, resolveContentCategory, STEM_PROJECT_CATEGORY, ACHIEVEMENTS_CATEGORY } from '@/lib/programLinks';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
 const FILE_TYPES = ['video', 'image', 'gif', 'sticker'] as const;
 
@@ -37,7 +37,7 @@ const fileTypeIcons: Record<FileType, React.ElementType> = {
 export default function ContentManager() {
   const { user } = useAuth();
   const settings=useProgramSettings();
-  const contentName=(category:string)=>category===STEM_PROJECT_CATEGORY?'STEM projects':settings.name(category);
+  const contentName=(category:string)=>category===STEM_PROJECT_CATEGORY?'STEM projects':category===ACHIEVEMENTS_CATEGORY?ACHIEVEMENTS_CATEGORY:settings.name(category);
   const [editing,setEditing]=useState<ContentItem|null>(null);
   const saveLock=useRef(false);
   const [content, setContent] = useState<ContentItem[]>([]);

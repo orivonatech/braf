@@ -17,6 +17,8 @@ describe('footer program links', () => {
     expect(resolveProgramCategory('STEM')).toBe('all');
     expect(PROGRAM_CATEGORIES).toHaveLength(10);
     expect(resolveContentCategory('STEM')).toBe('STEM');
+    expect(resolveContentCategory('Achievements & Competitions')).toBe('Achievements & Competitions');
+    expect(resolveProgramCategory('Achievements & Competitions')).toBe('all');
     expect(STEM_PROJECT_LINK).toBe('/#stem-projects');
     expect(resolveProgramCategory('<script>')).toBe('all');
   });
