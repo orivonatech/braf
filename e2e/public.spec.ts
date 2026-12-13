@@ -353,3 +353,26 @@ test('visitor can open public content immediately without entrance rendering ani
  await expect(page.getByRole('heading',{name:'Academic Programs',level:1})).toBeVisible();
  expect(await page.locator('main.public-page-entry').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
 });
+
+test('academic programs reveal gently without a page loading animation and respect reduced motion',async({page})=>{
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.goto('/programs');
+ const grid=page.getByTestId('academic-program-grid');
+ const entries=grid.locator(':scope > article');
+ await expect(entries).toHaveCount(8);
+ await expect(entries.first()).toHaveCSS('animation-name','braf-academic-reveal');
+ await expect(entries.nth(1)).toHaveCSS('animation-delay','0.08s');
+ await expect(entries.last()).toHaveCSS('animation-delay','0.56s');
+ await expect(page.locator('main.program-catalog')).toHaveCSS('animation-name','none');
+ await expect(grid.getByRole('link').first()).toBeEnabled();
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(entries.first()).toHaveCSS('animation-name','none');
+ await page.goto('/programs/website-development');
+ await expect(page.locator('.academic-detail-reveal')).toBeVisible();
+ await expect(page.locator('.academic-detail-reveal')).toHaveCSS('animation-name','none');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await expect(page.locator('.academic-detail-reveal')).toHaveCSS('animation-name','braf-academic-reveal');
+ await page.goto('/');
+ await expect(page.locator('#home h1')).toBeVisible();
+ await expect(page.locator('.academic-slow-display')).toHaveCount(0);
+});

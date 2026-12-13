@@ -54,12 +54,12 @@ export default function Programs() {
     <>
       <PublicSeo {...seo} noindex={!!search||sort==='oldest'||page>1}/>
       <Navbar />
-      <main id="main-content" tabIndex={-1} className="public-motion public-page-entry bg-background public-inner-page program-catalog">
+      <main id="main-content" tabIndex={-1} className="public-motion public-page-entry bg-background public-inner-page program-catalog academic-slow-display">
         <div data-testid="academic-page-shell" className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pb-6">
           <header className="mb-3 sm:mb-4"><h1 className="font-heading font-bold text-xl sm:text-2xl leading-tight text-foreground">{activeCategory==='all'?'Academic Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">{activeCategory==='all'?'Develop practical knowledge and professional skills for your future. Explore '+CATEGORIES.length+' learning areas.':'Explore learning objectives, available training and related resources.'}</p></header>
           <div className={activeCategory==='all'?'block':'grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start'}>
             {activeCategory!=='all'&&<ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>}
-            <div className="min-w-0 space-y-3">
+            <div key={activeCategory} className={activeCategory==='all'?'min-w-0 space-y-3':'min-w-0 space-y-3 academic-detail-reveal'}>
               {activeCategory==='all'?<AcademicDirectory settings={settings}/>:<ProgramOverview category={activeCategory} settings={settings}/>}
           {activeCategory!=='all'&&<SharePage title={seo.title} path={seo.path} compact/>}
           {activeCategory==='Digital Skills'&&<Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link>}

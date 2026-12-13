@@ -5,7 +5,7 @@ function preloadable<P extends object>(load:()=>Promise<{default:ComponentType<P
  let resolved:ComponentType<P>|undefined,pending:Promise<{default:ComponentType<P>}>|undefined;
  const preload=()=>pending??=(load().then(m=>{resolved=m.default;return m;}).catch(error=>{pending=undefined;throw error;}));
  const Lazy=lazy(preload);
- function Page(props:P){return createElement(resolved??Lazy,props);}
+ function Page(props:P){return createElement((resolved??Lazy) as ComponentType<P>,props);}
  return {Page,preload};
 }
 const programs=preloadable(()=>import('@/pages/Programs'));
