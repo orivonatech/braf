@@ -10,7 +10,7 @@ function ProjectGallery({title,images}:{title:string;images:string[]}){
  if(!images.length)return null;
  return <div className="min-w-0 space-y-2">
   <div className="relative bg-white border border-border rounded-lg overflow-hidden">
-   <ArticleImage src={images[current]} alt={title+' — image '+(current+1)} loading="lazy" wrapperClassName="w-full" className="block w-full aspect-[16/10] max-h-[360px] object-contain p-2 sm:p-3"/>
+   <ArticleImage src={images[current]} alt={title+' — image '+(current+1)} loading="lazy" wrapperClassName="w-full" className="block w-full aspect-[16/10] max-h-[300px] object-contain p-2"/>
   </div>
   {images.length>1&&<>
    <div className="flex items-center justify-between gap-2">
@@ -32,13 +32,13 @@ export default function StemProjectCard({item,heading='h4'}:{item:StemItem;headi
  const aqua=item.id==='933be5ff-3542-4766-93c5-647428c3bc38';
  const title=aqua&&item.title.startsWith('AquaSmart:')?'AquaSmart':item.title;
  const subtitle=title!==item.title?item.title.slice(title.length+1).trim():null;
- return <article className="min-w-0 overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-  <div className={'grid items-start gap-4 p-3 sm:p-5 lg:p-6 '+(images.length?'lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-7':'')}>
-   <div className="min-w-0 space-y-3 lg:py-3">
+ return <article className="min-w-0 overflow-hidden rounded-[8px] border border-border bg-card">
+  <div className={'grid items-start gap-3 p-3 sm:p-4 '+(images.length?'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-4':'')}>
+   <div className="min-w-0 space-y-2">
     <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary"><span className="h-0.5 w-6 bg-accent" aria-hidden="true"/>STEM innovation</div>
-    <Heading className="font-heading font-bold text-xl sm:text-2xl tracking-tight text-foreground break-words">{title}</Heading>
+    <Heading className="font-heading font-bold text-lg sm:text-xl leading-tight text-foreground break-words">{title}</Heading>
     {subtitle&&<p className="font-medium text-sm sm:text-base text-foreground leading-snug">{subtitle}</p>}
-    {summary&&<p className="border-t border-border pt-3 text-sm sm:text-[15px] leading-relaxed text-black dark:text-foreground public-prose">{summary}</p>}
+    {summary&&<p className="border-t border-border pt-2 text-sm leading-relaxed text-foreground public-prose">{summary}</p>}
    </div>
    {!!images.length&&<ProjectGallery key={JSON.stringify(images)} title={title} images={images}/>}
   </div>

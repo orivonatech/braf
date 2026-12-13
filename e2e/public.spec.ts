@@ -45,7 +45,11 @@ test('program navigation excludes STEM and legacy URL redirects to projects',asy
  await expect(directory.locator('svg.lucide-arrow-right')).toHaveCount(0);
  await expect(page.getByRole('navigation',{name:'Program categories',includeHidden:true})).toHaveCount(0);
  await expect(page.locator('#program-category')).toHaveCount(0);
- await expect(page.getByRole('link',{name:/Free learning resources.*Explore free learning resources/i})).toBeVisible();
+ await expect(page.getByRole('link',{name:/Free learning resources.*Explore practical guides/i})).toBeVisible();
+ await expect(directory.getByTestId('academic-card-heading')).toHaveCount(7);
+ await expect(directory.getByText('Explore program',{exact:true})).toHaveCount(0);
+ expect(await page.getByTestId('academic-page-shell').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1201);
+ for(const link of await directory.getByRole('link').all()){const icon=await link.locator('[data-program-icon]').boundingBox(),heading=await link.getByRole('heading').boundingBox();expect(icon!.width).toBeCloseTo(40,0);expect(heading!.x).toBeGreaterThan(icon!.x+icon!.width-1);}
  expect(await directory.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=1024?3:window.innerWidth>=640?2:1));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await expect(page.locator('a[href*="category=STEM"]')).toHaveCount(0);
@@ -63,6 +67,7 @@ test('private dashboards require sign in',async({page})=>{
 test('STEM gallery shows summary and allows selecting images',async({page})=>{
  await page.goto('/#stem-projects');
  await expect(page.getByRole('heading',{name:'AquaSmart',exact:true})).toBeVisible({timeout:20000});
+ expect(await page.getByTestId('projects-page-shell').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1201);
  const next=page.getByRole('button',{name:'Next project image'});
  await expect(next).toBeEnabled();
  await next.click();
@@ -98,6 +103,7 @@ test('all talents are on one public page, with legacy links and no enrollment',a
  await page.goto('/talents');
  await expect(page.getByRole('heading',{name:'Talents',level:1,exact:true})).toBeVisible();
  await expect(page.locator('main [data-program-icon][aria-hidden="true"]')).toHaveCount(6);
+ expect(await page.getByTestId('talent-page-shell').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1201);
  for(const title of ['Arts','Sports','Martial Arts'])await expect(page.getByRole('heading',{name:title,level:2,exact:true})).toBeVisible();
  for(const title of ['Volleyball','Basketball','Kung Fu','Karate'])await expect(page.getByRole('heading',{name:title,exact:true})).toBeVisible();
  await expect(page.getByText('No enrollment is required.',{exact:false})).toBeVisible();

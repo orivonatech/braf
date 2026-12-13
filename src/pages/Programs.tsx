@@ -55,8 +55,8 @@ export default function Programs() {
       <PublicSeo {...seo} noindex={!!search||sort==='oldest'||page>1}/>
       <Navbar />
       <main className="public-motion public-page-entry bg-background public-inner-page program-catalog">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <header className="mb-5 sm:mb-6"><h1 className="font-heading font-bold text-2xl sm:text-3xl text-foreground">{activeCategory==='all'?'Academic Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">{activeCategory==='all'?'Develop practical knowledge and professional skills for your future. Explore '+CATEGORIES.length+' learning areas.':'Explore learning objectives, available training and related resources.'}</p></header>
+        <div data-testid="academic-page-shell" className="w-full max-w-[1200px] mx-auto px-4 sm:px-6 pb-6">
+          <header className="mb-3 sm:mb-4"><h1 className="font-heading font-bold text-xl sm:text-2xl leading-tight text-foreground">{activeCategory==='all'?'Academic Programs':settings.name(activeCategory)}</h1><p className="text-sm text-muted-foreground mt-1 public-prose">{activeCategory==='all'?'Develop practical knowledge and professional skills for your future. Explore '+CATEGORIES.length+' learning areas.':'Explore learning objectives, available training and related resources.'}</p></header>
           <div className={activeCategory==='all'?'block':'grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start'}>
             {activeCategory!=='all'&&<ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>}
             <div className="min-w-0 space-y-3">

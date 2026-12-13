@@ -13,23 +13,20 @@ const academicPresentation={
  'Coaching & Refereeing':{summary:'Leadership, coaching, sports officiating and fair competition.'},
 };
 export default function AcademicDirectory({settings}:{settings:ReturnType<typeof useProgramSettings>}){
- return <section aria-labelledby="academic-directory-heading" className="space-y-4">
+ return <section aria-labelledby="academic-directory-heading" className="space-y-3">
   <h2 id="academic-directory-heading" className="sr-only">All academic programs</h2>
   <div data-testid="academic-program-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
    {ACADEMIC_CATEGORIES.map(category=>{
     const {summary}=academicPresentation[category];
-    return <Link key={category} to={programLink(category)} className="flex flex-col min-w-0 h-full gap-3 rounded-lg border border-border bg-card p-4 sm:p-5 motion-safe:transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-     <ProgramIcon category={category}/>
-     <h3 className="font-heading font-semibold text-base leading-snug break-words text-foreground">{settings.name(category)}</h3>
+    return <Link key={category} to={programLink(category)} className="group flex flex-col min-w-0 h-full gap-2.5 rounded-[8px] border border-border bg-card p-4 motion-safe:transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+     <div data-testid="academic-card-heading" className="flex items-center gap-3 min-w-0"><ProgramIcon category={category} size="section"/><h3 className="min-w-0 font-heading font-semibold text-base leading-snug break-words text-foreground group-hover:text-primary">{settings.name(category)}</h3></div>
      <p className="text-sm leading-relaxed text-muted-foreground break-words">{summary}</p>
-     <span className="mt-auto pt-1 text-sm font-semibold text-primary">Explore program</span>
     </Link>;
    })}
   </div>
-  <Link to="/resources" className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card p-4 sm:p-5 hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-   <ProgramIcon category="resources"/>
-   <span className="min-w-0 flex-1"><span className="block font-heading font-semibold text-base text-foreground">Free learning resources</span><span className="block text-sm text-muted-foreground mt-1">Explore practical guides and educational materials.</span></span>
-   <span className="inline-flex items-center gap-2 text-sm font-semibold text-primary">Explore free learning resources</span>
+  <Link to="/resources" className="group flex items-center gap-3 min-w-0 rounded-[8px] border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 p-4 hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+   <ProgramIcon category="resources" size="section"/>
+   <span className="min-w-0 flex-1"><span className="block font-heading font-semibold text-base text-foreground group-hover:text-primary">Free learning resources</span><span className="block text-sm text-muted-foreground mt-0.5">Explore practical guides and educational materials.</span></span>
   </Link>
  </section>;
 }
