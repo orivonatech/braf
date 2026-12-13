@@ -268,7 +268,12 @@ test('published free web course supports isolated learner study, quiz, assignmen
  state.submissions[0].status='approved';state.submissions[0].score=85;
  await page.goto('/dashboard?tab=learning&course=website-development');
  await expect(page.getByText('1 of 5 published modules approved.',{exact:false})).toBeVisible();
- // Simulated reviewer approval and issuance; database acceptance is separate.
+ // Simulate the remaining four reviewed assignments and certificate issuance.
+ // Production eligibility is enforced and tested separately by the database.
+ for(let i=2;i<=5;i++)state.submissions.push({id:'fixture-approved-web-'+i,user_id:state.submissions[0].user_id,module_id:'97baf600-2026-4000-8000-'+String(i).padStart(12,'0'),status:'approved',score:85,response:'Reviewed fixture work',submitted_at:'2026-01-01T08:00:00.000Z'});
+ await page.reload();
+ await expect(page.getByText('5 of 5 published modules approved.',{exact:false})).toBeVisible();
+ await expect(page.getByText('All module assignments have been approved. An administrator must issue your certificate.')).toBeVisible();
  state.webCertificate=true;
  await page.reload();
  await page.getByRole('link',{name:'View certificate'}).click();
