@@ -1,0 +1,43 @@
+/* Learning-only visual system. Preserve public branding and application/editor geometry. */
+.braf-learning {
+ --radius: 8px;
+ --learning-accent: #1d4ed8;
+ --learning-tint: #eff6ff;
+ --learning-edge: #bfdbfe;
+ min-width: 0;
+}
+.braf-learning[data-subject="computer"] { --learning-accent:#0f766e; --learning-tint:#f0fdfa; --learning-edge:#99f6e4; }
+.braf-learning[data-subject="excel"] { --learning-accent:#047857; --learning-tint:#ecfdf5; --learning-edge:#a7f3d0; }
+.braf-learning[data-subject="powerpoint"] { --learning-accent:#a63d20; --learning-tint:#fff7ed; --learning-edge:#fed7aa; }
+.braf-learning[data-subject="workspace"] { --learning-accent:#1d4ed8; --learning-tint:#eff6ff; --learning-edge:#bfdbfe; }
+.braf-learning[data-subject="internet"], .braf-learning[data-subject="ai"] { --learning-accent:#6d28d9; --learning-tint:#f5f3ff; --learning-edge:#ddd6fe; }
+.braf-learning[data-subject="marketing"] { --learning-accent:#9d174d; --learning-tint:#fdf2f8; --learning-edge:#fbcfe8; }
+.braf-learning[data-subject="security"] { --learning-accent:#155e75; --learning-tint:#ecfeff; --learning-edge:#a5f3fc; }
+.braf-learning[data-subject="freelance"] { --learning-accent:#92400e; --learning-tint:#fffbeb; --learning-edge:#fde68a; }
+.braf-learning .learning-header { background:linear-gradient(115deg,var(--learning-tint),hsl(var(--card))); border:1px solid var(--learning-edge); border-radius:8px; padding:12px; }
+.dark .braf-learning .learning-header { background:hsl(var(--card)); border-color:hsl(var(--border)); }
+.braf-learning .learning-bar { background:var(--learning-accent); color:white; border-radius:7px 7px 0 0; padding:9px 12px; display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+.braf-learning .learning-card { min-width:0; border:1px solid hsl(var(--border)); background:hsl(var(--card)); border-radius:8px; }
+.braf-learning .learning-card-body { padding:12px; min-width:0; }
+.braf-learning .learning-context { min-width:0; container-type:inline-size; }
+.braf-learning .learning-pair { display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:start; min-width:0; }
+.braf-learning .learning-pair > * { min-width:0; }
+.braf-learning .learning-pair .learning-demo { min-width:0; }
+@container (min-width:760px) {
+ .braf-learning .learning-pair { grid-template-columns:minmax(0,1fr) minmax(0,0.9fr); }
+ .braf-learning .learning-pair.learning-assignment { grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr); }
+ .braf-learning .learning-pair.learning-quiz { grid-template-columns:minmax(0,1fr) minmax(0,260px); }
+}
+.braf-learning .learning-workshop { min-width:0; }
+.braf-learning .learning-workshop > header { padding:12px; border-radius:8px; }
+.braf-learning .learning-workshop > header h2 { font-size:1.125rem; line-height:1.4; }
+.braf-learning .learning-workshop > article { padding:12px; border-radius:8px; }
+.braf-learning .learning-workshop > article > h3 { font-size:1rem; }
+.braf-learning .learning-workshop > nav { gap:6px; }
+.braf-learning .learning-workshop > nav button { min-width:0; overflow-wrap:anywhere; }
+.braf-learning .learning-quiz-nav { align-self:start; }
+.braf-learning .learning-quiz-nav button[aria-current="step"] { border-color:var(--learning-accent); outline:1px solid var(--learning-accent); }
+@media (max-width:639px) {
+ .braf-learning .learning-header,.braf-learning .learning-card-body { padding:10px; }
+ .braf-learning .learning-workshop > header,.braf-learning .learning-workshop > article { padding:10px; }
+}

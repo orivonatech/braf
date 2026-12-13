@@ -116,3 +116,20 @@ test('BCD laboratory includes original video and responsive interactive circuit'
  await page.getByRole('link',{name:'Open practice assessment'}).click();
  await expect(page).toHaveURL(/\/labs\/bcd-decoder\/assessment$/);
 });
+
+test('shared learning layout preserves notes, demonstrations and separate assessments',async({page})=>{
+ await mockLearningBackend(page);
+ await signIn(page);
+ await page.goto('/learn/'+moduleId);
+ const workspace=page.getByTestId('learning-workspace');
+ await expect(workspace).toHaveAttribute('data-subject','excel');
+ await expect(page.getByTestId('learning-topic-layout')).toBeVisible();
+ await expect(page.getByText('Identify a cell.',{exact:true})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.goto('/learn/'+moduleId+'?activity=assignment');
+ await expect(page.getByTestId('learning-assignment-layout')).toBeVisible();
+ await expect(page.getByLabel('Assignment response')).toBeVisible();
+ await page.goto('/labs/logic-gates');
+ await expect(page.getByTestId('virtual-lab-layout')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
