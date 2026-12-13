@@ -15,20 +15,18 @@ test('registration without a session routes to sign-in (simulated service)',asyn
  expect(state.signup).not.toBeNull();
  expect(state.writes).toEqual([]);
 });
-test('pending account and enrollment protect private materials; approval opens learning',async({page})=>{
- const state=await mockLearningBackend(page,{profile:'pending',enrollment:null});
+test('free enrollment activates immediately for pending members and revocation still blocks access',async({page})=>{
+ const state=await mockLearningBackend(page,{profile:'pending',enrollment:null,fee:0});
  await signIn(page);
- await expect(page.getByText('Your account must be approved before enrollment.')).toBeVisible();
- await page.goto('/learn/'+moduleId);
- await expect(page.getByText('Your account must be approved before enrollment.')).toBeVisible();
+ await expect(page.getByText('Enroll for free and start learning immediately. No administrator approval is required.')).toBeVisible();
  expect(state.privateReads).toEqual([]);
- state.profile='approved';
- await page.reload();
- await page.getByRole('button',{name:'Enroll now',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Enrollment pending'})).toBeVisible();
- expect(state.enrollment).toBe('pending');
- state.enrollment='approved';
- await page.getByRole('button',{name:'Check enrollment status'}).click();
+ await page.getByRole('button',{name:'Start learning',exact:true}).click();
+ await expect(page.getByText('Free enrollment active')).toBeVisible();
+ expect(state.enrollment).toBe('approved');
+ expect(state.profile).toBe('pending');
+ await page.getByRole('link',{name:'Continue learning'}).click();
+ await expect(page.getByRole('heading',{name:'My learning · Digital Skills'})).toBeVisible();
+ await page.goto('/learn/'+moduleId);
  await expect(page.getByRole('heading',{name:'Learning objectives',exact:true})).toBeVisible();
  await expect(page.getByText('Identify a cell.',{exact:true})).toBeVisible();
  state.enrollment='revoked';
@@ -36,6 +34,19 @@ test('pending account and enrollment protect private materials; approval opens l
  await expect(page.getByText('Your enrollment is not active. Contact BRAF for a review.')).toBeVisible();
  await expect(page.getByText('Identify a cell.',{exact:true})).toHaveCount(0);
 });
+test('paid enrollment still requires account and enrollment approval',async({page})=>{
+ const state=await mockLearningBackend(page,{profile:'pending',enrollment:null,fee:25000});
+ await signIn(page);
+ await expect(page.getByText('Your account must be approved for paid enrollment, or is not eligible for free enrollment.')).toBeVisible();
+ expect(state.privateReads).toEqual([]);
+ state.profile='approved';
+ await page.reload();
+ await page.getByRole('button',{name:'Enroll now',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Enrollment pending'})).toBeVisible();
+ expect(state.enrollment).toBe('pending');
+ await expect(page.getByText('Payment verification and enrollment approval are required.')).toBeVisible();
+});
+
 test('managed quiz, account progress and assignment draft survive refresh',async({page})=>{
  const state=await mockLearningBackend(page);
  await signIn(page);

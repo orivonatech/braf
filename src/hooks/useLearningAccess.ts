@@ -18,6 +18,6 @@ export function useLearningAccess(category:string){
  },staleTime:0,gcTime:0,retry:false,refetchOnMount:'always',refetchOnWindowFocus:true,refetchInterval:60000});
  const loading=authLoading||adminLoading||!talent&&!!user&&!isAdmin&&(query.isLoading||!query.isFetchedAfterMount&&query.isFetching);
  const error=!!user&&!isAdmin&&query.isError;
- const allowed=!talent&&!!user&&!loading&&!error&&(isAdmin||(query.data?.profile==='approved'&&query.data?.enrollment==='approved'));
+ const allowed=!talent&&!!user&&!loading&&!error&&(isAdmin||(query.data?.enrollment==='approved'&&(query.data?.profile==='approved'||(query.data?.profile==='pending'&&query.data?.terms?.fee_rwf===0))));
  return {user,isAdmin,loading,error,allowed,profile:query.data?.profile,enrollment:query.data?.enrollment,terms:query.data?.terms,refetch:query.refetch};
 }

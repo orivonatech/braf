@@ -8,10 +8,10 @@ const trainingModule={id:moduleId,category:'Digital Skills',position:3,title:'Mi
 const lesson={id:'44444444-4444-4444-8444-444444444444',module_id:moduleId,position:1,title:'Working with cells',objective:'Identify a cell.',lesson_body:'# Cells\nA cell is the intersection of a row and a column.',practice:'Enter a value in A1.',check_question:'What is A1?',check_answer:'Column A, row 1.',status:'published',updated_at:stamp};
 const question={id:'55555555-5555-4555-8555-555555555555',module_id:moduleId,position:1,topic:'Cells',question:'Which address identifies column A, row 1?',options:['A1','B1','A2','B2'],correct_index:0,explanation:'A1 identifies the first column and row.',status:'published',updated_at:stamp};
 type Row=Record<string,unknown>;
-export type BackendState={profile:'pending'|'approved'|'rejected';enrollment:null|'pending'|'approved'|'revoked';admin:boolean;position:Row|null;progress:Row[];submissions:Row[];revoked:boolean;writes:string[];signup:Row|null;privateReads:string[];authError:string|null;emailRequests:string[]};
+export type BackendState={profile:'pending'|'approved'|'rejected';fee:number;enrollment:null|'pending'|'approved'|'revoked';admin:boolean;position:Row|null;progress:Row[];submissions:Row[];revoked:boolean;writes:string[];signup:Row|null;privateReads:string[];authError:string|null;emailRequests:string[]};
 const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET, HEAD, POST, PATCH, OPTIONS','access-control-expose-headers':'content-range, x-total-count','content-type':'application/json'};
 export async function mockLearningBackend(page:Page,overrides:Partial<BackendState>={}){
- const state:BackendState={profile:'approved',enrollment:'approved',admin:false,position:null,progress:[],submissions:[],revoked:false,writes:[],signup:null,privateReads:[],authError:null,emailRequests:[],...overrides};
+ const state:BackendState={profile:'approved',fee:0,enrollment:'approved',admin:false,position:null,progress:[],submissions:[],revoked:false,writes:[],signup:null,privateReads:[],authError:null,emailRequests:[],...overrides};
  await page.addInitScript(()=>localStorage.setItem('braf-visit-opt-out','1'));
  // Intercept ALL Supabase API and auth traffic; never forward a fixture request.
  await page.context().route('https://*.supabase.co/**',async(route:Route)=>{
@@ -32,14 +32,14 @@ export async function mockLearningBackend(page:Page,overrides:Partial<BackendSta
   const table=path.split('/').pop()!,body=method==='POST'||method==='PATCH'?req.postDataJSON():null;
   const single=(req.headers().accept??'').includes('vnd.pgrst.object+json');
   const rows=(data:Row[])=>json(single?(data[0]??null):data,200,{'content-range':data.length?'0-'+(data.length-1)+'/'+data.length:'*/0'});
-  const allowed=state.admin||(state.profile==='approved'&&state.enrollment==='approved');
-  const enrollmentRow=()=>({user_id:learnerId,category:'Digital Skills',status:state.enrollment,fee_rwf:0,payment_instructions:null,payment_verified_at:null});
+  const allowed=state.admin||(state.enrollment==='approved'&&(state.profile==='approved'||(state.profile==='pending'&&state.fee===0)));
+  const enrollmentRow=()=>({user_id:learnerId,category:'Digital Skills',status:state.enrollment,fee_rwf:state.fee,payment_instructions:state.fee>0?'Fixture payment instructions':null,payment_verified_at:null});
   if(method==='GET'||method==='HEAD'){
    switch(table){
     case 'user_roles':return rows(state.admin?[{role:'admin'}]:[]);
     case 'profiles':return rows([{user_id:learnerId,full_name:'Fixture Learner',location:'Kigali',talent_category:'Digital Skills',status:state.profile}]);
     case 'training_enrollments':return rows(state.enrollment?[enrollmentRow()]:[]);
-    case 'program_settings':return rows([{category:'Digital Skills',name:'Digital Skills',description:'Fixture program',fee_rwf:0,payment_instructions:null}]);
+    case 'program_settings':return rows([{category:'Digital Skills',name:'Digital Skills',description:'Fixture program',fee_rwf:state.fee,payment_instructions:state.fee>0?'Fixture payment instructions':null}]);
     case 'training_module_catalog':return rows([trainingModule]);
     case 'training_modules':state.privateReads.push(table);return rows(allowed?[trainingModule]:[]);
     case 'training_lessons':state.privateReads.push(table);return rows(allowed?[lesson]:[]);
@@ -53,7 +53,7 @@ export async function mockLearningBackend(page:Page,overrides:Partial<BackendSta
     default:return rows([]);
    }
   }
-  if(table==='training_enrollments'&&method==='POST'&&state.profile==='approved'&&!state.enrollment){state.writes.push(table);state.enrollment='pending';return json(null,201);}
+  if(table==='training_enrollments'&&method==='POST'&&(state.profile==='approved'||(state.profile==='pending'&&state.fee===0))&&!state.enrollment){state.writes.push(table);state.enrollment=state.fee===0?'approved':'pending';return json(null,201);}
   if(!allowed||state.admin)return json({code:'42501',message:'Fixture access denied'},403);
   if(table==='training_study_positions'){
    if(method==='PATCH'&&!state.position)return rows([]);

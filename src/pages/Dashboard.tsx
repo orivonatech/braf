@@ -147,7 +147,8 @@ export default function Dashboard() {
   }
 
   if(loadError||!profile)return <main className="min-h-screen grid place-items-center px-4"><section className="w-full max-w-sm space-y-3"><h1 className="font-heading font-bold text-xl">Unable to open dashboard</h1><p role="alert" className="text-sm text-muted-foreground">Your account information could not be loaded. Please check your connection and try again.</p><div className="flex flex-wrap gap-3 items-center"><button type="button" className="btn-accent min-h-11" onClick={()=>setLoadAttempt(n=>n+1)}>Try again</button><button type="button" className="text-sm underline min-h-11" onClick={signOut}>Sign out</button></div></section></main>;
-  // WorkspaceRoute directs administrators to /admin. Only approved participants use this page.
+  // Pending members may use free learning; the general participant workspace still requires approval.
+  if(profile.status==='pending'&&activeTab==='learning')return <div className="min-h-screen bg-background workspace-compact"><header className="brand-chrome sticky top-0 z-40 flex items-center justify-between gap-3 px-4 py-3"><Link to="/" className="font-heading font-bold text-white"><span className="text-accent">B</span>RAF Ltd</Link><button onClick={signOut} className="text-white min-h-11 inline-flex items-center gap-2"><LogOut size={17}/>Sign out</button></header><main className="max-w-screen-2xl mx-auto px-4 py-4 space-y-3"><DigitalSkillsWorkspace/></main></div>;
   if (profile.status !== 'approved') {
     const rejected = profile?.status === 'rejected';
 
@@ -163,8 +164,9 @@ export default function Dashboard() {
           <p className="text-sm text-muted-foreground mt-2">
             {rejected
               ? 'Your registration was not approved. Please contact the BRAF team if you believe this is a mistake.'
-              : `Thanks for registering${profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! An administrator needs to approve your account before you can access your dashboard. Your dashboard will be available once approved.`}
+              : `Thanks for registering${profile?.full_name ? `, ${profile.full_name.split(' ')[0]}` : ''}! You can enroll in free courses and begin learning now. Other member features require administrator approval.`}
           </p>
+          {!rejected&&<Link to="/dashboard?tab=learning" className="btn-accent mt-4 w-full inline-flex justify-center">My learning</Link>}
           <Link to="/programs" className="mt-4 block text-sm font-semibold text-primary hover:underline">Explore public programs</Link>
           <button onClick={signOut} className="btn-accent mt-4 w-full flex items-center justify-center gap-2">
             <LogOut size={16} /> Sign Out
