@@ -127,3 +127,18 @@ test('Word and research resources have interactive exercises and practice files'
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  for(const [file,marker] of [['braf-monthly-budget.csv','=SUM(B2:B5)'],['braf-professional-letter.rtf','rtf1'],['braf-source-comparison.csv','Publication date']]){const response=await request.get('/practice/'+file);expect(response.ok()).toBe(true);expect(await response.text()).toContain(marker);}
 });
+
+test('free lessons share a compact responsive side-by-side reading and practice layout',async({page})=>{
+ for(const slug of ['excel-budget','word-professional-letter','safe-internet-research']){
+  await page.goto('/resources/'+slug);
+  const layout=page.getByTestId('resource-lesson-layout'),guide=page.getByTestId('resource-guide'),practice=page.getByTestId('resource-practice');
+  await expect(guide).toBeVisible();await expect(practice).toBeVisible();
+  const desktop=await page.evaluate(()=>window.innerWidth>=1024);
+  expect(await layout.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(desktop?2:1);
+  const a=await guide.boundingBox(),b=await practice.boundingBox();
+  if(desktop){expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);expect(b!.x).toBeGreaterThan(a!.x+a!.width-1);}
+  else{expect(b!.y).toBeGreaterThanOrEqual(a!.y+a!.height);}
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+  await expect(practice.getByRole('button',{name:'Reset exercise'})).toBeVisible();
+ }
+});
