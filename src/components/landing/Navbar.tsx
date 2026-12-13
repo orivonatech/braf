@@ -18,7 +18,7 @@ const navLinks = [
   { label: 'Contact', href: '#footer' },
 ];
 
-export default function Navbar() {
+export default function Navbar({activeSection}:{activeSection?:string}={}) {
   const [open, setOpen] = useState(false);
   const toggle=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
@@ -34,7 +34,7 @@ export default function Navbar() {
   const accountLabel=user ? (!loading && !role.loading && role.isAdmin ? 'Admin Dashboard' : 'My Dashboard') : 'Sign In';
   const accountPath=user ? (!loading&&!role.loading&&role.isAdmin?'/admin':'/dashboard') : '/login';
 
-  const activeLink=(href:string)=>href.startsWith('/')?location.pathname===href||location.pathname.startsWith(href+'/'):location.pathname==='/'&&(location.hash===href||(!location.hash&&href==='#home'));
+  const activeLink=(href:string)=>activeSection?href===activeSection:href.startsWith('/')?location.pathname===href||location.pathname.startsWith(href+'/'):location.pathname==='/'&&(location.hash===href||(!location.hash&&href==='#home'));
   const scrollTo = (href: string) => {
     setOpen(false);
     if(href.startsWith('/')){navigate(href);return;}

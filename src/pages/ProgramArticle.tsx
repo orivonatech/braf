@@ -42,8 +42,8 @@ export default function ProgramArticle(){
   if(isTalentCategory(category))return <Navigate to={programLink(category)} replace/>;
   return <div className="min-h-screen flex flex-col bg-background">
     <PublicSeo title={item?item.title+' | BRAF Ltd':'Program article | BRAF Ltd'} description={item?((isStem?stemSummary(item):articleExcerpt(item.description??'',item.title))||item.title).slice(0,160):'BRAF program article'} path={programArticleLink(id??'')} noindex={!item||query.isError} image={item?.file_type==='video'?item.thumbnail_url??undefined:item?.file_url}/>
-    <Navbar/>
-    <main id="main-content" tabIndex={-1} className="public-motion public-page-entry flex-1 w-full public-inner-page pb-6 sm:pb-8">
+    <Navbar activeSection={isAchievement?'#home':isStem?'#projects':undefined}/>
+    <main id="main-content" tabIndex={-1} className="flex-1 w-full public-inner-page pb-6 sm:pb-8">
       <div className="public-reading-shell">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mb-3">
           <Link to={isAchievement?"/#community":isStem?"/#projects":"/programs"} className="hover:underline">{isAchievement?"Community":isStem?"Projects":"Programs"}</Link>
@@ -61,9 +61,9 @@ export default function ProgramArticle(){
             <SharePage title={item.title} path={programArticleLink(item.id)}/>
           </div>
           {item.file_type==='video'?<video src={item.file_url} controls playsInline preload="metadata" className="block w-full max-w-2xl mx-auto max-h-[360px] rounded-lg object-contain bg-black"/>
-            :<ArticleImage src={item.file_url} alt={item.title} wrapperClassName="max-w-xl mx-auto" className="block w-full h-auto max-h-[280px] sm:max-h-[320px] rounded-lg object-contain"/>}
-          {item.description&&<div className="mt-4"><ArticleBody text={item.description} title={item.title} images={item.additional_images??[]}/></div>}
-          {!!item.additional_images?.length&&<section aria-label="Article image gallery" className="mt-5 space-y-3 max-w-3xl mx-auto"><h2 className="font-heading text-xl font-semibold border-b border-border pb-3">Gallery</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">{item.additional_images.map((url,i)=><figure key={url+i} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card"><ArticleImage src={url} loading="lazy" alt={item.title+' — image '+(i+2)} className="block w-full h-36 sm:h-40 lg:h-44 object-contain p-1"/><figcaption className="sr-only">Image {i+2} of {item.additional_images.length+1}</figcaption></figure>)}</div></section>}
+            :<ArticleImage src={item.file_url} alt={item.title} wrapperClassName={isAchievement?"w-fit max-w-full mx-auto overflow-hidden rounded-card":"w-fit max-w-full mx-auto overflow-hidden rounded-card"} className={isAchievement?"block max-w-full w-auto h-auto max-h-[480px] rounded-card object-contain":"block max-w-full w-auto h-auto max-h-[320px] rounded-card object-contain"}/>}
+          {item.description&&<div className="mt-4"><ArticleBody text={item.description} title={item.title} images={item.additional_images??[]} editorial={isAchievement}/></div>}
+          {!!item.additional_images?.length&&<section aria-label="Article image gallery" className="mt-5 space-y-3 max-w-3xl mx-auto"><h2 className="font-heading text-xl font-semibold border-b border-border pb-3">Gallery</h2><div className={"grid grid-cols-1 gap-3 items-start "+(item.additional_images.length===1?"":item.additional_images.length===2?"sm:grid-cols-2":"sm:grid-cols-2 lg:grid-cols-3")}>{item.additional_images.map((url,i)=><figure key={url+i} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card"><ArticleImage src={url} loading="lazy" alt={item.title+' — image '+(i+2)} wrapperClassName="overflow-hidden rounded-card" className="block w-full aspect-[4/3] h-auto object-contain"/><figcaption className="sr-only">Image {i+2} of {item.additional_images.length+1}</figcaption></figure>)}</div></section>}
           {!!item.tags?.length&&<div className="max-w-prose mx-auto mt-6 flex flex-wrap gap-2">{item.tags.map((tag,i)=><span key={i} className="rounded-md bg-card border border-border px-2 py-1 text-xs">{tag}</span>)}</div>}
         </article>}
       </div>
