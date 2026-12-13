@@ -149,3 +149,25 @@ test('shared learning layout preserves notes, demonstrations and separate assess
  await expect(page.getByTestId('virtual-lab-layout')).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
 });
+
+test('laboratory directory is grouped, card-free and responsive with all experiment links',async({page})=>{
+ await mockLearningBackend(page);
+ await signIn(page);
+ await page.goto('/labs');
+ await expect(page.getByRole('heading',{name:'Interactive learning laboratories',level:1})).toBeVisible();
+ const directory=page.getByTestId('lab-directory');
+ await expect(directory.getByRole('heading',{level:2})).toHaveCount(8);
+ await expect(directory.getByRole('link')).toHaveCount(10);
+ await expect(directory.getByText('Open experiment',{exact:true})).toHaveCount(0);
+ const paths=['bcd-decoder','logic-gates','ohms-law','series-parallel','computer-architecture','networking','robotics','motion','linear-functions','algorithms'];
+ for(const path of paths)await expect(directory.locator('a[href="/labs/'+path+'"]')).toHaveCount(1);
+ for(const item of await directory.getByTestId('lab-directory-entry').all())expect(await item.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');
+ expect(await directory.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=640?2:1));
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await directory.getByRole('link',{name:'Logic gates and Boolean algebra',exact:true}).click();
+ await expect(page).toHaveURL(/\/labs\/logic-gates$/);
+ await expect(page.getByTestId('virtual-lab-layout')).toBeVisible();
+ await page.getByRole('link',{name:'Open practice assessment'}).click();
+ await expect(page).toHaveURL(/\/labs\/logic-gates\/assessment$/);
+ await expect(page.getByText('Practice assessment only.',{exact:false})).toBeVisible();
+});
