@@ -19,7 +19,7 @@ for(const lab of [bcdLab,...virtualLabs]){
 }
 
 export default function LabDirectory(){
- return <div data-testid="lab-directory" className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
+ return <div data-testid="lab-directory" className="braf-lab-directory grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
   {Array.from(groups,([category,labs],index)=>{
    const {icon:Icon,color}=subjects[category]??{icon:Atom,color:'text-primary'};
    return <section key={category} aria-labelledby={'lab-subject-'+index} className="min-w-0 border-t border-border pt-3">

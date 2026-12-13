@@ -27,3 +27,11 @@
 .auth-footer a{color:hsl(var(--primary));font-weight:700;display:inline-flex;align-items:center;min-height:32px}
 .auth-copyright{text-align:center;margin-top:16px;font-size:11px;color:hsl(var(--muted-foreground))}
 @media(max-width:480px){.auth-page{padding:12px;align-items:flex-start}.auth-panel{padding:20px 16px}.auth-input{font-size:16px}.auth-header{margin-bottom:18px}}
+
+/* One clear sign-in surface with a restrained BRAF brand accent. */
+.auth-page{background:radial-gradient(ellipse at 10% 0%,hsl(var(--primary)/.07),transparent 45%),hsl(var(--background))}
+.auth-panel{border-top:3px solid hsl(var(--accent));box-shadow:0 6px 24px rgb(15 23 42 / .06)}
+.auth-brand{display:inline-flex;align-items:center;justify-content:center;gap:9px;align-self:center}
+.auth-brand img{width:44px;height:44px;object-fit:contain;background:#fff;border:1px solid hsl(var(--border));border-radius:8px;padding:2px}
+.auth-header h1{font-size:1.35rem;letter-spacing:-.025em}
+.auth-submit{min-height:48px}

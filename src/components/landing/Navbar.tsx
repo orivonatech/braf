@@ -33,6 +33,7 @@ export default function Navbar() {
   const accountLabel=user ? (!loading && !role.loading && role.isAdmin ? 'Admin Dashboard' : 'My Dashboard') : 'Sign In';
   const accountPath=user ? (!loading&&!role.loading&&role.isAdmin?'/admin':'/dashboard') : '/login';
 
+  const activeLink=(href:string)=>href.startsWith('/')?location.pathname===href||location.pathname.startsWith(href+'/'):location.pathname==='/'&&(location.hash===href||(!location.hash&&href==='#home'));
   const scrollTo = (href: string) => {
     setOpen(false);
     if(href.startsWith('/')){navigate(href);return;}
@@ -41,17 +42,17 @@ export default function Navbar() {
   };
 
   return (
-    <nav aria-label="Main navigation" className="fixed top-0 left-0 right-0 z-50 brand-chrome border-b border-white/15">
+    <nav aria-label="Main navigation" className="braf-public-nav fixed top-0 left-0 right-0 z-50 brand-chrome border-b border-white/15">
       <a href="#main-content" onClick={event=>{const main=document.getElementById('main-content')??document.querySelector<HTMLElement>('main');if(!main)return;event.preventDefault();setOpen(false);main.tabIndex=-1;main.focus({preventScroll:true});main.scrollIntoView({block:'start',behavior:'auto'});}} className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-3 focus:z-[60] focus:bg-[#111827] focus:text-white focus:px-4 focus:py-3 focus:rounded-md">Skip to main content</a>
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between py-2">
-        <Link to="/" className="flex items-center gap-2">
+        <Link to="/" className="flex shrink-0 items-center gap-2">
           <img src={brafLogo} alt="BRAF Ltd" className="h-10 w-10 rounded-md bg-white p-0.5 object-contain" />
           <span className="font-heading text-xl font-bold text-white"><span className="text-accent">B</span>RAF Ltd</span>
         </Link>
 
-        <div className="hidden lg:flex items-center gap-3 xl:gap-5">
+        <div className="hidden lg:flex items-center gap-2 xl:gap-4">
           {navLinks.map(l => (
-            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={(l.href==='/programs'||l.href==='/talents')&&location.pathname.startsWith(l.href)?'page':undefined} className={'text-sm font-body whitespace-nowrap hover:text-accent transition-colors '+((l.href==='/programs'||l.href==='/talents')&&location.pathname.startsWith(l.href)?'text-accent font-semibold':'text-white')}>
+            <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={activeLink(l.href)?(l.href.startsWith('/')?'page':'location'):undefined} className={'braf-nav-item text-sm font-body whitespace-nowrap hover:text-accent transition-colors '+(activeLink(l.href)?'text-accent font-semibold':'text-white')}>
               {l.label}
             </button>
           ))}
@@ -74,7 +75,7 @@ export default function Navbar() {
           >
             <div className="container mx-auto flex flex-col gap-2 px-4 sm:px-6 lg:px-8 py-3">
               {navLinks.map(l => (
-                <button key={l.label} onClick={() => scrollTo(l.href)} className="min-h-10 text-sm font-body text-white hover:text-accent text-left">
+                <button key={l.label} onClick={() => scrollTo(l.href)} aria-current={activeLink(l.href)?(l.href.startsWith('/')?'page':'location'):undefined} className={'min-h-11 px-2 rounded-md text-sm font-body hover:text-accent text-left '+(activeLink(l.href)?'text-accent bg-white/5 font-semibold':'text-white')}>
                   {l.label}
                 </button>
               ))}

@@ -255,3 +255,19 @@ test('unknown route provides accessible recovery navigation',async({page})=>{
  await expect(page).toHaveURL(/\/programs$/);
  await expect(page.getByTestId('academic-program-grid')).toBeVisible();
 });
+
+test('brand hierarchy and compact navigation remain responsive',async({page})=>{
+ await page.goto('/programs');
+ await expect(page.getByTestId('academic-program-grid')).toBeVisible();
+ const nav=page.getByRole('navigation',{name:'Main navigation'});
+ await expect(nav).toBeVisible();
+ const width=await page.evaluate(()=>window.innerWidth);
+ if(width>=1024)await expect(nav.getByRole('button',{name:'Academic',exact:true})).toHaveAttribute('aria-current','page');
+ await expect(page.locator('.braf-enrollment-band')).toBeVisible();
+ await expect(page.locator('.braf-enrollment-band a[href="/enroll/digital-skills"]')).toHaveCount(1);
+ await page.setViewportSize({width:320,height:700});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+ await page.goto('/login');
+ await expect(page.locator('.auth-brand img')).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});

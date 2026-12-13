@@ -298,3 +298,32 @@ html.braf-public-scroll .brand-chrome .container { width: 100%; max-width: 1280p
   hyphens: auto;
   overflow-wrap: anywhere;
 }
+
+/* BRAF visual refinement: editorial hierarchy, open directories, consistent chrome. */
+.braf-public-nav { box-shadow: 0 2px 10px rgb(15 23 42 / .12); }
+.braf-nav-item { position:relative; min-height:44px; padding-inline:2px; }
+.braf-nav-item[aria-current]::after { content:""; position:absolute; height:2px; background:#f59e0b; border-radius:2px; inset-inline:2px; bottom:4px; }
+.hero-kicker { display:flex; align-items:center; gap:9px; }
+.hero-kicker::before { content:""; height:2px; width:24px; flex:none; background:#f59e0b; }
+.braf-hero h1, .braf-hero [data-slide-layout="reserve"] .font-heading { letter-spacing:-.035em; }
+.public-home > div > section:not(#assessment) > div > header > h2,
+.public-home #assessment > div > header > h2 { font-size:clamp(1.35rem,2vw,1.85rem); letter-spacing:-.025em; line-height:1.25; }
+.public-home #programs > div > header,
+.public-home #solution > div > header,
+.public-home #projects > div > header,
+.public-home #assessment > div > header { padding-left:12px; border-left:3px solid #f59e0b; }
+.public-inner-page h1 { letter-spacing:-.025em; }
+.braf-open-directory article { padding-block:2px; }
+.braf-open-directory article h3 a, .braf-lab-directory li h3 a { text-decoration-thickness:1.5px; text-underline-offset:4px; }
+.braf-open-directory article h3 a:hover, .braf-lab-directory li h3 a:hover { text-decoration:underline; }
+.braf-enrollment-band { background:linear-gradient(100deg,hsl(var(--accent)/.085),transparent 85%); padding:12px; border-radius:0 0 6px 6px; }
+.braf-lab-directory section h2 { padding-bottom:3px; }
+.braf-lab-directory section h2 svg { stroke-width:1.8; }
+.braf-back-to-top { background:var(--brand-chrome); color:#fbbf24; box-shadow:0 3px 10px rgb(0 0 0 / .13); }
+.braf-back-to-top:hover { background:#26354b; color:#fff; }
+.public-prose, .public-prose > p { hyphens:none; overflow-wrap:break-word; }
+@media(max-width:639px) {
+ .public-prose, .public-prose > p { text-align:left; }
+ .braf-enrollment-band > div:first-child { flex-basis:100%; }
+ .braf-enrollment-band { padding:10px; }
+}
