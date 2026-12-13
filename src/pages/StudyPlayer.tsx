@@ -31,6 +31,7 @@ import WordTopicLab from '@/components/learning/WordTopicLab';
 import WordDiagram from '@/components/learning/WordDiagram';
 import WordPracticeResources from '@/components/learning/WordPracticeResources';
 import {wordModuleId,wordDiagramFor} from '@/lib/wordPractice';
+import GuidedTutorial from '@/components/learning/GuidedTutorial';
 import LessonText from '@/components/learning/LessonText';
 import PracticeQuiz from '@/components/learning/PracticeQuiz';
 import {worksheetText} from '@/lib/lessonContent';
@@ -137,6 +138,7 @@ function Reader({module,account,admin,draft=false}:{module:TrainingModule;accoun
  {diagram?<div className="learning-demo space-y-2.5"><WordDiagram kind={diagram}/><WordTopicLab key={step.id} kind={diagram}/></div>:webDemo&&current?<div className="learning-demo"><WebCourseDemo lesson={current.title}/></div>:hasAnimation&&current?<div className="learning-demo"><CourseAnimation module={module.title} topic={objective?current.title:step.title} lesson={objective?current.title:''} compact/></div>:null}
  </div>}{index===steps.findIndex(s=>s.lesson===rows[0]?.id&&s.kind==='practice')&&current&&(module.id===wordModuleId||/computer fundamentals|computer basics|introduction to computers/i.test(module.title))&&<TopicOneWorkshop key={module.id} word={module.id===wordModuleId} computer={/computer fundamentals|computer basics|introduction to computers/i.test(module.title)} lessonTitle={current.title}/>}{step.title==='Learning objectives'&&current&&/google workspace|google suite|g suite/i.test(module.title)&&/drive|safe sharing/i.test(current.title)&&<DriveSharingIntro/>}
  {step.kind==='review'&&current&&<details className="border rounded-lg p-4"><summary className="cursor-pointer font-semibold">Reveal answers</summary><div className="mt-3"><LessonText text={current.check_answer}/></div></details>}
+ {step.kind==='practice'&&current&&index===steps.findIndex(s=>s.lesson===current.id&&s.kind==='practice')&&<GuidedTutorial category={module.category} title={current.title}/>}
  {step.kind==='practice'&&current&&<a href={"data:text/plain;charset=utf-8,"+encodeURIComponent(worksheetText(current,module.category))} download={"BRAF-Lesson-"+current.position+"-worksheet.txt"} className="inline-flex gap-2 items-center border rounded-lg px-3 py-2 text-sm font-semibold"><Download size={16}/>Download worksheet</a>}
  </>}
  </Suspense></div>

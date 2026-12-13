@@ -1,0 +1,1402 @@
+[
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "Internet, World Wide Web and browsers",
+    "question": "Which component resolves a hostname to an address?",
+    "options": [
+      "DNS",
+      "HTML",
+      "CSS",
+      "JSP"
+    ],
+    "correct_index": 0,
+    "explanation": "DNS. Review the guided tutorial and worked example for Internet, World Wide Web and browsers.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "Internet, World Wide Web and browsers",
+    "question": "What can a browser request after receiving HTML?",
+    "options": [
+      "All files on the server",
+      "A linked stylesheet",
+      "The server's private source by default",
+      "A database password"
+    ],
+    "correct_index": 1,
+    "explanation": "A linked stylesheet. Review the guided tutorial and worked example for Internet, World Wide Web and browsers.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "Internet, World Wide Web and browsers",
+    "question": "What does a 404 normally indicate?",
+    "options": [
+      "A valid password",
+      "The browser has no memory",
+      "The requested resource was not found",
+      "All Internet connections failed"
+    ],
+    "correct_index": 2,
+    "explanation": "The requested resource was not found. Review the guided tutorial and worked example for Internet, World Wide Web and browsers.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "Internet, World Wide Web and browsers",
+    "question": "Why inspect the Network panel?",
+    "options": [
+      "Edit the server's database directly",
+      "Guarantee website trustworthiness",
+      "Replace all server tests",
+      "Observe actual request and response details"
+    ],
+    "correct_index": 3,
+    "explanation": "Observe actual request and response details. Review the guided tutorial and worked example for Internet, World Wide Web and browsers.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "URLs, MIME types, HTTP and HTTPS",
+    "question": "Which URL component usually remains in the browser?",
+    "options": [
+      "Query",
+      "Fragment",
+      "Host",
+      "Path"
+    ],
+    "correct_index": 1,
+    "explanation": "Fragment. Review the guided tutorial and worked example for URLs, MIME types, HTTP and HTTPS.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "URLs, MIME types, HTTP and HTTPS",
+    "question": "What does Content-Type describe?",
+    "options": [
+      "The server's physical location",
+      "The DNS cache",
+      "The response representation",
+      "The user's password"
+    ],
+    "correct_index": 2,
+    "explanation": "The response representation. Review the guided tutorial and worked example for URLs, MIME types, HTTP and HTTPS.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "URLs, MIME types, HTTP and HTTPS",
+    "question": "Which status means a request was successful?",
+    "options": [
+      "404",
+      "500",
+      "400",
+      "200"
+    ],
+    "correct_index": 3,
+    "explanation": "200. Review the guided tutorial and worked example for URLs, MIME types, HTTP and HTTPS.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "URLs, MIME types, HTTP and HTTPS",
+    "question": "What makes HTTPS different from plain HTTP?",
+    "options": [
+      "TLS protects the transport",
+      "It always uses POST",
+      "It prevents every website error",
+      "It guarantees true content"
+    ],
+    "correct_index": 0,
+    "explanation": "TLS protects the transport. Review the guided tutorial and worked example for URLs, MIME types, HTTP and HTTPS.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP setup, syntax and variables",
+    "question": "Which syntax assigns a PHP variable?",
+    "options": [
+      "var course := Web",
+      "#course = Web",
+      "$course = 'Web';",
+      "course: 'Web'"
+    ],
+    "correct_index": 2,
+    "explanation": "$course = 'Web';. Review the guided tutorial and worked example for PHP setup, syntax and variables.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP setup, syntax and variables",
+    "question": "Where does a normal function parameter exist?",
+    "options": [
+      "Only inside the browser address bar",
+      "In all database tables",
+      "In every unrelated PHP script",
+      "Inside the function's local scope"
+    ],
+    "correct_index": 3,
+    "explanation": "Inside the function's local scope. Review the guided tutorial and worked example for PHP setup, syntax and variables.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP setup, syntax and variables",
+    "question": "What does echo do?",
+    "options": [
+      "Writes output",
+      "Creates a database",
+      "Stops the operating system",
+      "Declares a class"
+    ],
+    "correct_index": 0,
+    "explanation": "Writes output. Review the guided tutorial and worked example for PHP setup, syntax and variables.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP setup, syntax and variables",
+    "question": "Why pass a function an argument?",
+    "options": [
+      "Prevents any output",
+      "Makes inputs explicit and testable",
+      "Guarantees all variables are global",
+      "Disables type checks"
+    ],
+    "correct_index": 1,
+    "explanation": "Makes inputs explicit and testable. Review the guided tutorial and worked example for PHP setup, syntax and variables.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP data types and strings",
+    "question": "What does strpos return for a match at index zero?",
+    "options": [
+      "Boolean false",
+      "Null always",
+      "The whole string",
+      "Integer 0"
+    ],
+    "correct_index": 3,
+    "explanation": "Integer 0. Review the guided tutorial and worked example for PHP data types and strings.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP data types and strings",
+    "question": "Which operator joins PHP strings?",
+    "options": [
+      ".",
+      "+",
+      "&&",
+      "=="
+    ],
+    "correct_index": 0,
+    "explanation": ".. Review the guided tutorial and worked example for PHP data types and strings.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP data types and strings",
+    "question": "Which tool reveals a PHP value's type?",
+    "options": [
+      "exit",
+      "var_dump",
+      "echo only",
+      "strlen only"
+    ],
+    "correct_index": 1,
+    "explanation": "var_dump. Review the guided tutorial and worked example for PHP data types and strings.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP data types and strings",
+    "question": "Which value represents an absent value?",
+    "options": [
+      "The string '0'",
+      "Every false comparison",
+      "null",
+      "A guaranteed empty array"
+    ],
+    "correct_index": 2,
+    "explanation": "null. Review the guided tutorial and worked example for PHP data types and strings.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP operators and decision making",
+    "question": "Which operator compares type and value?",
+    "options": [
+      "===",
+      "=",
+      "+",
+      "."
+    ],
+    "correct_index": 0,
+    "explanation": "===. Review the guided tutorial and worked example for PHP operators and decision making.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP operators and decision making",
+    "question": "What should a negative fee produce in this example?",
+    "options": [
+      "Always zero",
+      "Invalid",
+      "Free",
+      "Paid"
+    ],
+    "correct_index": 1,
+    "explanation": "Invalid. Review the guided tutorial and worked example for PHP operators and decision making.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP operators and decision making",
+    "question": "What is (7 + 3) * 2?",
+    "options": [
+      "17",
+      "23",
+      "20",
+      "13"
+    ],
+    "correct_index": 2,
+    "explanation": "20. Review the guided tutorial and worked example for PHP operators and decision making.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP operators and decision making",
+    "question": "Which test covers a boundary?",
+    "options": [
+      "Only fee 25000",
+      "Only a random large fee",
+      "No input at all",
+      "Fee 0 and -1"
+    ],
+    "correct_index": 3,
+    "explanation": "Fee 0 and -1. Review the guided tutorial and worked example for PHP operators and decision making.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP loops and functions",
+    "question": "What should total([]) return?",
+    "options": [
+      "A new browser window",
+      "0",
+      "An undefined value always",
+      "6000"
+    ],
+    "correct_index": 1,
+    "explanation": "0. Review the guided tutorial and worked example for PHP loops and functions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP loops and functions",
+    "question": "Which loop visits array elements directly?",
+    "options": [
+      "if",
+      "return",
+      "foreach",
+      "switch"
+    ],
+    "correct_index": 2,
+    "explanation": "foreach. Review the guided tutorial and worked example for PHP loops and functions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP loops and functions",
+    "question": "What does return do?",
+    "options": [
+      "Always prints HTML",
+      "Restarts the loop",
+      "Deletes the function",
+      "Passes a result back to the caller"
+    ],
+    "correct_index": 3,
+    "explanation": "Passes a result back to the caller. Review the guided tutorial and worked example for PHP loops and functions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "PHP loops and functions",
+    "question": "Why initialize $sum before the loop?",
+    "options": [
+      "Defines the starting total",
+      "Forces the array to be nonempty",
+      "Removes all items",
+      "Prevents function calls"
+    ],
+    "correct_index": 0,
+    "explanation": "Defines the starting total. Review the guided tutorial and worked example for PHP loops and functions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "MVC design and PHP frameworks",
+    "question": "Which MVC component handles the request?",
+    "options": [
+      "CSS",
+      "Browser cache",
+      "Controller",
+      "View"
+    ],
+    "correct_index": 2,
+    "explanation": "Controller. Review the guided tutorial and worked example for MVC design and PHP frameworks.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "MVC design and PHP frameworks",
+    "question": "Where should reusable fee calculations belong?",
+    "options": [
+      "A decorative image",
+      "HTML heading",
+      "URL fragment",
+      "Model or service"
+    ],
+    "correct_index": 3,
+    "explanation": "Model or service. Review the guided tutorial and worked example for MVC design and PHP frameworks.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "MVC design and PHP frameworks",
+    "question": "Why separate the view?",
+    "options": [
+      "Presentation can change independently of calculation",
+      "It makes validation unnecessary",
+      "It stores all passwords",
+      "It replaces the server"
+    ],
+    "correct_index": 0,
+    "explanation": "Presentation can change independently of calculation. Review the guided tutorial and worked example for MVC design and PHP frameworks.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000001",
+    "topic": "MVC design and PHP frameworks",
+    "question": "What should happen to user-supplied HTML text?",
+    "options": [
+      "Ignore all input",
+      "Escape it for the output context",
+      "Render it as executable HTML automatically",
+      "Store it as a password"
+    ],
+    "correct_index": 1,
+    "explanation": "Escape it for the output context. Review the guided tutorial and worked example for MVC design and PHP frameworks.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlets, containers and MVC",
+    "question": "Who manages servlet instances?",
+    "options": [
+      "Browser DOM",
+      "CSS engine",
+      "Spreadsheet",
+      "Servlet container"
+    ],
+    "correct_index": 3,
+    "explanation": "Servlet container. Review the guided tutorial and worked example for Servlets, containers and MVC.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlets, containers and MVC",
+    "question": "Which annotation maps the lab servlet?",
+    "options": [
+      "@WebServlet",
+      "@Entity",
+      "@Deprecated",
+      "@Override only"
+    ],
+    "correct_index": 0,
+    "explanation": "@WebServlet. Review the guided tutorial and worked example for Servlets, containers and MVC.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlets, containers and MVC",
+    "question": "Which handler handles GET in HttpServlet?",
+    "options": [
+      "main",
+      "doGet",
+      "init only",
+      "destroy"
+    ],
+    "correct_index": 1,
+    "explanation": "doGet. Review the guided tutorial and worked example for Servlets, containers and MVC.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlets, containers and MVC",
+    "question": "Why must servlet API imports match the server?",
+    "options": [
+      "It removes the need for Java",
+      "It encrypts SQL",
+      "Incompatible APIs can fail deployment",
+      "It changes all URL schemes"
+    ],
+    "correct_index": 2,
+    "explanation": "Incompatible APIs can fail deployment. Review the guided tutorial and worked example for Servlets, containers and MVC.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlet lifecycle and configuration",
+    "question": "Which lifecycle method initializes an instance?",
+    "options": [
+      "init",
+      "doGet",
+      "destroy",
+      "getParameter"
+    ],
+    "correct_index": 0,
+    "explanation": "init. Review the guided tutorial and worked example for Servlet lifecycle and configuration.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlet lifecycle and configuration",
+    "question": "Which method is invoked when removing an instance normally?",
+    "options": [
+      "forward",
+      "destroy",
+      "init",
+      "setAttribute"
+    ],
+    "correct_index": 1,
+    "explanation": "destroy. Review the guided tutorial and worked example for Servlet lifecycle and configuration.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlet lifecycle and configuration",
+    "question": "Why avoid request-specific mutable instance fields?",
+    "options": [
+      "They always become database rows",
+      "They make HTTP encrypted",
+      "Concurrent requests may overwrite each other's state",
+      "They disable HTML"
+    ],
+    "correct_index": 2,
+    "explanation": "Concurrent requests may overwrite each other's state. Review the guided tutorial and worked example for Servlet lifecycle and configuration.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Servlet lifecycle and configuration",
+    "question": "What does ServletContext represent?",
+    "options": [
+      "A single browser tab's HTML",
+      "A SQL result row",
+      "A PHP variable",
+      "Application-wide context"
+    ],
+    "correct_index": 3,
+    "explanation": "Application-wide context. Review the guided tutorial and worked example for Servlet lifecycle and configuration.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "HTTP requests, forms and responses",
+    "question": "What can getParameter return if missing?",
+    "options": [
+      "An integer automatically",
+      "null",
+      "Always an empty list",
+      "An HTTP response"
+    ],
+    "correct_index": 1,
+    "explanation": "null. Review the guided tutorial and worked example for HTTP requests, forms and responses.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "HTTP requests, forms and responses",
+    "question": "Which status indicates malformed or invalid input?",
+    "options": [
+      "404 only",
+      "301",
+      "400",
+      "200"
+    ],
+    "correct_index": 2,
+    "explanation": "400. Review the guided tutorial and worked example for HTTP requests, forms and responses.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "HTTP requests, forms and responses",
+    "question": "What does text/plain communicate?",
+    "options": [
+      "Execute Java in the browser",
+      "Open a spreadsheet",
+      "Encrypt all traffic",
+      "Treat the body as plain text"
+    ],
+    "correct_index": 3,
+    "explanation": "Treat the body as plain text. Review the guided tutorial and worked example for HTTP requests, forms and responses.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "HTTP requests, forms and responses",
+    "question": "Why validate POST input on the server?",
+    "options": [
+      "Clients can bypass browser validation",
+      "POST guarantees valid values",
+      "It creates CSS",
+      "It removes HTTP"
+    ],
+    "correct_index": 0,
+    "explanation": "Clients can bypass browser validation. Review the guided tutorial and worked example for HTTP requests, forms and responses.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "JDBC architecture and database queries",
+    "question": "Which object binds values to SQL placeholders?",
+    "options": [
+      "ServletConfig",
+      "PrintWriter",
+      "PreparedStatement",
+      "HttpServletResponse"
+    ],
+    "correct_index": 2,
+    "explanation": "PreparedStatement. Review the guided tutorial and worked example for JDBC architecture and database queries.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "JDBC architecture and database queries",
+    "question": "What moves to the next query row?",
+    "options": [
+      "Connection.close()",
+      "req.forward()",
+      "echo",
+      "ResultSet.next()"
+    ],
+    "correct_index": 3,
+    "explanation": "ResultSet.next(). Review the guided tutorial and worked example for JDBC architecture and database queries.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "JDBC architecture and database queries",
+    "question": "What should an empty result mean?",
+    "options": [
+      "No matching row, handled explicitly",
+      "Always a database crash",
+      "All records returned",
+      "Automatic administrator access"
+    ],
+    "correct_index": 0,
+    "explanation": "No matching row, handled explicitly. Review the guided tutorial and worked example for JDBC architecture and database queries.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "JDBC architecture and database queries",
+    "question": "Why use try-with-resources?",
+    "options": [
+      "Makes every query public",
+      "Closes database resources reliably",
+      "Disables input validation",
+      "Changes GET into POST"
+    ],
+    "correct_index": 1,
+    "explanation": "Closes database resources reliably. Review the guided tutorial and worked example for JDBC architecture and database queries.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Passing control and data between pages",
+    "question": "Which operation preserves request attributes?",
+    "options": [
+      "sendRedirect",
+      "Opening a new tab",
+      "A new independent GET",
+      "forward"
+    ],
+    "correct_index": 3,
+    "explanation": "forward. Review the guided tutorial and worked example for Passing control and data between pages.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Passing control and data between pages",
+    "question": "What does a redirect tell the browser to do?",
+    "options": [
+      "Make another request",
+      "Run Java locally",
+      "Reuse all server-side attributes automatically",
+      "Disable cookies"
+    ],
+    "correct_index": 0,
+    "explanation": "Make another request. Review the guided tutorial and worked example for Passing control and data between pages.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Passing control and data between pages",
+    "question": "Where can a protected JSP be placed?",
+    "options": [
+      "A browser bookmark",
+      "WEB-INF",
+      "The URL query string",
+      "The database password field"
+    ],
+    "correct_index": 1,
+    "explanation": "WEB-INF. Review the guided tutorial and worked example for Passing control and data between pages.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000002",
+    "topic": "Passing control and data between pages",
+    "question": "Which scope is suitable for one response's model data?",
+    "options": [
+      "Permanent public storage",
+      "Every session forever",
+      "Request",
+      "Global application for all users"
+    ],
+    "correct_index": 2,
+    "explanation": "Request. Review the guided tutorial and worked example for Passing control and data between pages.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "JSP and dynamic content generation",
+    "question": "What does the JSP container generate?",
+    "options": [
+      "A servlet",
+      "A CSS-only file",
+      "A spreadsheet",
+      "A DNS entry"
+    ],
+    "correct_index": 0,
+    "explanation": "A servlet. Review the guided tutorial and worked example for JSP and dynamic content generation.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "JSP and dynamic content generation",
+    "question": "What does the browser receive?",
+    "options": [
+      "The server's database connection",
+      "Rendered response HTML",
+      "All JSP source and secrets",
+      "A Java compiler"
+    ],
+    "correct_index": 1,
+    "explanation": "Rendered response HTML. Review the guided tutorial and worked example for JSP and dynamic content generation.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "JSP and dynamic content generation",
+    "question": "When may translation be skipped?",
+    "options": [
+      "When the browser has no CSS",
+      "When the URL includes a fragment",
+      "When a current compiled servlet can be reused",
+      "Whenever HTTP is disabled"
+    ],
+    "correct_index": 2,
+    "explanation": "When a current compiled servlet can be reused. Review the guided tutorial and worked example for JSP and dynamic content generation.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "JSP and dynamic content generation",
+    "question": "Where should business calculations reside?",
+    "options": [
+      "Every HTML heading",
+      "Browser history",
+      "A page footer",
+      "Controller or service layer"
+    ],
+    "correct_index": 3,
+    "explanation": "Controller or service layer. Review the guided tutorial and worked example for JSP and dynamic content generation.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Scripting elements and directives",
+    "question": "Which syntax configures JSP translation?",
+    "options": [
+      "<!-- ... -->",
+      "<%@ page ... %>",
+      "<%= ... %>",
+      "<%! ... %>"
+    ],
+    "correct_index": 1,
+    "explanation": "<%@ page ... %>. Review the guided tutorial and worked example for Scripting elements and directives.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Scripting elements and directives",
+    "question": "Which syntax outputs a computed value?",
+    "options": [
+      "<%! ... %>",
+      "An HTML comment",
+      "<%= ... %>",
+      "<%@ ... %>"
+    ],
+    "correct_index": 2,
+    "explanation": "<%= ... %>. Review the guided tutorial and worked example for Scripting elements and directives.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Scripting elements and directives",
+    "question": "What is 8 * 4?",
+    "options": [
+      "12",
+      "84",
+      "2",
+      "32"
+    ],
+    "correct_index": 3,
+    "explanation": "32. Review the guided tutorial and worked example for Scripting elements and directives.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Scripting elements and directives",
+    "question": "Why move calculations out of JSP?",
+    "options": [
+      "Separation and testability",
+      "The browser cannot display numbers",
+      "It removes the need for HTTP",
+      "It exposes source code"
+    ],
+    "correct_index": 0,
+    "explanation": "Separation and testability. Review the guided tutorial and worked example for Scripting elements and directives.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Implicit objects, attributes and conditions",
+    "question": "Which implicit object holds request attributes?",
+    "options": [
+      "config",
+      "page",
+      "request",
+      "out"
+    ],
+    "correct_index": 2,
+    "explanation": "request. Review the guided tutorial and worked example for Implicit objects, attributes and conditions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Implicit objects, attributes and conditions",
+    "question": "Which scope is shared across the application?",
+    "options": [
+      "request",
+      "A local method variable",
+      "The current HTML tag",
+      "application"
+    ],
+    "correct_index": 3,
+    "explanation": "application. Review the guided tutorial and worked example for Implicit objects, attributes and conditions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Implicit objects, attributes and conditions",
+    "question": "When does exception become available as an implicit object?",
+    "options": [
+      "On an error page",
+      "On every ordinary JSP always",
+      "Only in CSS",
+      "Only in the browser"
+    ],
+    "correct_index": 0,
+    "explanation": "On an error page. Review the guided tutorial and worked example for Implicit objects, attributes and conditions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Implicit objects, attributes and conditions",
+    "question": "Which value should render a c:if body?",
+    "options": [
+      "Every string regardless of expression",
+      "true",
+      "false",
+      "null always"
+    ],
+    "correct_index": 1,
+    "explanation": "true. Review the guided tutorial and worked example for Implicit objects, attributes and conditions.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Error handling and debugging",
+    "question": "Which directive marks a JSP error page?",
+    "options": [
+      "contentType",
+      "language",
+      "session",
+      "isErrorPage"
+    ],
+    "correct_index": 3,
+    "explanation": "isErrorPage. Review the guided tutorial and worked example for Error handling and debugging.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Error handling and debugging",
+    "question": "Where should detailed diagnostics be recorded?",
+    "options": [
+      "Authorized server logs",
+      "Every public error page",
+      "A URL fragment",
+      "An unprotected download"
+    ],
+    "correct_index": 0,
+    "explanation": "Authorized server logs. Review the guided tutorial and worked example for Error handling and debugging.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Error handling and debugging",
+    "question": "Why test the HTTP status?",
+    "options": [
+      "It changes JSP into Python",
+      "A friendly error body may hide a failure",
+      "It makes all requests encrypted",
+      "It removes the error"
+    ],
+    "correct_index": 1,
+    "explanation": "A friendly error body may hide a failure. Review the guided tutorial and worked example for Error handling and debugging.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000003",
+    "topic": "Error handling and debugging",
+    "question": "What should the user-facing failure message avoid?",
+    "options": [
+      "Readable language",
+      "A safe retry instruction",
+      "Internal stack traces and secrets",
+      "Clear guidance"
+    ],
+    "correct_index": 2,
+    "explanation": "Internal stack traces and secrets. Review the guided tutorial and worked example for Error handling and debugging.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring overview and design principles",
+    "question": "What is dependency injection?",
+    "options": [
+      "Supplying collaborators externally",
+      "Adding CSS to HTML",
+      "Connecting every user to a database",
+      "Writing all logic in a controller"
+    ],
+    "correct_index": 0,
+    "explanation": "Supplying collaborators externally. Review the guided tutorial and worked example for Spring overview and design principles.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring overview and design principles",
+    "question": "What makes a test service useful?",
+    "options": [
+      "It removes all tests",
+      "Predictable data independent of production storage",
+      "It guarantees payment",
+      "It changes HTTP methods"
+    ],
+    "correct_index": 1,
+    "explanation": "Predictable data independent of production storage. Review the guided tutorial and worked example for Spring overview and design principles.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring overview and design principles",
+    "question": "What does Spring Boot simplify?",
+    "options": [
+      "Browser hardware repair",
+      "Every authorization decision",
+      "Configuration and application startup",
+      "All database design automatically"
+    ],
+    "correct_index": 2,
+    "explanation": "Configuration and application startup. Review the guided tutorial and worked example for Spring overview and design principles.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring overview and design principles",
+    "question": "Which layer can hold reusable business logic?",
+    "options": [
+      "HTML title",
+      "URL fragment",
+      "Browser cache",
+      "Service"
+    ],
+    "correct_index": 3,
+    "explanation": "Service. Review the guided tutorial and worked example for Spring overview and design principles.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring MVC request processing",
+    "question": "Which component is the front controller?",
+    "options": [
+      "CSS selector",
+      "DispatcherServlet",
+      "JDBC driver",
+      "Template filename"
+    ],
+    "correct_index": 1,
+    "explanation": "DispatcherServlet. Review the guided tutorial and worked example for Spring MVC request processing.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring MVC request processing",
+    "question": "What locates the mapped controller?",
+    "options": [
+      "A spreadsheet formula",
+      "A password manager",
+      "Handler mapping",
+      "Browser history"
+    ],
+    "correct_index": 2,
+    "explanation": "Handler mapping. Review the guided tutorial and worked example for Spring MVC request processing.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring MVC request processing",
+    "question": "What maps a logical view name to a template?",
+    "options": [
+      "DNS",
+      "Request parameter",
+      "Servlet destroy",
+      "View resolver"
+    ],
+    "correct_index": 3,
+    "explanation": "View resolver. Review the guided tutorial and worked example for Spring MVC request processing.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Spring MVC request processing",
+    "question": "What normally happens for an unmapped route?",
+    "options": [
+      "404",
+      "Always 200",
+      "A new database row",
+      "Automatic sign-in"
+    ],
+    "correct_index": 0,
+    "explanation": "404. Review the guided tutorial and worked example for Spring MVC request processing.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Controllers, handler methods and models",
+    "question": "What does @GetMapping specify?",
+    "options": [
+      "A template's font",
+      "An encryption key",
+      "A GET request route",
+      "A database schema"
+    ],
+    "correct_index": 2,
+    "explanation": "A GET request route. Review the guided tutorial and worked example for Controllers, handler methods and models.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Controllers, handler methods and models",
+    "question": "What does Model.addAttribute provide?",
+    "options": [
+      "A new network socket",
+      "A compiled servlet class",
+      "A user password",
+      "Named data for the view"
+    ],
+    "correct_index": 3,
+    "explanation": "Named data for the view. Review the guided tutorial and worked example for Controllers, handler methods and models.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Controllers, handler methods and models",
+    "question": "What can a normal controller String return represent?",
+    "options": [
+      "Logical view name",
+      "A guaranteed database row",
+      "A CSS file always",
+      "A session token"
+    ],
+    "correct_index": 0,
+    "explanation": "Logical view name. Review the guided tutorial and worked example for Controllers, handler methods and models.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Controllers, handler methods and models",
+    "question": "Which method is typically used to submit a form?",
+    "options": [
+      "CONNECT",
+      "POST",
+      "GET for every change",
+      "TRACE"
+    ],
+    "correct_index": 1,
+    "explanation": "POST. Review the guided tutorial and worked example for Controllers, handler methods and models.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Form processing and exception handling",
+    "question": "Where must important input validation occur?",
+    "options": [
+      "Only browser CSS",
+      "A public image",
+      "A URL fragment",
+      "Server"
+    ],
+    "correct_index": 3,
+    "explanation": "Server. Review the guided tutorial and worked example for Form processing and exception handling.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Form processing and exception handling",
+    "question": "What should blank required input produce in the lab?",
+    "options": [
+      "400 and validation message",
+      "Always account created",
+      "Database password displayed",
+      "Unconditional 200 success"
+    ],
+    "correct_index": 0,
+    "explanation": "400 and validation message. Review the guided tutorial and worked example for Form processing and exception handling.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Form processing and exception handling",
+    "question": "What does CSRF protection help prevent?",
+    "options": [
+      "Every broken image",
+      "Unauthorized cross-site requests using a user's session",
+      "All typing errors",
+      "Every database outage"
+    ],
+    "correct_index": 1,
+    "explanation": "Unauthorized cross-site requests using a user's session. Review the guided tutorial and worked example for Form processing and exception handling.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Form processing and exception handling",
+    "question": "Why keep the lab stateless?",
+    "options": [
+      "It disables HTTP",
+      "It removes all checks",
+      "It demonstrates validation without storing real accounts",
+      "It guarantees production security"
+    ],
+    "correct_index": 2,
+    "explanation": "It demonstrates validation without storing real accounts. Review the guided tutorial and worked example for Form processing and exception handling.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Web server configuration and Spring applications",
+    "question": "What executes Java applications?",
+    "options": [
+      "JVM provided by a compatible Java runtime",
+      "PHP interpreter",
+      "CSS stylesheet",
+      "Browser bookmark"
+    ],
+    "correct_index": 0,
+    "explanation": "JVM provided by a compatible Java runtime. Review the guided tutorial and worked example for Web server configuration and Spring applications.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Web server configuration and Spring applications",
+    "question": "What does a build alone prove?",
+    "options": [
+      "The app is publicly deployed",
+      "Compilation or packaging succeeded",
+      "Every HTTP request works",
+      "All security is guaranteed"
+    ],
+    "correct_index": 1,
+    "explanation": "Compilation or packaging succeeded. Review the guided tutorial and worked example for Web server configuration and Spring applications.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Web server configuration and Spring applications",
+    "question": "What is a smoke test?",
+    "options": [
+      "A replacement for all tests",
+      "A graphics animation",
+      "A small check that the running application responds as expected",
+      "A complete security proof"
+    ],
+    "correct_index": 2,
+    "explanation": "A small check that the running application responds as expected. Review the guided tutorial and worked example for Web server configuration and Spring applications.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000004",
+    "topic": "Web server configuration and Spring applications",
+    "question": "Why bind a training server to 127.0.0.1?",
+    "options": [
+      "Makes it a public Internet service",
+      "Removes all passwords",
+      "Changes Java to PHP",
+      "Restricts the intended listener to local access"
+    ],
+    "correct_index": 3,
+    "explanation": "Restricts the intended listener to local access. Review the guided tutorial and worked example for Web server configuration and Spring applications.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Introduction to Django and architecture",
+    "question": "Which component dispatches Django URLs?",
+    "options": [
+      "Python package name alone",
+      "URL configuration",
+      "Database column",
+      "CSS class"
+    ],
+    "correct_index": 1,
+    "explanation": "URL configuration. Review the guided tutorial and worked example for Introduction to Django and architecture.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Introduction to Django and architecture",
+    "question": "Which Django component renders presentation?",
+    "options": [
+      "Migration",
+      "Database connection",
+      "Template",
+      "Model"
+    ],
+    "correct_index": 2,
+    "explanation": "Template. Review the guided tutorial and worked example for Introduction to Django and architecture.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Introduction to Django and architecture",
+    "question": "Which component handles a request and selects a response?",
+    "options": [
+      "Template only",
+      "Database table",
+      "Image file",
+      "View"
+    ],
+    "correct_index": 3,
+    "explanation": "View. Review the guided tutorial and worked example for Introduction to Django and architecture.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Introduction to Django and architecture",
+    "question": "What does the ORM do?",
+    "options": [
+      "Maps model operations to database access",
+      "Generates every CSS rule",
+      "Encrypts every request",
+      "Replaces validation"
+    ],
+    "correct_index": 0,
+    "explanation": "Maps model operations to database access. Review the guided tutorial and worked example for Introduction to Django and architecture.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django models and database backends",
+    "question": "Which command creates migration descriptions?",
+    "options": [
+      "seed_courses",
+      "test only",
+      "makemigrations",
+      "runserver"
+    ],
+    "correct_index": 2,
+    "explanation": "makemigrations. Review the guided tutorial and worked example for Django models and database backends.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django models and database backends",
+    "question": "Which command applies migrations?",
+    "options": [
+      "makemigrations alone",
+      "render",
+      "urlpatterns",
+      "migrate"
+    ],
+    "correct_index": 3,
+    "explanation": "migrate. Review the guided tutorial and worked example for Django models and database backends.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django models and database backends",
+    "question": "Why mark a course code unique?",
+    "options": [
+      "Prevents duplicate identifiers",
+      "Makes all records private",
+      "Removes the need for a field",
+      "Automatically generates HTML"
+    ],
+    "correct_index": 0,
+    "explanation": "Prevents duplicate identifiers. Review the guided tutorial and worked example for Django models and database backends.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django models and database backends",
+    "question": "Why use SQLite for this lab?",
+    "options": [
+      "It removes the need for migrations",
+      "Convenient isolated local storage",
+      "It is the only Django backend",
+      "It connects to BRAF production"
+    ],
+    "correct_index": 1,
+    "explanation": "Convenient isolated local storage. Review the guided tutorial and worked example for Django models and database backends.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django URLs, views and templates",
+    "question": "What does render combine?",
+    "options": [
+      "Only CSS and DNS",
+      "A password and database key",
+      "A migration and JDK",
+      "Request, template and context"
+    ],
+    "correct_index": 3,
+    "explanation": "Request, template and context. Review the guided tutorial and worked example for Django URLs, views and templates.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django URLs, views and templates",
+    "question": "Which template clause handles no loop records?",
+    "options": [
+      "empty",
+      "else if Java",
+      "finally",
+      "destroy"
+    ],
+    "correct_index": 0,
+    "explanation": "empty. Review the guided tutorial and worked example for Django URLs, views and templates.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django URLs, views and templates",
+    "question": "What does Course.objects.all() retrieve?",
+    "options": [
+      "A CSS file",
+      "A QuerySet of course records",
+      "Every browser tab",
+      "The server password"
+    ],
+    "correct_index": 1,
+    "explanation": "A QuerySet of course records. Review the guided tutorial and worked example for Django URLs, views and templates.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Django URLs, views and templates",
+    "question": "What helps safely display untrusted HTML text?",
+    "options": [
+      "Disabling validation",
+      "Displaying raw executable markup",
+      "Default template escaping",
+      "Marking all input safe"
+    ],
+    "correct_index": 2,
+    "explanation": "Default template escaping. Review the guided tutorial and worked example for Django URLs, views and templates.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Application testing and capstone",
+    "question": "Why include an empty-state test?",
+    "options": [
+      "Confirms meaningful behavior without records",
+      "Guarantees every security property",
+      "Eliminates database access",
+      "Tests only styling"
+    ],
+    "correct_index": 0,
+    "explanation": "Confirms meaningful behavior without records. Review the guided tutorial and worked example for Application testing and capstone.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Application testing and capstone",
+    "question": "What should a test case record?",
+    "options": [
+      "No expected outcome",
+      "Input, expected and actual result",
+      "Only a screenshot of the title",
+      "A real password"
+    ],
+    "correct_index": 1,
+    "explanation": "Input, expected and actual result. Review the guided tutorial and worked example for Application testing and capstone.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Application testing and capstone",
+    "question": "What does a failing check require?",
+    "options": [
+      "Delete all tests",
+      "Publish immediately",
+      "Investigate and correct the defect or documented expectation",
+      "Always mark as passed"
+    ],
+    "correct_index": 2,
+    "explanation": "Investigate and correct the defect or documented expectation. Review the guided tutorial and worked example for Application testing and capstone.",
+    "status": "published"
+  },
+  {
+    "module_id": "97baf600-2026-4000-8000-000000000005",
+    "topic": "Application testing and capstone",
+    "question": "Which practice is appropriate for the capstone?",
+    "options": [
+      "Commit production secrets",
+      "Expose debug traces publicly",
+      "Skip migrations",
+      "Use fictional records and reproducible setup"
+    ],
+    "correct_index": 3,
+    "explanation": "Use fictional records and reproducible setup. Review the guided tutorial and worked example for Application testing and capstone.",
+    "status": "published"
+  }
+]
