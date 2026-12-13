@@ -18,7 +18,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [notice,setNotice]=useState(searchParams.get('reset')==='1'?'Password changed. Sign in with your new password.':'');
-  const [sending,setSending]=useState<'confirmation'|'recovery'|null>(null);
+  const [sending,setSending]=useState(false);
   const busy=useRef(false);
   const emailField=useRef<HTMLInputElement>(null);
   const lastEmail=useRef(0);
@@ -34,20 +34,20 @@ export default function Login() {
     }catch{setError('Unable to sign in right now. Please check your connection and try again.');}
     finally{busy.current=false;setLoading(false);}
   };
-  async function requestEmail(kind:'confirmation'|'recovery'){
+  async function requestPasswordReset(){
     if(busy.current)return;
     if(!email.trim()||!emailField.current?.checkValidity()){setError('Enter your registered email address first.');emailField.current?.focus();return;}
     if(Date.now()-lastEmail.current<60000){setError('Please wait one minute before requesting another email.');return;}
-    busy.current=true;setSending(kind);setError('');setNotice('');
+    busy.current=true;setSending(true);setError('');setNotice('');
     try{
       const address=email.trim();
-      const result=kind==='confirmation'?await supabase.auth.resend({type:'signup',email:address,options:{emailRedirectTo:authRedirect(enrolling?'/enroll/digital-skills':'/dashboard')}}):await supabase.auth.resetPasswordForEmail(address,{redirectTo:authRedirect('/reset-password')});
+      const result=await supabase.auth.resetPasswordForEmail(address,{redirectTo:authRedirect('/reset-password')});
       const message=result.error?emailRequestMessage(result.error):null;
       if(message){setError(message);return;}
       lastEmail.current=Date.now();
-      setNotice(kind==='confirmation'?'If confirmation is needed, check your email for a confirmation link, including your spam folder.':'If this email is registered, check your inbox and spam folder for a password reset link.');
+      setNotice('If this email is registered, check your inbox and spam folder for a password reset link.');
     }catch{setError('Unable to request an email right now. Please try again later or contact BRAF.');}
-    finally{busy.current=false;setSending(null);}
+    finally{busy.current=false;setSending(false);}
   }
 
   const inputClass = 'w-full px-4 py-2.5 rounded-lg border border-border font-body text-sm bg-card text-foreground outline-none focus:ring-2 focus:ring-accent';
@@ -62,7 +62,7 @@ export default function Login() {
 
         {justRegistered && !error && (
           <div className="bg-accent/10 text-foreground text-sm rounded-lg p-3 mb-4">
-            Account created! Check your email to confirm your address, then sign in.
+            Account created! Sign in with your email and password.
           </div>
         )}
         {notice&&<div role="status" className="bg-accent/10 rounded-lg p-3 mb-4 text-sm">{notice}</div>}
@@ -83,9 +83,7 @@ export default function Login() {
         </form>
 
         <div className="mt-3 flex flex-col gap-1 text-sm">
-          <button type="button" disabled={loading||!!sending} onClick={()=>requestEmail('confirmation')} className="text-primary underline min-h-10 disabled:opacity-50">{sending==='confirmation'?'Requesting…':'Resend confirmation email'}</button>
-          <button type="button" disabled={loading||!!sending} onClick={()=>requestEmail('recovery')} className="text-primary underline min-h-10 disabled:opacity-50">{sending==='recovery'?'Requesting…':'Forgot password?'}</button>
-          <p className="text-xs text-muted-foreground text-center">Email confirmation verifies your address. Administrator approval is a separate step.</p>
+          <button type="button" disabled={loading||!!sending} onClick={requestPasswordReset} className="text-primary underline min-h-10 disabled:opacity-50">{sending?'Requesting…':'Forgot password?'}</button>
         </div>
         <p className="text-center text-sm text-muted-foreground mt-4 font-body">
           Don't have an account? <Link to={enrolling?"/register?"+digitalEnrollmentParam:"/register"} className="text-secondary hover:underline">Sign up</Link>

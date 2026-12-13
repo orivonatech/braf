@@ -1,4 +1,3 @@
-import {authRedirect} from '@/lib/siteOrigin';
 import {Helmet} from 'react-helmet-async';
 import { useState } from 'react';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
@@ -53,7 +52,6 @@ export default function Register() {
       email: form.email.trim(),
       password: form.password,
       options: {
-        emailRedirectTo: authRedirect(enrolling?'/enroll/digital-skills':'/dashboard'),
         data: {
           full_name: form.full_name,
           age: form.age,
@@ -77,8 +75,7 @@ export default function Register() {
       return;
     }
 
-    // Bind the draft to this account. Dashboard is the single persistence path,
-    // including when email confirmation is required.
+    // Bind the draft to this account. Dashboard is the single persistence path.
     if (authData.user && authData.user.identities?.length !== 0 && savedAssessment && !savedAssessment.userId) {
       try {
         localStorage.setItem('braf_assessment', JSON.stringify({
