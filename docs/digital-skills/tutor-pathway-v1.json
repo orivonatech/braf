@@ -1,0 +1,699 @@
+{
+  "version": "tutor-pathway-v1",
+  "design": "Append original tutor explanations to existing lessons; retain all original content, IDs, quizzes, published state and assessment thresholds. Beginner foundations, intermediate worked examples and independent checks. Existing Word rubric retained.",
+  "lessons": [
+    {
+      "module": 1,
+      "lesson": 1,
+      "title": "Computer hardware and operating systems",
+      "beginner": "Identify the difference between a physical device, an operating system and an application. Trace input, processing, output and storage before memorizing component names. A keyboard supplies input; RAM holds active information; storage preserves a saved file; the operating system coordinates resources.",
+      "intermediate": "A shop opens a spreadsheet, enters 5 items at 1,200 RWF and saves it. The keyboard supplies the values, the application requests processing, RAM holds working data, the CPU executes instructions, the screen shows 6,000 RWF and storage preserves the saved workbook. Closing without saving may lose the latest changes. Compare the roles of CPU, RAM and SSD rather than confusing speed with capacity.",
+      "check": "Draw the input–process–output–storage sequence and label the OS and application. Explain what happens to unsaved data after a power loss. Check: a larger SSD does not automatically increase RAM."
+    },
+    {
+      "module": 1,
+      "lesson": 2,
+      "title": "Typing and keyboard productivity",
+      "beginner": "Practice accurate typing, comfortable posture and text selection. Use Shift for uppercase letters, Backspace to remove characters before the cursor, and Enter to start a new paragraph. Save a practice document before experimenting.",
+      "intermediate": "Create a short inventory notice and revise it using keyboard selection, copy, paste and undo. Use Find to locate repeated terms and replace only the intended text. On Windows, Ctrl+S saves; Mac usually uses Command+S. Compare speed and accuracy over two short practice attempts without rushing.",
+      "check": "Type 100 words, correct errors and record accuracy. Move one sentence rather than duplicating it. Reopen the saved file and verify the final version."
+    },
+    {
+      "module": 1,
+      "lesson": 3,
+      "title": "Files, folders and backups",
+      "beginner": "Create descriptive folders and filenames; distinguish file extension, folder and shortcut. Copy creates another file; move changes location. RAM is temporary; persistent storage retains saved files.",
+      "intermediate": "Create a folder structure for a fictional office with Reports, Templates and Archive. Save a report as v01, make v02 for revisions, and copy the final version to an authorized independent backup location. Verify the backup by opening it. Synchronization alone may propagate deletion, so a separate recoverable copy matters.",
+      "check": "Find a saved file using its name, restore a harmless test copy and compare it with the original. Explain why a backup is useful only if restoration works."
+    },
+    {
+      "module": 1,
+      "lesson": 4,
+      "title": "Basic troubleshooting and safe maintenance",
+      "beginner": "Start with observation, save work if possible, and check simple reversible causes. Do not open electrical equipment or bypass security settings. Report issues beyond your authority.",
+      "intermediate": "A monitor is blank while a computer appears powered. Check monitor power, input selection and authorized cable connection without dismantling equipment. If audio is missing, inspect volume and output device. Record symptom, checks, results and escalation. Restart only after saving work and following local policy.",
+      "check": "Simulate a muted-audio problem and a missing file. Keep a troubleshooting log, explain each check, and stop when the fault requires authorized technical support."
+    },
+    {
+      "module": 2,
+      "lesson": 1,
+      "title": "Create and format a document",
+      "beginner": "Open a blank A4 document, type a title and two paragraphs, and save an editable DOCX. Use paragraph spacing rather than repeated Enter presses. Apply consistent font sizes and alignment.",
+      "intermediate": "Prepare a fictional activity report for a Kigali training centre. Use a distinct title, body style, numbered action list and appropriate margins. Compare a visually formatted paragraph with one styled using reusable paragraph settings. Verify the saved DOCX after reopening it.",
+      "check": "Produce a one-page report with a title, date, two paragraphs and three action items. Check spacing, readability and filename before exporting a PDF."
+    },
+    {
+      "module": 2,
+      "lesson": 2,
+      "title": "Styles, headings and document structure",
+      "beginner": "Apply built-in heading styles to titles and subsections instead of manually making every heading bold. Use a page break to start a new page and understand that section breaks allow different section formatting.",
+      "intermediate": "Create a two-page report with Heading 1 for Introduction and Results and Heading 2 for subsections. Insert an automatic contents table if supported, update it after changing a heading, and inspect the navigation pane. Use section breaks only where a different header or layout is needed.",
+      "check": "Reorder a heading and update the contents table. Verify heading hierarchy and page breaks; explain why manual page numbers or typed contents can become inaccurate."
+    },
+    {
+      "module": 2,
+      "lesson": 3,
+      "title": "Tables, headers and page numbers",
+      "beginner": "Use a table for related data, a header row for labels and automatic page numbers for multi-page documents. Keep text legible and use alt text for meaningful images.",
+      "intermediate": "Build a fictional attendance report with Name, Session and Status columns. Repeat the header row if the table spans pages, use consistent alignment, add a header with the report title and a footer with automatic page numbering. Check reading order and contrast.",
+      "check": "Add a table and meaningful image to a two-page report. Inspect print preview for cut-off content, verify numbering and use accessibility checking if available."
+    },
+    {
+      "module": 2,
+      "lesson": 4,
+      "title": "Professional CV, letter and PDF export",
+      "beginner": "A CV presents truthful relevant evidence; a formal letter has a clear recipient, subject, request and closing. Proofread spelling, names and dates before delivery.",
+      "intermediate": "Prepare a one-page fictional CV and training request letter. Use consistent styles, avoid personal identifiers, remove unintended comments or tracked changes, save editable DOCX copies and export PDFs. Open the PDFs to check page count and appearance; do not assume export succeeded.",
+      "check": "Submit the existing Word assessment deliverables with a quality checklist and explain any software-version limitations. Compare the editable document and final PDF."
+    },
+    {
+      "module": 3,
+      "lesson": 1,
+      "title": "Workbook structure and clean data entry",
+      "beginner": "A workbook is a file containing sheets; a cell has a column letter and row number. A range includes multiple cells. A clean table uses one record per row, one field per column and a unique heading. A numeric value must remain numeric for arithmetic to work. Currency formatting changes display, not the number. Save an editable XLSX file; CSV does not preserve workbook formatting or multiple sheets.",
+      "intermediate": "In a stationery inventory, put Item in A1, Quantity in B1, Unit price (RWF) in C1 and Total (RWF) in D1. Enter Notebook, 5, 1200; Pen, 10, 300; Folder, 3, 800 in rows 2–4. Widen columns, bold the header and use a thousands separator. Do not type 'RWF' into every numeric cell. Use a separate Notes column for explanations. Turn the range into a table if your Excel version supports it, then add a fourth item to test expansion.",
+      "check": "Create and save Inventory_Practice.xlsx. Change Notebook quantity from 5 to 6 and confirm B2 remains numeric. Self-check: why does typing '1200 RWF' into C2 risk breaking a formula? Answer: it may be stored as text rather than a numeric value."
+    },
+    {
+      "module": 3,
+      "lesson": 2,
+      "title": "Formulas and cell references",
+      "beginner": "Every Excel formula begins with =. Arithmetic operators include +, -, * and /. Cell references connect the calculation to data, allowing results to update. Multiplication is performed before addition unless parentheses change the order. A relative reference adjusts when copied; an absolute reference fixes a row or column with $.",
+      "intermediate": "In D2 enter =B2*C2. Copy down to D4 and obtain 6,000, 3,000 and 2,400 RWF. Place 10% in F2. In E2 enter =D2*$F$2 and copy down. D2 changes to D3 and D4, but $F$2 stays fixed. Check discount amounts of 600, 300 and 240. Changing F2 to 5% should halve all discounts. Avoid hard-coding a rate separately into every formula; use the input cell.",
+      "check": "Change Notebook quantity to 6 and verify D2 becomes 7,200. Explain the difference between F2 and $F$2. Inspect formulas instead of only checking displayed values. If Excel shows an error, verify cell types and references before changing the calculation."
+    },
+    {
+      "module": 3,
+      "lesson": 3,
+      "title": "SUM, AVERAGE and COUNTIF",
+      "beginner": "SUM adds values in a range; AVERAGE divides the sum of numeric values by their count; COUNTIF counts cells matching a condition. A zero is numeric, but a blank cell is usually ignored by AVERAGE. Use ranges rather than manually listing each item whenever possible.",
+      "intermediate": "With original line totals 6000, 3000 and 2400, =SUM(D2:D4) returns 11,400 and =AVERAGE(D2:D4) returns 3,800. =COUNTIF(B2:B4,\">=5\") returns 2. Some regional Excel settings require semicolons instead of commas in functions. Extend the table with a new item and ensure each summary includes the new row; structured table references can help. Compare the result with a handwritten calculation.",
+      "check": "Create a summary area with these three formulas, change Folder quantity to 5 and verify the count becomes 3. Explain how an accidentally omitted row could lead to an incorrect report even when the formula displays no error."
+    },
+    {
+      "module": 3,
+      "lesson": 4,
+      "title": "IF, validation and reliable inputs",
+      "beginner": "IF tests a condition and returns one result when true and another when false. Data validation limits acceptable entries, while conditional formatting changes appearance to highlight values. Neither replaces checking the underlying data. Keep one clear rule for stock status.",
+      "intermediate": "With quantities 5, 10 and 3, enter =IF(B2<5,\"Reorder\",\"OK\") and fill down. Only Folder should show Reorder. Apply whole-number validation with minimum 0 to the quantity range; choose the Stop error alert where supported. Add a conditional-formatting rule for values below 5. Test 0, 4, 5 and a negative value. Validation may be bypassed by some paste operations, so inspect imported records and totals.",
+      "check": "Build a test table of boundary values, document expected and observed status, and restore valid data. Self-check: quantity 5 should be OK, because the test is strictly less than 5."
+    },
+    {
+      "module": 3,
+      "lesson": 5,
+      "title": "Sorting, filtering and charts",
+      "beginner": "Sorting changes record order; filtering hides records that do not match the condition. Select the entire data table so names and values remain together. A chart communicates a relationship, not just decoration. Use bar or column charts for category comparisons and line charts for chronological trends.",
+      "intermediate": "Sort the stationery inventory by total value descending. Notebook should remain paired with 6,000, Pen with 3,000 and Folder with 2,400. Filter Reorder rows and inspect the result. Clear filters before creating a chart comparing all categories. Select Item and Total, insert a bar chart, label values in RWF and use a descriptive title. A chart of filtered rows may differ from the complete table.",
+      "check": "Compare the filtered and unfiltered report. Verify the source range and label units. Explain why sorting only one column could corrupt the relationship between an item and its quantity."
+    },
+    {
+      "module": 3,
+      "lesson": 6,
+      "title": "Build a complete inventory or budget workbook",
+      "beginner": "Plan inputs, calculations and summary before entering data. Separate editable assumptions from calculated cells. Use descriptive sheets, readable column labels and consistent numeric formats. Verify the workbook using small manual calculations and boundary tests.",
+      "intermediate": "Build a fictional inventory with at least ten items. Use a Data sheet for records, a Summary sheet for totals and reorder counts, and a short Readme sheet explaining assumptions. Add formulas for line totals, SUM, AVERAGE and COUNTIF, IF reorder status, validation, sorting and a chart. Alternatively, create a budget with planned and actual amounts, category totals and variance. Test a changed value and add a record to ensure summaries update. Avoid macros for this exercise.",
+      "check": "Deliver an XLSX workbook, a PDF or screenshot of its summary and a short test log. Verify at least three calculations manually. Explain one limitation, such as missing data or a rule needing review when a new category is added."
+    },
+    {
+      "module": 4,
+      "lesson": 1,
+      "title": "Slide structure and visual hierarchy",
+      "beginner": "A presentation helps a speaker communicate one message at a time. Choose a specific audience, goal and action before designing. Use short headings and a small number of supporting points. Keep body text readable from the back of a room, use high contrast and leave space around important elements.",
+      "intermediate": "Design a five-slide fictional business pitch: title and promise, problem, solution, evidence or benefit, and next action. Use a consistent theme or slide master, align objects to a common grid, and use speaker notes for detailed explanations. Replace a paragraph-heavy slide with one concise headline and three points. Choose a layout suited to the content instead of forcing every slide into the same template.",
+      "check": "Build the five slides and review them in Slide Show mode. Ask someone to identify the key message without reading your speaker notes. Check that each slide contributes to the presentation goal."
+    },
+    {
+      "module": 4,
+      "lesson": 2,
+      "title": "Charts, images and accessible design",
+      "beginner": "Use visuals to make information easier to understand. A bar chart compares categories and a line chart shows change over time. Label units and provide a clear title. Use images you created or have permission to use. Keep meaningful alt text and avoid relying on color alone.",
+      "intermediate": "For fictional sales of 20, 35 and 45 units in January, February and March, insert a column or line chart and label the axis 'Units sold'. The change from January to March is 25 units, or 125% relative to January. Explain the increase without claiming an unsupported cause. Add a relevant image with alt text, align it to the grid and check contrast. Do not stretch images disproportionately or use a misleading axis.",
+      "check": "Create one evidence slide and one image-based slide. Check readability in grayscale or with a contrast checker. State the evidence separately from your interpretation."
+    },
+    {
+      "module": 4,
+      "lesson": 3,
+      "title": "Presenting and delivering a business pitch",
+      "beginner": "A strong presentation has a clear opening, logical sequence and practical closing. Speak to the audience, not the screen. Use speaker notes to guide explanations. Transitions should support navigation rather than distract.",
+      "intermediate": "Rehearse the five-slide pitch for three to five minutes. Use Presenter View when available, test the display connection and keep a PDF backup. Use a single restrained transition style. Ask a peer to identify the problem, solution and action; revise any unclear slide. If a video or linked asset is used, verify it works offline where required and have a fallback.",
+      "check": "Deliver the pitch or record a practice narration if presenting live is unavailable. Submit PPTX, PDF and a reflection explaining two improvements after feedback. Check that the exported PDF preserves the intended layout."
+    },
+    {
+      "module": 5,
+      "lesson": 1,
+      "title": "Drive and safe sharing",
+      "beginner": "Cloud storage lets authorized users access files online. Organize files with clear folder names and avoid duplicate uncontrolled copies. Viewer, commenter and editor are different access levels. Restricted sharing is usually safer for confidential work.",
+      "intermediate": "Create a fictional training project folder with Planning, Reports and Evidence subfolders. Upload a harmless sample file and share only with an authorized peer as viewer. Change the role to commenter for feedback, then editor only if necessary. Inspect Manage access and remove access when the work is complete. Check whether inherited folder permissions affect the file; do not assume a file is private simply because you did not share it directly.",
+      "check": "Demonstrate the three permission levels using fictional material and verify access with an authorized collaborator or trainer. Explain what would happen if 'anyone with the link' were enabled."
+    },
+    {
+      "module": 5,
+      "lesson": 2,
+      "title": "Docs and collaborative editing",
+      "beginner": "Google Docs supports live collaboration, comments, suggestions and revision history. A comment asks a question without changing text; a suggestion proposes an edit; an editor can directly change content. Use headings and consistent paragraph styles.",
+      "intermediate": "Create a shared project plan with objective, tasks, responsibilities and deadlines. Invite an authorized peer as commenter. Request feedback on one section, review a suggested edit, and accept or reject it deliberately. Inspect version history where available and name a milestone version. Avoid restoring an older version without coordinating with teammates. Export a PDF for a fixed review copy.",
+      "check": "Produce a reviewed project plan with at least one resolved comment and one documented revision. Explain why a shared source document is preferable to several conflicting email attachments."
+    },
+    {
+      "module": 5,
+      "lesson": 3,
+      "title": "Sheets, Gmail and coordinated work",
+      "beginner": "Sheets organizes shared tabular data; Gmail communicates requests and decisions. Use a descriptive subject, concise body and clear next action. Keep access permissions appropriate and verify addresses before sending.",
+      "intermediate": "Create a five-task tracker with Task, Owner, Due date and Status. Use a dropdown for status where available and =COUNTIF(D2:D6,\"Done\") to summarize completed tasks. Share the tracker with authorized teammates, then draft an email describing the deadline and the link. Ask a peer to confirm access. Use Calendar or a written schedule to record due dates; never send confidential links to unintended recipients.",
+      "check": "Submit a sample tracker and email draft plus a short permission review. Change one task to Done and check the count. Explain when a commenter is sufficient instead of an editor."
+    },
+    {
+      "module": 6,
+      "lesson": 1,
+      "title": "Search and evaluate information",
+      "beginner": "A browser displays websites; a search engine helps locate them. Begin with a focused question, then choose keywords and refine results. Search ranking, attractive design and HTTPS do not prove accuracy. Check publisher, author, date, evidence and purpose.",
+      "intermediate": "Research a fictional business question about record keeping. Search for precise terms, compare an official or primary source with an independent explanatory source, and record URLs, dates and findings. Distinguish an advertisement from an organic result. If sources disagree, check definitions and publication dates rather than choosing the one you prefer. Quote only what is needed and attribute the original.",
+      "check": "Create a two-source comparison table with three supported findings and one limitation per source. Explain why a claim that cannot be independently checked should remain uncertain."
+    },
+    {
+      "module": 6,
+      "lesson": 2,
+      "title": "Professional email and online communication",
+      "beginner": "An email has recipients, subject, greeting, purpose, requested action and closing. To is for intended recipients; CC informs others; BCC hides addresses from other recipients. Keep messages concise and professional. Verify links and attachments before sending.",
+      "intermediate": "Draft a request for information about a fictional training workshop. Use the subject 'Request for training schedule — practice', introduce the purpose, ask two specific questions, state a reasonable response request and close politely. Attach only a harmless practice file or use a restricted link. Check the recipient and file before sending; avoid Reply all when unnecessary. For public group messages, protect recipients' privacy.",
+      "check": "Write a first draft, revise it for clarity and inspect it using a send checklist. Send only to an authorized practice recipient or keep it as a draft. Explain how an incorrect CC or public link could disclose information."
+    },
+    {
+      "module": 6,
+      "lesson": 3,
+      "title": "Online forms and digital services",
+      "beginner": "Online forms collect structured information. Required fields must be completed; validation checks format, not necessarily truth. Legitimate services should be accessed through verified official addresses. Never disclose passwords, recovery codes or payment PINs in a practice exercise.",
+      "intermediate": "Use a fictional registration form containing name, contact, category and consent. Enter invented values, intentionally test an invalid format, correct it and review the summary. Save a mock reference number and confirmation. Research a real official service only through its known website; identify the stated requirements without submitting data or making a payment. Verify a payment request independently before any real transaction.",
+      "check": "Create a step-by-step record of a simulated submission and its reference. List warning signs of a lookalike service. Explain why HTTPS alone does not identify the legitimate organization."
+    },
+    {
+      "module": 7,
+      "lesson": 1,
+      "title": "Understanding AI tools",
+      "beginner": "AI includes systems that classify, predict or generate content. Generative systems produce probable outputs and can be confidently wrong. A calculator follows defined arithmetic; a text generator may approximate arithmetic.",
+      "intermediate": "A fictional office asks AI to summarize three stock values: 6,000, 3,000 and 2,400 RWF. The verified sum is 11,400 RWF. Compare the generated summary with source data, flag invented claims and separate factual statements from suggestions. Use AI for drafting but keep responsibility with the author.",
+      "check": "Create a short comparison of an AI draft and verified final text. Identify one useful contribution and one unsupported statement; never use private customer information."
+    },
+    {
+      "module": 7,
+      "lesson": 2,
+      "title": "Effective prompting",
+      "beginner": "A useful prompt states task, context, intended audience, constraints and desired output format. Give only relevant non-sensitive information. A vague request produces less predictable output.",
+      "intermediate": "Compare 'Write a report' with 'Write a 100-word inventory summary for a training coordinator using only these fictional figures: 5 notebooks and 10 pens. Include a table and state missing information.' Check whether the answer follows constraints. Revise the prompt to request uncertainty labels rather than invented facts.",
+      "check": "Write two versions of a prompt, compare results using accuracy, relevance and format, then improve the stronger version. Record the prompt and your own verification."
+    },
+    {
+      "module": 7,
+      "lesson": 3,
+      "title": "Verification, privacy and responsible use",
+      "beginner": "AI may hallucinate, reproduce bias or misunderstand context. Treat its output as unverified until checked. Minimize data: replace names, identifiers and account details with invented examples.",
+      "intermediate": "For 12 items at 1,500 RWF each, calculate 18,000 RWF independently. If AI returns another number, correct it and document the error. Verify factual claims with credible sources rather than trusting citations that may be invented. Check whether the draft unfairly assumes characteristics of an audience.",
+      "check": "Create a verification log with claim, evidence, result and correction. Explain why removing a name alone may not sufficiently anonymize a record."
+    },
+    {
+      "module": 7,
+      "lesson": 4,
+      "title": "AI-assisted workplace productivity",
+      "beginner": "Choose tasks where AI assistance is appropriate: outlining, drafting, brainstorming or explaining a formula. Do not delegate consequential decisions or publish unchecked content.",
+      "intermediate": "Prepare a fictional monthly office report. Give AI a small verified dataset, ask for a structured draft, independently check calculations, and edit wording to match the actual audience. Keep original data, prompt, first draft and corrected version. Distinguish your contribution from AI assistance.",
+      "check": "Submit the report and correction log with at least two independently checked claims. Identify a task that should remain under human review."
+    },
+    {
+      "module": 7,
+      "lesson": 5,
+      "title": "AI foundations and limitations",
+      "beginner": "Rule-based systems apply explicit instructions, machine learning detects patterns from examples, and generative AI creates content. These categories can overlap in real products. Output quality depends on input, system design and context.",
+      "intermediate": "Compare a calculator, a spam classifier and a text generator. The calculator should return exact arithmetic for a valid expression; the classifier estimates a category; the generator may produce a fluent explanation containing errors. Consider a spam classifier that mistakenly labels a legitimate email: this is a false positive. Discuss the cost of both false positives and false negatives.",
+      "check": "Classify three workplace tools by their main function and explain one failure mode for each. Demonstrate independent checking using a simple numeric example."
+    },
+    {
+      "module": 7,
+      "lesson": 6,
+      "title": "Prompt engineering and revision",
+      "beginner": "Use structured prompts with role or audience, objective, source data, constraints and output format. Examples can clarify expectations, but should not contain real private data.",
+      "intermediate": "Ask for a concise customer-service response based on a fictional policy. Specify that unknown details must be labeled unknown, request three bullet points and no invented promises. Evaluate the output against a checklist. If it invents a deadline, revise the prompt to prohibit unsupported commitments and inspect the revised answer.",
+      "check": "Save initial and revised prompts and compare both outputs against the same criteria. Explain why a better prompt reduces risk but does not guarantee truth."
+    },
+    {
+      "module": 7,
+      "lesson": 7,
+      "title": "Verification, bias and privacy",
+      "beginner": "Separate facts, opinions and recommendations. Check sources and numerical claims. Bias can arise from unrepresentative data or assumptions; privacy risks arise when information is disclosed beyond its intended use.",
+      "intermediate": "A generated recruitment note assumes applicants from a particular area lack skills without evidence. Remove the assumption and replace it with objective criteria relevant to the task. Check cited sources and calculations independently. Use fictional identifiers and avoid uploading private CVs without authorization.",
+      "check": "Annotate a fictional draft as verified, unverified or opinion. Correct a biased sentence and redact unnecessary identifiers. Record what evidence would be needed to support an uncertain claim."
+    },
+    {
+      "module": 7,
+      "lesson": 8,
+      "title": "AI for office documents and spreadsheets",
+      "beginner": "AI can suggest document structure and spreadsheet formulas; you must validate the references, assumptions and output. Start with a small sample whose correct answer is known.",
+      "intermediate": "Use a fictional attendance sheet with statuses Present, Absent and Present in B2:B4. Ask for a formula to count Present. Verify =COUNTIF(B2:B4,\"Present\") returns 2. Change one status and verify the result changes. Ask AI to summarize the findings without inventing reasons for absence.",
+      "check": "Produce the spreadsheet, a short document summary and a formula verification record. Explain the difference between a correct-looking formula and a tested formula."
+    },
+    {
+      "module": 7,
+      "lesson": 9,
+      "title": "AI workplace project and quality evaluation",
+      "beginner": "Set success criteria before generating content. A useful final deliverable is accurate, relevant, readable, privacy-preserving and transparent about AI assistance.",
+      "intermediate": "Choose a fictional office task such as summarizing expenses or drafting a training announcement. Prepare a prompt, generate or simulate an initial output, verify at least two claims, check calculations and revise. Document a limitation and a decision made by you rather than AI. Use only invented or authorized data.",
+      "check": "Submit a final document, prompt record, before/after example and verification log. Review against the 100-mark module assessment rubric."
+    },
+    {
+      "module": 8,
+      "lesson": 1,
+      "title": "Audience, offer and campaign objectives",
+      "beginner": "Marketing matches a useful offer with a relevant audience. Identify needs, value and a measurable objective rather than chasing popularity. Make only truthful claims.",
+      "intermediate": "A fictional stationery shop wants 20 qualified enquiries in a month. Define its audience as local small offices seeking reliable supplies, choose a value proposition such as clear pricing and convenient collection, and identify suitable channels. Define what counts as an enquiry before measuring performance.",
+      "check": "Write an audience profile, one value proposition, two suitable channels and a measurable objective. Explain why views alone may not indicate business success."
+    },
+    {
+      "module": 8,
+      "lesson": 2,
+      "title": "Content planning and brand consistency",
+      "beginner": "A content calendar coordinates message, audience, channel, format, date and call to action. Brand consistency uses stable colors, typography and tone. Accessibility includes clear contrast and meaningful alternative text.",
+      "intermediate": "Create a seven-day calendar for a fictional training centre. Mix an educational tip, a frequently asked question, a project showcase and an event reminder. Write captions that communicate a benefit and a clear action without unsupported claims. For an image, describe the important content in alt text.",
+      "check": "Prepare a calendar with seven entries and two sample posts. Check that each post supports the campaign goal and uses authorized images."
+    },
+    {
+      "module": 8,
+      "lesson": 3,
+      "title": "Social media promotion and engagement",
+      "beginner": "Organic content is unpaid distribution; paid promotion uses a budget and targeting. Engage respectfully, avoid spam and protect customer information. Never promise outcomes you cannot support.",
+      "intermediate": "Draft a fictional event announcement, a helpful tip and a reply to a customer complaint. Acknowledge the concern publicly without exposing personal details, then offer an appropriate private support channel. Plan a hypothetical paid campaign without publishing or spending money. Check platform rules before real promotion.",
+      "check": "Create three posts and one response template. Explain when to move a conversation to a private channel and how to avoid deceptive urgency."
+    },
+    {
+      "module": 8,
+      "lesson": 4,
+      "title": "Campaign metrics and evaluation",
+      "beginner": "Impressions count displays, clicks count interactions and enquiries measure a defined response. CTR = clicks / impressions × 100. Enquiries per click = enquiries / clicks × 100. Keep denominators consistent.",
+      "intermediate": "With 1,000 impressions, 40 clicks and 5 enquiries, CTR is 4% and enquiries per click is 12.5%. If hypothetical spend is 10,000 RWF, cost per click is 250 RWF and cost per enquiry is 2,000 RWF. A high CTR can still produce few enquiries, so compare results against the goal.",
+      "check": "Build a spreadsheet with the four metrics. State how you handle zero denominators and propose one controlled change, such as improving the landing page message."
+    },
+    {
+      "module": 8,
+      "lesson": 5,
+      "title": "Audience research and marketing strategy",
+      "beginner": "Audience research should identify needs and barriers using lawful, relevant information. A customer journey describes awareness, consideration and action. Different stages need different messages.",
+      "intermediate": "For a fictional local repair business, compare first-time customers who need clear pricing with returning customers who value reliable support. Map an educational post to awareness, a service comparison to consideration and a contact invitation to action. Avoid inferring sensitive traits or collecting unnecessary personal data.",
+      "check": "Create two audience segments, a journey map and a measurable goal. Explain how each planned channel supports one stage of the journey."
+    },
+    {
+      "module": 8,
+      "lesson": 6,
+      "title": "Content creation, branding and accessibility",
+      "beginner": "A recognizable brand uses consistent design and message, but content must remain readable. Prefer clear headings, suitable contrast, captions for spoken video and descriptive alt text.",
+      "intermediate": "Create a fictional campaign visual using a limited palette and one key message. Compare a decorative caption with a useful alt description. Draft two posts, one informative and one inviting enquiries. Check image rights, consent for identifiable people and whether a mobile reader can understand the call to action.",
+      "check": "Produce a seven-day calendar and two accessible sample captions. Review font size, contrast, permissions and brand consistency; document changes."
+    },
+    {
+      "module": 8,
+      "lesson": 7,
+      "title": "Search, social media and customer communication",
+      "beginner": "Search optimization helps people understand page content; use descriptive titles, headings and useful text. Social promotion should connect to a relevant page. Paid campaigns require clear budget limits and evidence.",
+      "intermediate": "For a fictional photography service, write a descriptive page title, two meaningful headings and a short service explanation. Draft an organic social post and a hypothetical paid brief with goal, audience, budget and landing destination. Do not use misleading claims or promise search rankings. Prepare a respectful customer-response template.",
+      "check": "Compare the two channels by purpose, effort and measurement. Submit a page outline, sample post and hypothetical campaign brief; no account creation or spending is required."
+    },
+    {
+      "module": 8,
+      "lesson": 8,
+      "title": "Analytics, budgeting and campaign improvement",
+      "beginner": "Use consistent reporting periods and definitions. A cost metric divides spend by a defined result; conversion rate needs a clear denominator. Correlation is not proof that a change caused an outcome.",
+      "intermediate": "Compare two hypothetical campaigns with equal spend of 10,000 RWF. A: 1,000 impressions, 40 clicks, 5 enquiries. B: 800 impressions, 48 clicks, 8 enquiries. A has 4% CTR and 2,000 RWF per enquiry; B has 6% CTR and 1,250 RWF per enquiry. Consider sample size and audience differences before declaring a winner.",
+      "check": "Calculate CTR, enquiries per click, cost per click and cost per enquiry for both campaigns. Recommend one change and describe what evidence would justify keeping it."
+    },
+    {
+      "module": 8,
+      "lesson": 9,
+      "title": "Digital campaign capstone",
+      "beginner": "A complete campaign connects audience research, value proposition, message, channels, calendar and evaluation. Set success criteria and review ethical and accessibility requirements.",
+      "intermediate": "Prepare a one-week campaign for a fictional Rwandan small business. Include two audience segments, a measurable objective, seven content entries, two accessible sample posts and an illustrative analytics dataset. Calculate performance metrics and propose a follow-up test. Do not publish content or pay for advertisements for this exercise.",
+      "check": "Submit a campaign brief, calendar, sample creatives and analysis with a short reflection. Explain how the evidence supports your proposed improvement."
+    },
+    {
+      "module": 9,
+      "lesson": 1,
+      "title": "Passwords, MFA and account protection",
+      "beginner": "Use unique long passwords or passphrases and a reputable password manager. MFA adds another factor; passkeys and security keys can help resist phishing. Never share a real password or verification code.",
+      "intermediate": "A fictional learner uses the same password for email and a shopping account. If one service is compromised, attackers may try the reused password elsewhere. Prioritize email recovery, use unique credentials, enable appropriate MFA and protect recovery codes. On a shared computer, sign out and avoid saving credentials.",
+      "check": "Create a fictional account security checklist with priorities and recovery steps. Explain why MFA does not make sharing a one-time code safe."
+    },
+    {
+      "module": 9,
+      "lesson": 2,
+      "title": "Phishing, safe browsing and incident response",
+      "beginner": "Phishing attempts to trick people into revealing information or performing unsafe actions. Look for pressure, unexpected attachments, mismatched addresses and unusual requests. Verify through a trusted channel.",
+      "intermediate": "A message says a training account will close in ten minutes unless a code is supplied. Do not click the link or reply with a code. Navigate independently to the known service or contact authorized support. Report the message using the organization's procedure. If credentials were entered, use a trusted device and follow authorized recovery guidance.",
+      "check": "Identify three warning signs and write a safe reporting sequence. Distinguish a suspicious message from a confirmed incident; never test an actual malicious link."
+    },
+    {
+      "module": 9,
+      "lesson": 3,
+      "title": "Account security and authentication",
+      "beginner": "Authentication checks identity; authorization determines what an authenticated user can access. Use minimum necessary permissions. Keep recovery methods current and store recovery codes securely.",
+      "intermediate": "Compare a fictional learner, reviewer and administrator account. Each needs only permissions relevant to its responsibilities. Protect administrator and email accounts with strong authentication and recovery controls. Review old sessions and access through official account settings; do not change managed accounts without permission.",
+      "check": "Create a matrix of fictional accounts, appropriate access, authentication and recovery. Explain why successful login should not automatically grant administrator access."
+    },
+    {
+      "module": 9,
+      "lesson": 4,
+      "title": "Recognizing phishing and social engineering",
+      "beginner": "Social engineering uses persuasion, authority, urgency or trust to influence behavior. Messages may impersonate a colleague, provider or organization. Verify unusual requests independently.",
+      "intermediate": "A fictional message from a supposed coordinator requests an urgent payment and includes a changed account number. Contact the coordinator using a known trusted number, not the contact in the suspicious message. Preserve the message for authorized reporting and avoid forwarding it broadly. Do not make a payment based solely on the message.",
+      "check": "Analyze two fictional messages, identify warning signs and write a reporting note containing facts rather than speculation. Explain why a familiar display name is not proof of identity."
+    },
+    {
+      "module": 9,
+      "lesson": 5,
+      "title": "Safe devices, browsing and software",
+      "beginner": "Use authorized software, official update channels, device locks and current security settings. HTTPS protects transport but does not guarantee a trustworthy destination. Check the domain and purpose before entering information.",
+      "intermediate": "A fictional browser advertises a free office update through a pop-up. Close the prompt without downloading, and check the official application update mechanism. On a shared device, avoid sensitive sign-ins and follow the organization's policy. Check file extensions and source legitimacy; do not bypass browser or system warnings.",
+      "check": "Prepare a device safety checklist and identify official update settings on authorized equipment. Describe a safe response to an unexpected download prompt."
+    },
+    {
+      "module": 9,
+      "lesson": 6,
+      "title": "Data protection, backups and recovery",
+      "beginner": "Classify information by sensitivity and restrict access accordingly. Data minimization reduces exposure. Backups protect against loss only when they can be restored, and synchronization alone may not protect against deletion.",
+      "intermediate": "A fictional training centre has public brochures, internal schedules and private participant records. Share the brochure publicly, restrict internal schedules and limit participant data to authorized roles. Create an independent backup of a harmless sample file and verify restoration. Document the location, date and recovery test without publishing sensitive information.",
+      "check": "Classify six sample records, assign least-privilege permissions and restore a practice copy. Explain the difference between backup, synchronization and archive."
+    },
+    {
+      "module": 9,
+      "lesson": 7,
+      "title": "Incident response and digital safety project",
+      "beginner": "An incident may involve suspicious access, data loss or unauthorized disclosure. Prioritize personal safety, report promptly, preserve relevant evidence and follow authorized procedures. Avoid retaliating or investigating systems you do not control.",
+      "intermediate": "A fictional learner sees an unfamiliar sign-in alert. Verify it through the official service, report to authorized support, and follow the organization's recovery procedure. If directed, revoke unfamiliar sessions and change compromised credentials from a trusted device. Document what happened and what was verified; avoid publishing incident details or blaming someone without evidence.",
+      "check": "Prepare a digital safety plan, analyze two fictional messages and document an incident response and recovery checklist. Review it for clarity, scope and privacy."
+    },
+    {
+      "module": 10,
+      "lesson": 1,
+      "title": "Professional services, profiles and portfolios",
+      "beginner": "Freelancing involves agreeing to deliver a service, not guaranteed earnings. Choose work you can perform reliably. A professional profile states skills, deliverables and truthful evidence.",
+      "intermediate": "A fictional beginner offers document formatting and spreadsheet preparation. Instead of claiming expert status, describe specific tasks such as formatting a two-page report or building a budget worksheet. Use course samples with fictional data and clearly label them as practice. Compare your offer with the time and skills required.",
+      "check": "Write a 100-word profile, define one service and select three sample projects. Check that every claim can be supported by your work."
+    },
+    {
+      "module": 10,
+      "lesson": 2,
+      "title": "Proposals, scope and pricing",
+      "beginner": "A proposal specifies scope, deliverables, timeline, price, assumptions and revision terms. Estimate effort before offering a price. Illustrative training prices are not market rates or income promises.",
+      "intermediate": "For a fictional inventory workbook, estimate 6 hours × 5,000 RWF = 30,000 RWF, plus a separately stated 5,000 RWF review allowance, giving 35,000 RWF. Define included worksheets, two revision rounds, delivery date and exclusions. If the client adds two hours of work, calculate the revised estimate and obtain agreement before starting.",
+      "check": "Prepare a proposal with clear terms and show your arithmetic. Explain how to handle additional work through a documented change request."
+    },
+    {
+      "module": 10,
+      "lesson": 3,
+      "title": "Client communication and safe delivery",
+      "beginner": "Professional communication confirms expectations, progress and decisions. Deliver files using approved methods, verify that they open and protect confidential information. Check payment instructions through trusted channels.",
+      "intermediate": "Simulate a workbook project: agree the scope, confirm milestones, send a concise progress update, ask for clarification, then deliver a tested XLSX and summary. Include a handover note explaining how to use the workbook. Verify the recipient and avoid sharing passwords, private records or unexpected payment codes.",
+      "check": "Create a fictional communication and delivery package. Include a quality checklist, access review and safe payment reminder without making real payments."
+    },
+    {
+      "module": 10,
+      "lesson": 4,
+      "title": "Freelance services and professional positioning",
+      "beginner": "A service statement explains who you help, what problem you solve and what you deliver. Define limitations rather than accepting tasks beyond your skill level.",
+      "intermediate": "Compare 'I do all computer work' with 'I format short business documents and build simple budget spreadsheets using approved data.' The second offer is specific and testable. Define a standard deliverable, expected turnaround and exclusions. Use feedback to refine your positioning.",
+      "check": "Write a service profile and three clear deliverables. Identify one task you would refer to a more experienced specialist and explain why."
+    },
+    {
+      "module": 10,
+      "lesson": 5,
+      "title": "Portfolio building and finding opportunities",
+      "beginner": "A portfolio demonstrates capability through sample work, not just claims. Describe the problem, method, result and limitations. Use fictional or permission-approved material.",
+      "intermediate": "Select a Word report, Excel budget and PowerPoint pitch from your course work. For each, write a short case study with goal, tools, outcome and quality check. Remove identifiers and verify sharing permissions. Evaluate a fictional opportunity for clear scope, reasonable terms and warning signs such as upfront fees or requests for credentials.",
+      "check": "Prepare three portfolio entries and a safe opportunity-evaluation checklist. Explain why a polished sample should still be accurately labeled as a practice project."
+    },
+    {
+      "module": 10,
+      "lesson": 6,
+      "title": "Proposals, pricing and project scope",
+      "beginner": "Break work into tasks, estimate time and define acceptance criteria. State assumptions, revisions and exclusions. Check calculations and communicate changes before doing extra work.",
+      "intermediate": "A fictional workbook needs 2 hours planning, 3 hours development and 1 hour testing. At an illustrative 5,000 RWF/hour, the estimate is 30,000 RWF. If scope increases by two hours, the new estimate is 40,000 RWF before other agreed costs. Define acceptance as ten sample records, correct formulas and verified summary results.",
+      "check": "Write a proposal with a task breakdown, estimate, deadline and revision policy. Compare original and revised scope and explain how approval should be recorded."
+    },
+    {
+      "module": 10,
+      "lesson": 7,
+      "title": "Project management, communication and safe payment",
+      "beginner": "Use milestones and written decisions to manage progress. Keep deliverables and approvals organized. Follow platform rules, verified payment channels and applicable requirements. Never provide authentication codes or pay unexpected fees to receive work.",
+      "intermediate": "Plan four milestones: requirements, draft, review and handover. Send a progress note describing completed work, next steps and blockers. If a payment request or account change appears unexpected, verify independently through an agreed channel. Keep receipts and records without exposing credentials. No real transaction is needed in training.",
+      "check": "Prepare a milestone plan, progress update and payment-safety checklist. Test that a fictional delivery link has only the necessary permissions."
+    },
+    {
+      "module": 10,
+      "lesson": 8,
+      "title": "Freelancing capstone and professional development",
+      "beginner": "A complete freelance project package includes profile, portfolio, proposal, delivery plan, communication and quality verification. Reflect on strengths and skills needing improvement.",
+      "intermediate": "Choose a fictional client who needs a report, workbook or presentation. Prepare a service description and three relevant sample entries. Write a proposal with scope, estimate, schedule and acceptance criteria; develop a milestone plan, progress update and handover message. Verify the deliverable and record limitations. Use invented information and no real commercial commitments.",
+      "check": "Submit the complete package, including one final course artifact and a reflection. Check truthfulness, arithmetic, communication, privacy and file quality against the rubric."
+    }
+  ],
+  "assessments": [
+    {
+      "module": 1,
+      "title": "Computer competency project",
+      "deliverables": "Submit a fictional office folder structure, typed one-page document, verified backup, hardware classification and troubleshooting log.",
+      "criteria": [
+        [
+          "Hardware, software and information flow explanation",
+          20
+        ],
+        [
+          "Accurate typing and editing",
+          20
+        ],
+        [
+          "File organization and verified backup restoration",
+          25
+        ],
+        [
+          "Safe troubleshooting and escalation log",
+          20
+        ],
+        [
+          "Clear evidence, filenames and reflection",
+          15
+        ]
+      ]
+    },
+    {
+      "module": 3,
+      "title": "Inventory or budget workbook",
+      "deliverables": "Submit a working XLSX with at least ten fictional records, formulas, validation, summary chart and a test log. Include a readable summary export or screenshot.",
+      "criteria": [
+        [
+          "Structured numeric data and formatting",
+          20
+        ],
+        [
+          "Correct formulas and cell references",
+          25
+        ],
+        [
+          "Conditional logic and validation",
+          20
+        ],
+        [
+          "Sorting, filtering and meaningful summary chart",
+          20
+        ],
+        [
+          "Manual verification, documentation and deliverable quality",
+          15
+        ]
+      ]
+    },
+    {
+      "module": 4,
+      "title": "Five-slide business pitch",
+      "deliverables": "Submit a PPTX, PDF and presentation or rehearsal reflection for a fictional business. Use appropriate visuals and no unsupported claims.",
+      "criteria": [
+        [
+          "Audience, objective and logical message",
+          25
+        ],
+        [
+          "Visual hierarchy and consistent design",
+          25
+        ],
+        [
+          "Accurate chart or evidence and accessibility",
+          20
+        ],
+        [
+          "Delivery and revision after feedback",
+          15
+        ],
+        [
+          "Verified PPTX/PDF and professional handover",
+          15
+        ]
+      ]
+    },
+    {
+      "module": 5,
+      "title": "Collaborative project workspace",
+      "deliverables": "Submit a fictional project folder, structured document, five-task tracker, communication draft and permission review. Demonstrate collaboration through authorized practice only.",
+      "criteria": [
+        [
+          "Drive organization and appropriate permissions",
+          25
+        ],
+        [
+          "Document structure and collaborative revision",
+          20
+        ],
+        [
+          "Accurate task tracker and summary",
+          20
+        ],
+        [
+          "Professional email and coordinated workflow",
+          20
+        ],
+        [
+          "Access verification, privacy and reflection",
+          15
+        ]
+      ]
+    },
+    {
+      "module": 6,
+      "title": "Internet research and communication project",
+      "deliverables": "Submit a focused research question, two credible source records, three supported findings, professional email draft and simulated online form verification checklist.",
+      "criteria": [
+        [
+          "Search strategy and relevance",
+          20
+        ],
+        [
+          "Source credibility and cross-checking",
+          25
+        ],
+        [
+          "Accurate findings and attribution",
+          20
+        ],
+        [
+          "Professional digital communication",
+          20
+        ],
+        [
+          "Safe browsing, form verification and privacy",
+          15
+        ]
+      ]
+    },
+    {
+      "module": 7,
+      "title": "Verified AI-assisted workplace project",
+      "deliverables": "Submit a fictional workplace deliverable, prompt history, initial draft, verified final version and correction log. Record your own contribution and privacy choices.",
+      "criteria": [
+        [
+          "Clear task and structured prompts",
+          20
+        ],
+        [
+          "Relevance and quality of final deliverable",
+          20
+        ],
+        [
+          "Independent verification and correction",
+          30
+        ],
+        [
+          "Privacy, bias and responsible use",
+          20
+        ],
+        [
+          "Transparent documentation and reflection",
+          10
+        ]
+      ]
+    },
+    {
+      "module": 8,
+      "title": "Digital campaign project",
+      "deliverables": "Submit a fictional campaign brief, seven-day content calendar, two accessible sample posts, illustrative metrics spreadsheet and improvement plan. No real ads or payments.",
+      "criteria": [
+        [
+          "Audience, offer and measurable objective",
+          20
+        ],
+        [
+          "Content calendar and brand consistency",
+          25
+        ],
+        [
+          "Ethical and accessible promotion",
+          15
+        ],
+        [
+          "Correct analytics and budget calculations",
+          25
+        ],
+        [
+          "Evidence-based improvement and presentation",
+          15
+        ]
+      ]
+    },
+    {
+      "module": 9,
+      "title": "Digital safety project",
+      "deliverables": "Submit a fictional account protection checklist, two suspicious-message analyses, backup restoration record and incident reporting plan. Do not include real credentials or perform unauthorized testing.",
+      "criteria": [
+        [
+          "Account security and recovery planning",
+          25
+        ],
+        [
+          "Phishing recognition and safe verification",
+          25
+        ],
+        [
+          "Device, browser and data protection",
+          20
+        ],
+        [
+          "Backup and incident response procedure",
+          20
+        ],
+        [
+          "Clarity, privacy and documented evidence",
+          10
+        ]
+      ]
+    },
+    {
+      "module": 10,
+      "title": "Freelance project package",
+      "deliverables": "Submit a truthful fictional profile, three portfolio samples, proposal, illustrative estimate, milestone plan, progress message and tested handover deliverable.",
+      "criteria": [
+        [
+          "Service definition and portfolio evidence",
+          25
+        ],
+        [
+          "Scope, proposal and accurate estimate",
+          25
+        ],
+        [
+          "Milestone plan and client communication",
+          20
+        ],
+        [
+          "Deliverable verification and professional handover",
+          20
+        ],
+        [
+          "Confidentiality, payment safety and reflection",
+          10
+        ]
+      ]
+    }
+  ]
+}
