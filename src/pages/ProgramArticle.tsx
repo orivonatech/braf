@@ -8,7 +8,7 @@ import ArticleBody from '@/components/landing/ArticleBody';
 import { articleExcerpt } from '@/lib/articleFormatting';
 import { Link,Navigate,useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import { supabase } from '@/integrations/supabase/client';
@@ -52,7 +52,7 @@ export default function ProgramArticle(){
         :query.isLoading?<p role="status" className="py-8 text-muted-foreground">Loading article…</p>
         :query.isError?<section role="alert" className="py-8"><h1 className="font-heading text-2xl font-bold">Unable to load article</h1><button type="button" className="btn-accent mt-4" onClick={()=>query.refetch()}>Try again</button></section>
         :!item?<section className="py-8"><h1 className="font-heading text-2xl font-bold">Article not found</h1><p className="mt-2 text-muted-foreground">This article is unavailable or has not been published.</p><Link className="inline-flex mt-4 text-primary font-semibold" to="/programs">Browse programs</Link></section>
-        :isStem?<><StemProjectCard item={item} heading="h1"/><SharePage title={item.title} path={programArticleLink(item.id)}/><Link to={STEM_PROJECT_LINK} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11 mt-3"><ArrowLeft size={16}/>Back to STEM projects</Link></>:<article className="min-w-0">
+        :isStem?<><StemProjectCard item={item} heading="h1"/><SharePage title={item.title} path={programArticleLink(item.id)}/></>:<article className="min-w-0">
           <p className="text-sm font-semibold text-primary mb-2">{categoryName}</p>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold leading-tight tracking-tight break-words">{item.title}</h1>
           <div className="mt-3 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
@@ -64,7 +64,6 @@ export default function ProgramArticle(){
           {item.description&&<div className="mt-4"><ArticleBody text={item.description} title={item.title} images={item.additional_images??[]}/></div>}
           {!!item.additional_images?.length&&<section aria-label="Article image gallery" className="mt-5 space-y-3 max-w-3xl mx-auto"><h2 className="font-heading text-xl font-semibold border-b border-border pb-3">Gallery</h2><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 items-start">{item.additional_images.map((url,i)=><figure key={url+i} className="min-w-0 overflow-hidden rounded-lg border border-border bg-card"><ArticleImage src={url} loading="lazy" alt={item.title+' — image '+(i+2)} className="block w-full h-36 sm:h-40 lg:h-44 object-contain p-1"/><figcaption className="sr-only">Image {i+2} of {item.additional_images.length+1}</figcaption></figure>)}</div></section>}
           {!!item.tags?.length&&<div className="max-w-prose mx-auto mt-6 flex flex-wrap gap-2">{item.tags.map((tag,i)=><span key={i} className="rounded-md bg-card border border-border px-2 py-1 text-xs">{tag}</span>)}</div>}
-          <div className="mt-5 border-t border-border pt-3"><Link to={back} className="inline-flex items-center gap-2 text-primary font-semibold min-h-11"><ArrowLeft size={16}/>Back to {isStem?'STEM projects':category==='all'?'programs':categoryName}</Link></div>
         </article>}
       </div>
     </main>

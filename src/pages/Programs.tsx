@@ -61,7 +61,8 @@ export default function Programs() {
             {activeCategory!=='all'&&<ProgramNavigation active={activeCategory} onSelect={setActiveCategory} name={settings.name}/>}
             <div className="min-w-0 space-y-3">
               {activeCategory==='all'?<AcademicDirectory settings={settings}/>:<ProgramOverview category={activeCategory} settings={settings}/>}
-          {activeCategory!=='all'&&<><SharePage title={seo.title} path={seo.path}/><Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link></>}
+          {activeCategory!=='all'&&<SharePage title={seo.title} path={seo.path} compact/>}
+          {activeCategory==='Digital Skills'&&<Link to='/resources' className='inline-flex text-sm font-semibold text-primary underline'>Explore free learning resources</Link>}
           {activeCategory==='Digital Skills'&&<TrainingCurriculum/>}
           {activeCategory!=='all'&&<ProgramDetails category={activeCategory}/>}
           {activeCategory !== 'all' && <ProgramProjects category={activeCategory} name={settings.name(activeCategory)}/>}

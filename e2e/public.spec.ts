@@ -30,7 +30,8 @@ test('homepage layout and grouped full mobile footer',async({page},info)=>{
   await quick.locator('summary').click();
   await expect(quick.getByRole('link',{name:'STEM projects',exact:true,includeHidden:true})).toBeHidden();
   await programs.locator('summary').click();
-  await expect(programs.getByRole('link',{name:'All programs',exact:true})).toBeVisible();
+  await expect(programs.getByRole('link',{name:'All programs',exact:true})).toHaveCount(0);
+  await expect(programs.locator('a[href="/programs/digital-skills"]')).toBeVisible();
   await programs.locator('summary').click();
  }
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
@@ -148,7 +149,9 @@ test('free lessons share a compact responsive side-by-side reading and practice 
   await expect(practice.getByRole('button',{name:'Reset exercise'})).toBeVisible();
   const tools=page.getByTestId('resource-tools'),nav=page.getByTestId('resource-navigation');
   await expect(tools.getByRole('link',{name:/Download (CSV|RTF)/})).toBeVisible();
-  await expect(nav.getByRole('link',{name:'Explore Digital Skills training',exact:true})).toHaveCount(1);
+  await expect(nav.getByRole('link',{name:'Explore Digital Skills training',exact:true})).toHaveCount(0);
+  await expect(nav.locator('a[href="/resources"]')).toHaveCount(0);
+  await expect(page.getByRole('navigation',{name:'Resource breadcrumb'}).locator('a[href="/resources"]')).toHaveCount(1);
   const toolsBox=await tools.boundingBox();
   if(desktop){expect(Math.abs(toolsBox!.x-a!.x)).toBeLessThan(2);expect(toolsBox!.y-a!.y-a!.height).toBeLessThanOrEqual(16);expect(Math.abs(toolsBox!.width-a!.width)).toBeLessThan(2);}
   else{expect(toolsBox!.y).toBeGreaterThanOrEqual(b!.y+b!.height);}
@@ -180,4 +183,18 @@ test('homepage process timeline is card-free and responsive',async({page})=>{
  }
  await expect(page.locator('#solution').getByRole('link',{name:'Explore available Digital Skills training',exact:true})).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
+
+test('redundant promotional links are removed without losing main destinations',async({page})=>{
+ await page.goto('/');
+ await expect(page.locator('#programs').getByRole('link',{name:'View all programs',exact:true})).toHaveCount(0);
+ await expect(page.locator('#talents').getByRole('link',{name:'View all talents',exact:true})).toHaveCount(0);
+ await expect(page.locator('#community').getByRole('link',{name:'Partner with BRAF',exact:true})).toHaveCount(1);
+ await expect(page.locator('footer').getByRole('link',{name:'All programs',exact:true,includeHidden:true})).toHaveCount(0);
+ await page.goto('/programs/photography');
+ await expect(page.locator('main').getByRole('link',{name:'Explore free learning resources',exact:true})).toHaveCount(0);
+ await page.goto('/programs/digital-skills');
+ await expect(page.locator('main').getByRole('link',{name:'Explore free learning resources',exact:true})).toBeVisible();
+ await page.goto('/resources');
+ await expect(page.locator('main').getByRole('link',{name:'Explore Digital Skills training',exact:true})).toHaveCount(0);
 });

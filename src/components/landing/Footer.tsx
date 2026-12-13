@@ -1,6 +1,6 @@
 import WebsiteVisitCounter from '@/components/landing/WebsiteVisitCounter';
 import { Link } from 'react-router-dom';
-import { Linkedin, Instagram, Youtube, MapPin, Mail, Phone, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { Linkedin, Instagram, Youtube, MapPin, Mail, Phone, ChevronDown } from 'lucide-react';
 import brafLogo from '@/assets/braf-logo.png';
 import { useSiteSettings, defaultSiteSettings } from '@/hooks/useSiteSettings';
 import { useProgramSettings } from '@/hooks/useProgramSettings';
@@ -85,7 +85,6 @@ export default function Footer() {
               </summary>
               <ul className="grid grid-cols-2 gap-x-3 gap-y-1 pb-3 text-sm font-body">
                 {programs.map(p=><li key={p.category} className="min-w-0"><Link to={programLink(p.category)} className={linkClass+' min-h-11 break-words'}>{settings.find(p.category)?.name??p.label}</Link></li>)}
-                <li><Link to="/programs" className={linkClass+' gap-1 min-h-11'}>All programs <ArrowUpRight size={13} aria-hidden="true"/></Link></li>
               </ul>
             </details>
             <details className="group"><summary className="flex items-center justify-between gap-2 min-h-11 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-heading font-semibold text-sm text-white">Talents <ChevronDown size={16} aria-hidden="true" className="shrink-0 group-open:rotate-180"/></summary><ul className="grid grid-cols-2 gap-x-3 gap-y-1 pb-3 text-sm font-body">{talents.map(p=><li key={p.category}><Link to={programLink(p.category)} className={linkClass+' min-h-11'}>{p.label}</Link></li>)}</ul></details>
@@ -100,7 +99,6 @@ export default function Footer() {
             <h2 className={headingClass}>Programs</h2>
             <ul className="text-sm font-body">
               {programs.map(p => <li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{settings.find(p.category)?.name??p.label}</Link></li>)}
-              <li><Link to="/programs" className={linkClass+' gap-1'}>All programs <ArrowUpRight size={13} aria-hidden="true"/></Link></li>
             </ul><h2 className={headingClass+' mt-3'}>Talents</h2><ul className="text-sm font-body">{talents.map(p=><li key={p.category}><Link to={programLink(p.category)} className={linkClass}>{p.label}</Link></li>)}</ul>
           </nav>
           <div className="min-w-0">

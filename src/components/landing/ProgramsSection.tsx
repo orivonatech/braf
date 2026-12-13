@@ -18,7 +18,7 @@ export default function ProgramsSection() {
  const articles=query.data?.items??[];
  return <section id="programs" className="py-6 sm:py-8 bg-background program-catalog">
   <div className="w-full max-w-[1200px] mx-auto px-4 sm:px-6">
-   <div className="flex flex-wrap justify-between items-center gap-3 mb-3"><div><h2 className="font-heading font-bold text-xl sm:text-2xl text-foreground">Academic programs</h2><p className="mt-1 text-sm text-muted-foreground">Explore {CATEGORIES.length} academic and skills development areas.</p></div><Link to="/programs" className="text-sm font-semibold text-primary hover:underline inline-flex gap-1 items-center">View all programs<ArrowRight size={15}/></Link></div>
+   <div className="flex flex-wrap justify-between items-center gap-3 mb-3"><div><h2 className="font-heading font-bold text-xl sm:text-2xl text-foreground">Academic programs</h2><p className="mt-1 text-sm text-muted-foreground">Explore {CATEGORIES.length} academic and skills development areas.</p></div></div>
    <div className="grid lg:grid-cols-[220px_minmax(0,1fr)] gap-3 items-start">
     <ProgramNavigation active={activeCategory} onSelect={category=>{if(category!=='all')setActiveCategory(category);}} name={settings.name} includeAll={false}/>
     <div className="min-w-0 space-y-3">
@@ -28,7 +28,7 @@ export default function ProgramsSection() {
      <Link to={programLink(activeCategory)} className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Explore {settings.name(activeCategory)}<ArrowRight size={15}/></Link>
     </div>
    </div>
-   <section id="talents" className="mt-6 space-y-3 scroll-mt-20"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-heading font-bold text-xl sm:text-2xl">Talents</h2><p className="text-sm text-muted-foreground">Discover practical talent development. No enrollment required.</p></div><Link to="/talents" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">View all talents <ArrowRight size={15} aria-hidden="true"/></Link></div><TalentDirectory/></section>
+   <section id="talents" className="mt-6 space-y-3 scroll-mt-20"><div className="flex flex-wrap justify-between items-center gap-2"><div><h2 className="font-heading font-bold text-xl sm:text-2xl">Talents</h2><p className="text-sm text-muted-foreground">Discover practical talent development. No enrollment required.</p></div></div><TalentDirectory/></section>
   </div>
  </section>;
 }

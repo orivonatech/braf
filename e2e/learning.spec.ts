@@ -85,6 +85,8 @@ test('BCD laboratory includes original video and responsive interactive circuit'
  await signIn(page);
  await page.goto('/labs/bcd-decoder');
  await expect(page.getByRole('heading',{name:'Binary to 7-segment display',level:1})).toBeVisible();
+ await expect(page.locator('main a[href="/labs"]')).toHaveCount(1);
+ await expect(page.locator('main').getByRole('link',{name:'All laboratories',exact:true})).toBeVisible();
  const video=page.getByTestId('bcd-demonstration-video');
  await expect(video).toBeVisible();
  await expect(video.locator('source')).toHaveAttribute('src','/images/Bibary.mp4');

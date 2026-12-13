@@ -1,6 +1,6 @@
 import {useEffect} from 'react';
 import {Link,useParams,Navigate} from 'react-router-dom';
-import {BookOpen,Clock,Layers,FileSpreadsheet,FileText,Globe,Download,CheckCircle2,GraduationCap,List} from 'lucide-react';
+import {BookOpen,Clock,Layers,FileSpreadsheet,FileText,Globe,Download,CheckCircle2,GraduationCap} from 'lucide-react';
 import Navbar from '@/components/landing/Navbar';
 import Footer from '@/components/landing/Footer';
 import PublicSeo from '@/components/landing/PublicSeo';
@@ -42,16 +42,11 @@ export default function Resources(){
     <div data-testid="resource-practice" className="order-2 min-w-0 space-y-3"><ResourcePractice key={guide.slug} slug={guide.slug}/></div>
    </div>
    <nav aria-label="Related resource navigation" data-testid="resource-navigation" className="rounded-[8px] border bg-card overflow-hidden">
-    <div className="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border">
-     {index>0?<Link to={'/resources/'+guides[index-1].slug} className="min-w-0 p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"><span className="block text-xs text-muted-foreground mb-0.5">Previous resource</span><span className="block text-sm font-semibold leading-snug">{guides[index-1].title}</span></Link>:<Link to="/resources" className="min-w-0 p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"><span className="block text-xs text-muted-foreground mb-0.5">Resource library</span><span className="block text-sm font-semibold">All learning resources</span></Link>}
-     {index<guides.length-1?<Link to={'/resources/'+guides[index+1].slug} className="min-w-0 p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"><span className="block text-xs text-muted-foreground mb-0.5">Next resource</span><span className="block text-sm font-semibold leading-snug">{guides[index+1].title}</span></Link>:<Link to="/resources" className="min-w-0 p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"><span className="block text-xs text-muted-foreground mb-0.5">Resource library</span><span className="block text-sm font-semibold">All learning resources</span></Link>}
-    </div>
-    <div className="border-t bg-muted/30 px-3 py-1.5 flex flex-wrap justify-between items-center gap-x-3 gap-y-1">
-     <Link to="/resources" className="inline-flex items-center gap-1.5 min-h-11 text-xs font-semibold text-primary hover:underline"><List size={15} aria-hidden="true"/>Resource library</Link>
-     <Link to={programLink('Digital Skills')} className="inline-flex items-center gap-1.5 min-h-11 rounded-[6px] bg-accent text-accent-foreground px-3 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-primary"><GraduationCap size={16} aria-hidden="true"/>Explore Digital Skills training</Link>
+    <div className={index>0&&index<guides.length-1?"grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-border":"grid grid-cols-1"}>
+     {index>0&&<Link to={'/resources/'+guides[index-1].slug} className="min-w-0 p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"><span className="block text-xs text-muted-foreground mb-0.5">Previous resource</span><span className="block text-sm font-semibold leading-snug">{guides[index-1].title}</span></Link>}
+     {index<guides.length-1&&<Link to={'/resources/'+guides[index+1].slug} className="min-w-0 p-3 hover:bg-muted/40 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"><span className="block text-xs text-muted-foreground mb-0.5">Next resource</span><span className="block text-sm font-semibold leading-snug">{guides[index+1].title}</span></Link>}
     </div>
    </nav>
   </>:<div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">{guides.map(g=>{const Icon=icons[g.slug],m=resourceMeta[g.slug],t=resourceTheme[g.slug];return <Link key={g.slug} to={'/resources/'+g.slug} className={'flex flex-col min-w-0 border rounded-lg bg-card overflow-hidden hover:shadow-sm focus-visible:ring-2 '+t.border+' '+t.ring}><div className={'flex items-center gap-2.5 p-3 '+t.solid}><Icon size={22} strokeWidth={1.8} aria-hidden="true"/><span className="text-sm font-semibold">{t.label}</span></div><div className="flex flex-col flex-1 gap-2 p-4"><p className="text-xs text-muted-foreground">Beginner · {m.minutes} min</p><h2 className="font-heading font-semibold leading-snug text-base">{g.title}</h2><p className="text-sm text-muted-foreground leading-relaxed">{g.description}</p><span className={'mt-auto pt-2 text-sm font-semibold '+t.accent}>Start learning</span></div></Link>;})}</div>}
-  {!guide&&<Link className="inline-flex min-h-11 items-center rounded-[6px] bg-accent text-accent-foreground px-4 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-primary" to={programLink('Digital Skills')}>Explore Digital Skills training</Link>}
  </div></main><Footer/></div>;
 }
