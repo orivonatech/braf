@@ -1,0 +1,718 @@
+{
+  "title": "Web Application Development",
+  "category": "Website Development",
+  "source": "Malla Reddy College of Engineering & Technology, R20A1204 lecture notes (2022–2023), 74 PDF pages",
+  "status": "draft",
+  "proposedHours": 50,
+  "modules": [
+    {
+      "id": "97baf600-2026-4000-8000-000000000001",
+      "category": "Website Development",
+      "position": 1,
+      "title": "Web Basics, PHP and MVC",
+      "sessions": 7,
+      "topics": "Internet, World Wide Web and browsers\nURLs, MIME types, HTTP and HTTPS\nPHP setup, syntax and variables\nPHP data types and strings\nPHP operators and decision making\nPHP loops and functions\nMVC design and PHP frameworks",
+      "outcomes": "Explain the Internet, Web, URL and HTTP; write PHP programs using variables, types, operators, branches, loops and functions; identify MVC responsibilities.",
+      "practical_task": "Build a PHP course-interest page using fictional records. Display a list of three courses, calculate a fee total, validate a selected course and show an appropriate message. Submit source files, two test cases, screenshots and a labelled MVC diagram.\n\n## Assessment rubric (100 marks)\nHTTP and page structure 15; PHP variables and calculations 20; decisions and loops 20; functions and validation 20; MVC diagram 15; evidence and clarity 10. Suggested passing score: 70/100; reviewer verifies actual work.",
+      "status": "draft"
+    },
+    {
+      "id": "97baf600-2026-4000-8000-000000000002",
+      "category": "Website Development",
+      "position": 2,
+      "title": "Java Servlets and JDBC",
+      "sessions": 5,
+      "topics": "Servlets, containers and MVC\nServlet lifecycle and configuration\nHTTP requests, forms and responses\nJDBC architecture and database queries\nPassing control and data between pages",
+      "outcomes": "Explain servlet containers, lifecycle and API; read request parameters; send responses; use JDBC to query data and forward control safely.",
+      "practical_task": "Create a Java servlet that accepts a fictional course code and retrieves a matching course using a prepared JDBC query. Return a safe response or a not-found result. Submit the source, database schema, request/response evidence and lifecycle diagram.\n\n## Assessment rubric (100 marks)\nContainer and lifecycle 15; request handling 20; JDBC query and parameters 25; safe response and errors 20; forwarding and test evidence 20. Suggested passing score: 70/100; reviewer verifies actual work.",
+      "status": "draft"
+    },
+    {
+      "id": "97baf600-2026-4000-8000-000000000003",
+      "category": "Website Development",
+      "position": 3,
+      "title": "Java Server Pages (JSP)",
+      "sessions": 4,
+      "topics": "JSP and dynamic content generation\nScripting elements and directives\nImplicit objects, attributes and conditions\nError handling and debugging",
+      "outcomes": "Describe JSP processing, scripting elements and implicit objects; display model values, conditionally render content and handle errors safely.",
+      "practical_task": "Build a JSP course details view supplied by a servlet. Display a title and fee, handle unavailable content with a conditional view, and provide a generic error page. Submit files, screenshots of success and failure and a request flow diagram.\n\n## Assessment rubric (100 marks)\nJSP structure 20; dynamic values and escaping 25; conditional rendering 20; scope and error handling 20; test evidence 15. Suggested passing score: 70/100; reviewer verifies actual work.",
+      "status": "draft"
+    },
+    {
+      "id": "97baf600-2026-4000-8000-000000000004",
+      "category": "Website Development",
+      "position": 4,
+      "title": "Spring Framework and Spring Web MVC",
+      "sessions": 5,
+      "topics": "Spring overview and design principles\nSpring MVC request processing\nControllers, handler methods and models\nForm processing and exception handling\nWeb server configuration and Spring applications",
+      "outcomes": "Explain Spring principles and DispatcherServlet; implement controller mappings, models, views, form validation and exception handling; distinguish historical server setup from Spring Boot.",
+      "practical_task": "Develop a Spring MVC course registration prototype with GET form and POST validation. Return a success view and a safe validation error. Submit project files, architecture diagram, valid/invalid request results and setup notes.\n\n## Assessment rubric (100 marks)\nMVC flow and configuration 20; controller methods 25; view and validation 25; error handling 15; reproducible evidence 15. Suggested passing score: 70/100; reviewer verifies actual work.",
+      "status": "draft"
+    },
+    {
+      "id": "97baf600-2026-4000-8000-000000000005",
+      "category": "Website Development",
+      "position": 5,
+      "title": "Django Architecture, Models and Web Applications",
+      "sessions": 4,
+      "topics": "Introduction to Django and architecture\nDjango models and database backends\nDjango URLs, views and templates\nApplication testing and capstone",
+      "outcomes": "Explain Django architecture; define models and database backends; connect URL patterns, views and templates; build and test a small application.",
+      "practical_task": "Capstone: build a fictional course catalog using Django with a Course model, migrated database, URL route, view and HTML template. Demonstrate list rendering, empty-state handling and safe input practices. Submit project files, data model, screenshots, test results and a short comparison with PHP MVC, Servlets/JSP and Spring.\n\n## Assessment rubric (100 marks)\nArchitecture and data model 20; migrations and database 20; URL/view/template integration 25; correct behavior and security 20; evidence and comparison 15. Suggested passing score: 70/100; reviewer verifies actual work.",
+      "status": "draft"
+    }
+  ],
+  "lessons": [
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 1,
+      "title": "Internet, World Wide Web and browsers",
+      "objective": "Distinguish the Internet from the Web and describe a browser-server exchange.",
+      "lesson_body": "## Key concepts\nThe Internet connects networks through standard communication protocols. The Web is a service using that network to deliver resources identified by URLs. A browser is the client: it requests a document, receives a response and renders the HTML, images and other resources. A web server supplies the requested resource or generates a response. The notes trace the Internet and Web historically; use the browser list as historical context, not a current compatibility list.\n\n## Worked example / visual flow\nBrowser → HTTP request → Web server → HTTP response → Browser.\n\n## Study summary\nDistinguish the Internet from the Web and describe a browser-server exchange.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 4–6. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Open a public page and inspect its Network panel. Identify the document request, its status and one image request. Draw the four-step exchange.",
+      "check_question": "What is the difference between the Internet and the Web?",
+      "check_answer": "The Internet is the network infrastructure; the Web is a service accessing linked resources over it.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 2,
+      "title": "URLs, MIME types, HTTP and HTTPS",
+      "objective": "Identify URL components and explain how a request and response work.",
+      "lesson_body": "## Key concepts\nA URL identifies a resource and contains a scheme, host and usually a path; it may also contain query parameters and a fragment. For https://example.com/courses?level=beginner, HTTPS is the scheme, example.com the host, /courses the path and level=beginner the query. HTTP defines request and response messages and is stateless: separate requests do not inherently share state. HTTPS protects communications in transit using TLS. A response Content-Type identifies the representation, for example text/html or image/png. Supplementary note: HTTPS alone does not prove that a site is trustworthy.\n\n## Worked example / visual flow\nGET /courses → server → 200 OK + Content-Type: text/html → browser renders page.\n\n## Study summary\nIdentify URL components and explain how a request and response work.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 7–8. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Inspect a URL and response headers in browser developer tools; record scheme, host, path, method, status and media type.",
+      "check_question": "Why does a browser need a media type?",
+      "check_answer": "It helps the browser interpret the response representation correctly.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 3,
+      "title": "PHP setup, syntax and variables",
+      "objective": "Create a PHP script and distinguish local, global and static scope.",
+      "lesson_body": "## Key concepts\nPHP executes on the server and can generate HTML. Use the standard opening tag <?php; the historical short tags and script tags in the notes should not be assumed available. PHP variable names start with $ followed by a valid identifier. Assign a value with =. A function's local variables belong to that function, while a global variable is outside it. Pass values explicitly instead of relying on global state. A static local variable retains its value across calls within the execution context. Use a development PHP environment and never expose it publicly without hardening.\n\n## Worked example / visual flow\n<?php\n$course = 'Web development';\nfunction label($name) { return 'Course: ' . $name; }\necho label($course);\n?>\nExpected: Course: Web development\n\n## Study summary\nCreate a PHP script and distinguish local, global and static scope.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 9–12. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Save as a PHP file in a local development environment, change the course name and compare output. Explain the function parameter.",
+      "check_question": "What is a local variable?",
+      "check_answer": "A variable accessible within the function scope where it is defined.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 4,
+      "title": "PHP data types and strings",
+      "objective": "Choose appropriate PHP types and inspect or transform data.",
+      "lesson_body": "## Key concepts\nThe lecture notes distinguish integer, floating-point, Boolean, string, array, object, null and resource values. Use integer quantities, Boolean decisions and strings for text. Arrays group values by key; classes define objects. Null represents an absent value. var_dump displays type and value. String functions include strlen, strpos and str_replace; strpos can return 0 for a match at the first character or false for no match, so compare strictly. Supplementary note: modern PHP constructors use __construct; the old class-name example is historical.\n\n## Worked example / visual flow\n<?php\n$price = 1500;\n$items = ['PHP', 'JSP'];\nvar_dump($price, $items);\necho strpos('PHP course', 'PHP') === 0 ? 'Found' : 'Missing';\n?>\n\n## Study summary\nChoose appropriate PHP types and inspect or transform data.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 12–17. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Create fictional course details with an integer fee, string title, Boolean availability and array of topics. Use var_dump and test a string search.",
+      "check_question": "Why use === false with strpos?",
+      "check_answer": "A valid match at index zero must not be confused with false.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 5,
+      "title": "PHP operators and decision making",
+      "objective": "Evaluate arithmetic and comparison expressions and implement decisions.",
+      "lesson_body": "## Key concepts\nArithmetic operators calculate values; assignment operators update variables; comparisons test relationships. PHP == compares values with coercion, whereas === also requires matching types. Logical AND requires both conditions; OR requires at least one. Parentheses make intent clear. Use if, elseif and else to choose among conditions, or switch for distinct cases. A ternary expression selects a value. In a fee calculation, keep integer RWF amounts rather than relying on binary floating-point currency arithmetic. Test boundaries, not just typical cases.\n\n## Worked example / visual flow\n<?php\n$fee = 0;\n$status = ($fee === 0) ? 'Free' : 'Paid';\nif ($fee < 0) { echo 'Invalid'; }\nelse { echo $status; }\n?>\nExpected: Free\n\n## Study summary\nEvaluate arithmetic and comparison expressions and implement decisions.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 17–23. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Test fee values 0, 25000 and -1; record which branch runs and why.",
+      "check_question": "What is the difference between = and ===?",
+      "check_answer": "= assigns a value; === compares both value and type.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 6,
+      "title": "PHP loops and functions",
+      "objective": "Use loops, reusable functions, parameters and return values.",
+      "lesson_body": "## Key concepts\nA for loop suits a known iteration count, while tests before each iteration, do-while executes at least once, and foreach iterates arrays. break exits a loop; continue skips the remaining statements in the current iteration. A function packages reusable behaviour and can accept parameters, defaults and return results. PHP passes normal arguments by value; explicit reference parameters can modify a caller's variable. Prefer predictable returns for calculations and avoid invoking function names supplied by untrusted input. Initialize counters and test termination.\n\n## Worked example / visual flow\n<?php\nfunction total($fees) {\n  $sum = 0;\n  foreach ($fees as $fee) { $sum += $fee; }\n  return $sum;\n}\necho total([1000, 2000, 3000]);\n?>\nExpected: 6000\n\n## Study summary\nUse loops, reusable functions, parameters and return values.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 23–29. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Calculate totals for an empty array, three positive fees and a single zero fee. Explain why each result is correct.",
+      "check_question": "Which loop naturally visits every array element?",
+      "check_answer": "foreach.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 7,
+      "title": "MVC design and PHP frameworks",
+      "objective": "Assign application responsibilities to Model, View and Controller.",
+      "lesson_body": "## Key concepts\nMVC separates data-related logic (Model), presentation (View) and request handling (Controller). In a course catalog, the model supplies course records, the controller receives a request and chooses what to display, and the view renders the result. This separation makes changes easier to test and maintain. The notes introduce PHP MVC frameworks and historical examples such as CodeIgniter and Zend. Treat framework lists as examples, not recommendations about current support. A framework provides conventions and reusable infrastructure rather than removing the need for authorization and validation.\n\n## Worked example / visual flow\nBrowser → Controller → Model → Controller → View → Browser.\n\n## Study summary\nAssign application responsibilities to Model, View and Controller.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 29–31. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Sketch a course listing and label each MVC component. Describe where validation and HTML output belong.",
+      "check_question": "Which component controls the request flow?",
+      "check_answer": "The controller coordinates model and view.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 1,
+      "title": "Servlets, containers and MVC",
+      "objective": "Explain the role of a Java servlet in a web application.",
+      "lesson_body": "## Key concepts\nServlets are Java server-side components executed by a servlet container. They can handle concurrent requests without launching a process for every request. In MVC, a servlet often acts as the controller. The source introduces javax.servlet and javax.servlet.http, Servlet, GenericServlet and HttpServlet. Supplementary compatibility note: older Java EE projects use javax.servlet, while newer Jakarta EE environments use jakarta.servlet; choose a matching server and dependencies rather than mixing packages.\n\n## Worked example / visual flow\nClient → Servlet container → HttpServlet → Model / View → Response.\n\n## Study summary\nExplain the role of a Java servlet in a web application.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 32–34. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Draw a servlet-based course lookup application and label container, servlet, model and view.",
+      "check_question": "What manages servlet instances and dispatches requests?",
+      "check_answer": "The servlet container.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 2,
+      "title": "Servlet lifecycle and configuration",
+      "objective": "Describe init, service and destroy and distinguish configuration scopes.",
+      "lesson_body": "## Key concepts\nA container loads and initializes a servlet, then calls service to handle incoming requests. init is called once per servlet instance before service; service runs for requests and dispatches HTTP-specific handlers for HttpServlet. destroy is invoked when the instance is taken out of service. ServletConfig supplies servlet-specific initialization settings; ServletContext relates to the web application. Supplementary caution: avoid storing request-specific mutable state in shared instance fields because requests can run concurrently.\n\n## Worked example / visual flow\nLoad → init() → service() for each request → destroy().\n\n## Study summary\nDescribe init, service and destroy and distinguish configuration scopes.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 34–35, 40–41. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Create a lifecycle trace using log messages with fictional request IDs. Compare which messages occur once and which repeat.",
+      "check_question": "Why should request data not be stored in a servlet instance field?",
+      "check_answer": "Concurrent requests may share the instance and overwrite each other's state.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 3,
+      "title": "HTTP requests, forms and responses",
+      "objective": "Read parameters, choose GET or POST and generate responses.",
+      "lesson_body": "## Key concepts\nHttpServletRequest exposes parameters, URI and headers; getParameter returns one value, getParameterValues handles multiple values and getParameterNames enumerates names. HttpServletResponse lets the servlet set content type, status and write output. GET normally retrieves resources; POST submits data in the request body. POST does not encrypt data, so use HTTPS for real services. Validate missing or invalid inputs and encode dynamic output for HTML. Supplementary exercise uses a plain text response to avoid accidental HTML injection.\n\n## Worked example / visual flow\nprotected void doGet(HttpServletRequest req, HttpServletResponse res) throws IOException {\n  String code = req.getParameter(\"code\");\n  res.setContentType(\"text/plain;charset=UTF-8\");\n  if (code == null || code.isBlank()) { res.setStatus(400); res.getWriter().print(\"Course code required\"); return; }\n  res.getWriter().print(\"Requested: \" + code);\n}\n\n## Study summary\nRead parameters, choose GET or POST and generate responses.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 35–42. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Send a request with code=WEB and a request with no code. Verify output and response status.",
+      "check_question": "Which request method retrieves a named form parameter?",
+      "check_answer": "getParameter(name).",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 4,
+      "title": "JDBC architecture and database queries",
+      "objective": "Describe JDBC components and use parameterized SQL.",
+      "lesson_body": "## Key concepts\nJDBC links a Java application to a relational data source through its API and a JDBC driver. The application obtains a Connection, executes SQL and reads a ResultSet. A PreparedStatement separates parameter values from SQL structure, reducing injection risk. Use try-with-resources to release connections, statements and results. Keep database secrets outside source code. The notes describe JDBC architecture; the following parameterized example is an added practical safety exercise.\n\n## Worked example / visual flow\ntry (PreparedStatement ps = conn.prepareStatement(\"SELECT title FROM courses WHERE code = ?\")) {\n  ps.setString(1, code);\n  try (ResultSet rs = ps.executeQuery()) {\n    while (rs.next()) { System.out.println(rs.getString(\"title\")); }\n  }\n}\nAssumes an existing Connection and courses table.\n\n## Study summary\nDescribe JDBC components and use parameterized SQL.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 43–44. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Create a fictional courses table with two rows and execute the lookup with a valid code and unknown code.",
+      "check_question": "Why use a PreparedStatement?",
+      "check_answer": "It binds input as values rather than building SQL text by concatenation.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 5,
+      "title": "Passing control and data between pages",
+      "objective": "Explain request attributes and server-side forwarding.",
+      "lesson_body": "## Key concepts\nThe syllabus includes transferring control and data between pages. A servlet can store a result in a request attribute, then forward to another server-side resource using a RequestDispatcher. A redirect instead tells the browser to make a new request, so request attributes do not carry across automatically. Use request scope for single-response data and avoid storing unnecessary personal data in sessions. This worked example supplements the brief treatment in the source.\n\n## Worked example / visual flow\nreq.setAttribute(\"courseTitle\", title);\nreq.getRequestDispatcher(\"/WEB-INF/views/course.jsp\").forward(req, res);\n\n## Study summary\nExplain request attributes and server-side forwarding.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 43–44. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Write a servlet-to-view flow for a course title. Test a missing result and explain when a redirect is appropriate.",
+      "check_question": "Why might a request attribute disappear after redirect?",
+      "check_answer": "A redirect creates a new request.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 1,
+      "title": "JSP and dynamic content generation",
+      "objective": "Explain how JSP produces dynamic web pages.",
+      "lesson_body": "## Key concepts\nJSP is a server-side view technology mixing markup with dynamic elements. The container translates a JSP into a servlet and compiles it when necessary, then executes the generated servlet to produce a response. The browser receives rendered output rather than the JSP source. Compared with writing HTML strings in a servlet, JSP helps separate the page layout from request logic. Keep application decisions in controllers and services, with views responsible for presentation.\n\n## Worked example / visual flow\nRequest → JSP translation/compilation (when needed) → generated servlet → HTML response.\n\n## Study summary\nExplain how JSP produces dynamic web pages.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 45–48. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Create a simple JSP page in a compatible container with static heading and a fixed dynamic value. Compare page source in the browser with the JSP file.",
+      "check_question": "Does the browser execute the JSP server-side code?",
+      "check_answer": "No. The server executes it and returns rendered output.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 2,
+      "title": "Scripting elements and directives",
+      "objective": "Recognize declarations, scriptlets, expressions and directives.",
+      "lesson_body": "## Key concepts\nThe notes describe JSP declarations <%! ... %>, scriptlets <% ... %> and expressions <%= ... %>. Page directives such as <%@ page ... %> configure page behavior; include and taglib directives introduce resources and tag libraries. Scriptlets are useful for understanding legacy applications but can mix logic with presentation. Supplementary practice: use Expression Language and tag libraries for maintainable views, and encode untrusted values rather than emitting raw input.\n\n## Worked example / visual flow\n<%@ page contentType=\"text/html;charset=UTF-8\" %>\n<h1>Course information</h1>\n<p>Fixed demonstration: <%= 2 + 3 %></p>\nExpected: 5\n\n## Study summary\nRecognize declarations, scriptlets, expressions and directives.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 48–50. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Identify each JSP element in the example. Move a calculation to a controller and explain the difference.",
+      "check_question": "What is the role of a page directive?",
+      "check_answer": "It configures how the JSP is processed.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 3,
+      "title": "Implicit objects, attributes and conditions",
+      "objective": "Explain JSP request, response, out, session, application, config, pageContext and page objects.",
+      "lesson_body": "## Key concepts\nJSP provides implicit objects for common server tasks. request exposes input and attributes; response controls the HTTP response; out writes output; session stores scoped state for one session; application represents shared context; config holds servlet configuration; pageContext manages page scopes; page represents the generated servlet instance. exception is available on error pages. Set data in an appropriate scope and render values conditionally. Supplementary example uses standard JSTL core tags; the taglib URI must match the installed JSTL/Jakarta Tags version.\n\n## Worked example / visual flow\nController: req.setAttribute(\"available\", true);\nView: <c:if test=\"${available}\">Course available</c:if>\nUse a matching JSTL core taglib declaration.\n\n## Study summary\nExplain JSP request, response, out, session, application, config, pageContext and page objects.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 50–53. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Display a course availability message for true and false; identify the relevant scope.",
+      "check_question": "Which scope is appropriate for data used only during one response?",
+      "check_answer": "Request scope.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 4,
+      "title": "Error handling and debugging",
+      "objective": "Configure error handling and diagnose JSP failures.",
+      "lesson_body": "## Key concepts\nThe JSP page directive can specify an errorPage. The destination declares isErrorPage=true to access the exception implicit object. Use server logs to investigate exceptions and display a generic message to the user rather than stack traces, database details or secrets. Test translation errors, missing attributes and normal responses separately. The notes introduce the exception object; the logging and safe error message practices are supplementary safeguards.\n\n## Worked example / visual flow\n<%@ page errorPage=\"error.jsp\" %>\nError page: <%@ page isErrorPage=\"true\" %>\n<p>Unable to load the page. Please try again.</p>\n\n## Study summary\nConfigure error handling and diagnose JSP failures.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 50, 54. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Trigger a controlled exception in a local training application. Confirm that the error page appears without revealing internal details.",
+      "check_question": "Should a production error page show the full exception stack trace?",
+      "check_answer": "No. Log details securely and show a user-friendly message.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 1,
+      "title": "Spring overview and design principles",
+      "objective": "Describe Spring and the benefits of separating dependencies.",
+      "lesson_body": "## Key concepts\nSpring provides infrastructure for Java applications, including dependency management, web MVC and data access. The source explains its origins as a response to earlier Java enterprise complexity and its design philosophy of choice and extensibility. Dependency injection supplies a component's collaborators rather than making it construct everything itself. This supports replacing a database service with a test implementation. Spring Framework and Spring Boot are related but not identical: Boot simplifies configuration and application startup.\n\n## Worked example / visual flow\nController → injected CourseService → repository / data source.\n\n## Study summary\nDescribe Spring and the benefits of separating dependencies.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 54–56. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Sketch dependencies for a CourseController and describe how replacing CourseService with a test double helps testing.",
+      "check_question": "What is dependency injection?",
+      "check_answer": "Providing a component with its dependencies externally.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 2,
+      "title": "Spring MVC request processing",
+      "objective": "Trace an HTTP request through DispatcherServlet and its collaborators.",
+      "lesson_body": "## Key concepts\nSpring MVC uses DispatcherServlet as a front controller. It receives the request, uses handler mapping to locate an appropriate controller, invokes the handler and obtains a result. When rendering a server-side view, a view resolver maps a logical view name to a concrete view and the view receives model data. The source diagram on pages 56–57 illustrates this coordination. A controller does not need to know the server's entire routing internals.\n\n## Worked example / visual flow\nBrowser → DispatcherServlet → HandlerMapping → Controller → Model + view name → ViewResolver → rendered response.\n\n## Study summary\nTrace an HTTP request through DispatcherServlet and its collaborators.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 56–58. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Draw the request flow for /courses. Label what chooses the handler and what resolves the view.",
+      "check_question": "What does DispatcherServlet do?",
+      "check_answer": "Coordinates routing and processing of MVC requests.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 3,
+      "title": "Controllers, handler methods and models",
+      "objective": "Use a mapped controller method to return a model and view.",
+      "lesson_body": "## Key concepts\nThe notes show @Controller, @RequestMapping, ModelAndView and XML view resolver configuration. A controller handles a mapped URL, adds values to the model and returns a logical view name. Different methods can handle different paths and HTTP methods. Supplementary modern-style snippet uses @GetMapping with a configured Spring MVC application; retain the older XML and .htm mappings as historical examples. Do not assume the snippet is a complete runnable project.\n\n## Worked example / visual flow\n@Controller\nclass CourseController {\n  @GetMapping(\"/courses\")\n  String courses(Model model) {\n    model.addAttribute(\"message\", \"Welcome to BRAF\");\n    return \"courses\";\n  }\n}\n\n## Study summary\nUse a mapped controller method to return a model and view.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 58–63. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Create a view named courses using your chosen view engine. Test /courses and an unmapped URL.",
+      "check_question": "What is returned by the example handler?",
+      "check_answer": "The logical view name courses.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 4,
+      "title": "Form processing and exception handling",
+      "objective": "Bind form data, validate it and return a meaningful result.",
+      "lesson_body": "## Key concepts\nThe source demonstrates a student form, @ModelAttribute, validation conditions and exception mapping. A form handler receives submitted values, validates them and selects a success or error view. Keep validation on the server even when the browser validates fields. Supplementary modern practice: use dedicated form objects, allow only expected fields, include CSRF protection where applicable, and handle invalid input with field-specific messages. Avoid revealing exception internals to users.\n\n## Worked example / visual flow\nGET form → POST submitted values → validate → success view OR validation error.\n\n## Study summary\nBind form data, validate it and return a meaningful result.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 63–68. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Design a fictional course registration form with a required name and course code. Test missing values, invalid code and valid input.",
+      "check_question": "Why is browser-only validation insufficient?",
+      "check_answer": "A client can bypass it and send requests directly.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 5,
+      "title": "Web server configuration and Spring applications",
+      "objective": "Distinguish WAMP, servlet containers and embedded Spring servers.",
+      "lesson_body": "## Key concepts\nThe notes show historical Windows WAMP installation for Apache, MySQL and PHP, then discuss Spring and Spring Boot. WAMP is useful for PHP labs, not itself a Java servlet container. For servlet/JSP and Spring MVC work choose a compatible Java server or an embedded server provided by an appropriate Spring Boot project. Supplementary lab guidance: use a supported JDK and compatible dependencies, keep credentials in environment configuration, start only a development service and verify the URL in the browser. Do not follow obsolete Windows 7 installation instructions verbatim.\n\n## Worked example / visual flow\nPHP: Browser → Apache/PHP → database. Java: Browser → Java web container → Spring MVC → database.\n\n## Study summary\nDistinguish WAMP, servlet containers and embedded Spring servers.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 68–71. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Write setup instructions for your selected Java environment and record a successful local request. List the roles of JDK, server and database.",
+      "check_question": "Why is WAMP not enough to run a Java servlet?",
+      "check_answer": "Its PHP/Apache stack does not provide the required Java servlet container.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 1,
+      "title": "Introduction to Django and architecture",
+      "objective": "Compare Django responsibilities with MVC.",
+      "lesson_body": "## Key concepts\nDjango is a Python web framework. The source describes its architecture using model, view and controller terminology. For Django's own terminology, distinguish Model, Template and View (MTV): the model manages data, templates render presentation, views handle requests and choose responses, while URL routing dispatches requests. This terminology clarification supplements the source. The separation lets developers modify the visual presentation without rewriting data access logic.\n\n## Worked example / visual flow\nBrowser → URL routing → Django view → Model/ORM → Template → HTTP response.\n\n## Study summary\nCompare Django responsibilities with MVC.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 71–73. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Draw Django's MTV flow and compare it to the Spring MVC flow.",
+      "check_question": "Which Django component corresponds most closely to the MVC presentation layer?",
+      "check_answer": "Template.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 2,
+      "title": "Django models and database backends",
+      "objective": "Define a data model and understand Django database configuration.",
+      "lesson_body": "## Key concepts\nA Django model describes persistent data and relationships. Django supports relational database backends; the notes list PostgreSQL, MariaDB, MySQL, SQLite and Oracle and illustrate database settings. Use a backend supported by the installed Django version; the version requirements in the 2022–2023 notes are historical. For training, SQLite is a convenient local starting point. Supplementary worked example introduces model fields and migrations. Store real secrets outside source code and avoid public database credentials.\n\n## Worked example / visual flow\nfrom django.db import models\n\nclass Course(models.Model):\n    title = models.CharField(max_length=150)\n    fee = models.PositiveIntegerField(default=0)\n\nAfter app registration: python manage.py makemigrations; python manage.py migrate\n\n## Study summary\nDefine a data model and understand Django database configuration.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 73–74. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Add the model to a local project, run migrations and create two fictional course records. Explain how the field types protect data integrity.",
+      "check_question": "What is the purpose of a migration?",
+      "check_answer": "It records and applies changes to the database schema.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 3,
+      "title": "Django URLs, views and templates",
+      "objective": "Connect a URL to a view that renders model data.",
+      "lesson_body": "## Key concepts\nThe course objective calls for developing a Django web application, but the final pages do not provide a complete application tutorial. This supplementary lab fills that practical gap. Create an app, add it to INSTALLED_APPS, define a URL pattern and implement a view that queries Course records and calls render. A template iterates over the context supplied by the view. Keep model access in Python and presentation in templates. Django templates normally escape interpolated HTML values by default; do not disable escaping for untrusted content.\n\n## Worked example / visual flow\n# views.py\nfrom django.shortcuts import render\nfrom .models import Course\n\ndef course_list(request):\n    return render(request, 'courses/list.html', {'courses': Course.objects.all()})\n# urls.py (include in project routing)\nfrom django.urls import path\nfrom .views import course_list\nurlpatterns = [path('courses/', course_list)]\n# template: {% for course in courses %}<p>{{ course.title }}</p>{% empty %}<p>No courses</p>{% endfor %}\n\n## Study summary\nConnect a URL to a view that renders model data.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 71–74; supplementary lab. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Run the local development server and test the list with two records and with no records.",
+      "check_question": "What does render combine?",
+      "check_answer": "A request, template and context to produce a response.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 4,
+      "title": "Application testing and capstone",
+      "objective": "Verify application behavior and compare architectural patterns.",
+      "lesson_body": "## Key concepts\nThis added practical session applies the source's Django development objective. Test an expected route, an empty course list, invalid inputs and a missing route. Check that pages display correctly on narrow screens and use semantic labels. For future write operations, use validated forms, CSRF protection and server-side permission checks. The development server is for local training, not public production. Compare MVC roles across PHP, Servlets/JSP and Spring with Django's MTV terminology. Record reproducible evidence without real learner data.\n\n## Worked example / visual flow\nTest matrix: normal list → expected titles; empty database → empty message; unknown URL → 404; invalid form input → validation error.\n\n## Study summary\nVerify application behavior and compare architectural patterns.\n\nReference: uploaded Web Application Development lecture notes, PDF pages 71–74; supplementary lab. Examples and practice tasks are original BRAF adaptations.",
+      "practice": "Complete the capstone and submit a README explaining installation, database migrations, test steps and limitations.",
+      "check_question": "Why test an empty database?",
+      "check_answer": "It verifies the application has a meaningful empty state instead of failing.",
+      "status": "draft"
+    }
+  ],
+  "questions": [
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 1,
+      "topic": "Internet, World Wide Web and browsers",
+      "question": "Which component requests a web document?",
+      "options": [
+        "Web browser",
+        "Database table",
+        "HTML tag",
+        "Network cable"
+      ],
+      "correct_index": 0,
+      "explanation": "Web browser. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 2,
+      "topic": "URLs, MIME types, HTTP and HTTPS",
+      "question": "What does HTTPS protect?",
+      "options": [
+        "Only image files",
+        "Data in transit using TLS",
+        "Every stored database record automatically",
+        "All user passwords forever"
+      ],
+      "correct_index": 1,
+      "explanation": "Data in transit using TLS. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 3,
+      "topic": "PHP setup, syntax and variables",
+      "question": "Which prefix identifies PHP variables?",
+      "options": [
+        "@",
+        "%",
+        "$",
+        "#"
+      ],
+      "correct_index": 2,
+      "explanation": "$. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 4,
+      "topic": "PHP data types and strings",
+      "question": "Which type holds true or false?",
+      "options": [
+        "Array",
+        "Resource",
+        "String",
+        "Boolean"
+      ],
+      "correct_index": 3,
+      "explanation": "Boolean. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 5,
+      "topic": "PHP operators and decision making",
+      "question": "What is the result of 7 + 3 * 2?",
+      "options": [
+        "13",
+        "20",
+        "23",
+        "17"
+      ],
+      "correct_index": 0,
+      "explanation": "13. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 6,
+      "topic": "PHP loops and functions",
+      "question": "Which statement skips the rest of the current loop iteration?",
+      "options": [
+        "switch",
+        "continue",
+        "break",
+        "return"
+      ],
+      "correct_index": 1,
+      "explanation": "continue. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000001",
+      "position": 7,
+      "topic": "MVC design and PHP frameworks",
+      "question": "Which MVC component presents information?",
+      "options": [
+        "Controller",
+        "Database driver",
+        "View",
+        "Model"
+      ],
+      "correct_index": 2,
+      "explanation": "View. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 1,
+      "topic": "Servlets, containers and MVC",
+      "question": "What is a servlet's typical MVC role?",
+      "options": [
+        "Browser",
+        "Controller",
+        "Stylesheet",
+        "Database driver"
+      ],
+      "correct_index": 1,
+      "explanation": "Controller. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 2,
+      "topic": "Servlet lifecycle and configuration",
+      "question": "Which method initializes a servlet instance?",
+      "options": [
+        "getParameter()",
+        "destroy()",
+        "init()",
+        "doPost()"
+      ],
+      "correct_index": 2,
+      "explanation": "init(). Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 3,
+      "topic": "HTTP requests, forms and responses",
+      "question": "Which method normally handles a GET request?",
+      "options": [
+        "doPost()",
+        "destroy()",
+        "getServletInfo()",
+        "doGet()"
+      ],
+      "correct_index": 3,
+      "explanation": "doGet(). Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 4,
+      "topic": "JDBC architecture and database queries",
+      "question": "Which JDBC object holds query rows?",
+      "options": [
+        "ResultSet",
+        "ServletConfig",
+        "HttpSession",
+        "PrintWriter"
+      ],
+      "correct_index": 0,
+      "explanation": "ResultSet. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000002",
+      "position": 5,
+      "topic": "Passing control and data between pages",
+      "question": "Which method passes control within the server using the same request?",
+      "options": [
+        "destroy()",
+        "forward()",
+        "sendRedirect()",
+        "getParameter()"
+      ],
+      "correct_index": 1,
+      "explanation": "forward(). Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 1,
+      "topic": "JSP and dynamic content generation",
+      "question": "What is a JSP translated into?",
+      "options": [
+        "Database table",
+        "Browser extension",
+        "Servlet",
+        "CSS file"
+      ],
+      "correct_index": 2,
+      "explanation": "Servlet. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 2,
+      "topic": "Scripting elements and directives",
+      "question": "Which JSP syntax evaluates and outputs an expression?",
+      "options": [
+        "<%! ... %>",
+        "<%@ page ... %>",
+        "<!-- ... -->",
+        "<%= ... %>"
+      ],
+      "correct_index": 3,
+      "explanation": "<%= ... %>. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 3,
+      "topic": "Implicit objects, attributes and conditions",
+      "question": "Which implicit object can store request attributes?",
+      "options": [
+        "request",
+        "out",
+        "config",
+        "page"
+      ],
+      "correct_index": 0,
+      "explanation": "request. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000003",
+      "position": 4,
+      "topic": "Error handling and debugging",
+      "question": "Which directive attribute identifies a JSP error page?",
+      "options": [
+        "language",
+        "isErrorPage",
+        "contentType",
+        "session"
+      ],
+      "correct_index": 1,
+      "explanation": "isErrorPage. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 1,
+      "topic": "Spring overview and design principles",
+      "question": "Which benefit follows from dependency injection?",
+      "options": [
+        "Automatic encryption of every field",
+        "No need for validation",
+        "Elimination of HTTP",
+        "Easier substitution and testing"
+      ],
+      "correct_index": 3,
+      "explanation": "Easier substitution and testing. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 2,
+      "topic": "Spring MVC request processing",
+      "question": "Which component maps logical view names to views?",
+      "options": [
+        "ViewResolver",
+        "JDBC driver",
+        "HttpSession",
+        "DNS"
+      ],
+      "correct_index": 0,
+      "explanation": "ViewResolver. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 3,
+      "topic": "Controllers, handler methods and models",
+      "question": "Which annotation marks a controller class?",
+      "options": [
+        "@Deprecated",
+        "@Controller",
+        "@Entity",
+        "@Override"
+      ],
+      "correct_index": 1,
+      "explanation": "@Controller. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 4,
+      "topic": "Form processing and exception handling",
+      "question": "Which operation must happen before trusting submitted data?",
+      "options": [
+        "Adding a CSS class",
+        "Displaying a logo",
+        "Server-side validation",
+        "Changing the button color"
+      ],
+      "correct_index": 2,
+      "explanation": "Server-side validation. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000004",
+      "position": 5,
+      "topic": "Web server configuration and Spring applications",
+      "question": "What simplifies initial Spring application configuration?",
+      "options": [
+        "MIME type",
+        "PHP foreach",
+        "URL fragment",
+        "Spring Boot"
+      ],
+      "correct_index": 3,
+      "explanation": "Spring Boot. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 1,
+      "topic": "Introduction to Django and architecture",
+      "question": "What routes a Django request to a view?",
+      "options": [
+        "URL configuration",
+        "Database column",
+        "CSS rule",
+        "HTML image"
+      ],
+      "correct_index": 0,
+      "explanation": "URL configuration. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 2,
+      "topic": "Django models and database backends",
+      "question": "Which field is suitable for a nonnegative whole-number fee?",
+      "options": [
+        "EmailField",
+        "PositiveIntegerField",
+        "BooleanField",
+        "DateField"
+      ],
+      "correct_index": 1,
+      "explanation": "PositiveIntegerField. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 3,
+      "topic": "Django URLs, views and templates",
+      "question": "Which method retrieves all Course model rows?",
+      "options": [
+        "Course.url()",
+        "Course.init()",
+        "Course.objects.all()",
+        "Course.render()"
+      ],
+      "correct_index": 2,
+      "explanation": "Course.objects.all(). Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    },
+    {
+      "module_id": "97baf600-2026-4000-8000-000000000005",
+      "position": 4,
+      "topic": "Application testing and capstone",
+      "question": "Which practice is appropriate for a learner project?",
+      "options": [
+        "Commit database passwords",
+        "Expose debug errors publicly",
+        "Skip input validation",
+        "Use fictional data and reproducible tests"
+      ],
+      "correct_index": 3,
+      "explanation": "Use fictional data and reproducible tests. Review the lesson's key concepts and worked example.",
+      "status": "draft"
+    }
+  ]
+}
