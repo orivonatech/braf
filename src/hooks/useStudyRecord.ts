@@ -1,3 +1,4 @@
+import {learningCache} from '@/lib/learningCache';
 import {useQuery,useQueryClient} from '@tanstack/react-query';
 import {useRef,useState} from 'react';
 import {supabase} from '@/integrations/supabase/client';
@@ -6,17 +7,19 @@ export const positionKey=['braf-study-positions'] as const;
 export const progressKey=['braf-topic-progress'] as const;
 type Position=Tables<'training_study_positions'>;
 type Progress=Tables<'training_topic_progress'>;
+export function positionQuery(account:string,moduleId:string){return {queryKey:[...positionKey,account,moduleId],queryFn:async()=>{
+ const {data,error}=await supabase.from('training_study_positions').select('*').eq('user_id',account).eq('module_id',moduleId).maybeSingle();
+ if(error)throw error;return data;
+ },...learningCache};}
+export function progressQuery(account:string,moduleId:string){return {queryKey:[...progressKey,account,moduleId],queryFn:async()=>{
+ const rows:Progress[]=[];
+ for(let from=0;;from+=500){const {data,error}=await supabase.from('training_topic_progress').select('*').eq('user_id',account).eq('module_id',moduleId).order('topic_key').range(from,from+499);if(error)throw error;rows.push(...(data??[]));if(!data||data.length<500)break;}return rows;
+ },...learningCache};}
 export function useStudyRecord(account:string,moduleId:string,enabled:boolean){
  const client=useQueryClient();
  const pk=[...positionKey,account,moduleId],ck=[...progressKey,account,moduleId];
- const position=useQuery({queryKey:pk,enabled,queryFn:async()=>{
-  const {data,error}=await supabase.from('training_study_positions').select('*').eq('user_id',account).eq('module_id',moduleId).maybeSingle();
-  if(error)throw error;return data;
- },staleTime:0,gcTime:0,retry:false});
- const progress=useQuery({queryKey:ck,enabled,queryFn:async()=>{
-  const rows:Progress[]=[];
-  for(let from=0;;from+=500){const {data,error}=await supabase.from('training_topic_progress').select('*').eq('user_id',account).eq('module_id',moduleId).order('topic_key').range(from,from+499);if(error)throw error;rows.push(...(data??[]));if(!data||data.length<500)break;}return rows;
- },staleTime:0,gcTime:0,retry:false});
+ const position=useQuery({...positionQuery(account,moduleId),enabled});
+ const progress=useQuery({...progressQuery(account,moduleId),enabled});
  const queue=useRef<Promise<unknown>>(Promise.resolve()),[saving,setSaving]=useState(false),[saveError,setSaveError]=useState(false);
  async function writePosition(topic:string,notes?:string){
   if(!enabled)return false;

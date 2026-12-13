@@ -10,7 +10,8 @@ import {learningSubject} from '@/lib/learningSubject';
 import {useState,useEffect,useRef,lazy,Suspense} from 'react';
 import {Link,Navigate,useParams,useSearchParams} from 'react-router-dom';
 import {Helmet} from 'react-helmet-async';
-import {useQuery} from '@tanstack/react-query';
+import {useQuery,useQueryClient} from '@tanstack/react-query';
+import {playerQuery,quizCountQuery,warmStudy,warmActivity} from '@/lib/studyPrefetch';
 import {ArrowLeft,ChevronLeft,ChevronRight,ChevronDown,List,BookOpen,Download,CheckCircle2,Maximize,Minimize,NotebookPen,Layers,PanelLeftClose,PanelLeftOpen,Circle,ClipboardCheck,ClipboardList,Target} from 'lucide-react';
 import {supabase} from '@/integrations/supabase/client';
 import {useLearningAccess} from '@/hooks/useLearningAccess';
@@ -41,7 +42,7 @@ import {toast} from 'sonner';
 import {safeProjectUrl} from '@/lib/projectPortfolio';
 function Reader({module,account,admin,draft=false}:{module:TrainingModule;account:string;admin:boolean;draft?:boolean}){
  const lessons=useTrainingLessons(module.id,draft),modules=useTrainingModules(module.category);
- const quiz=useQuery({queryKey:['braf-player-quiz-count',account,module.id,draft],queryFn:async()=>{const {count,error}=await supabase.from('training_practice_questions').select('id',{count:'exact',head:true}).eq('module_id',module.id).in('status',draft?['draft','published']:['published']);if(error)throw error;return count??0;},retry:false,gcTime:0,staleTime:0});
+ const quiz=useQuery(quizCountQuery(account,module.id,draft));
  const record=useStudyRecord(account,module.id,!admin);
  const [params,setParams]=useSearchParams();
  const [resume]=useState(()=>admin?null:readCursor(account,module.id));
@@ -86,6 +87,8 @@ function Reader({module,account,admin,draft=false}:{module:TrainingModule;accoun
  const index=isQuiz(steps[rawIndex])?(quiz.data&&primaryIndex>=0?primaryIndex:steps.findIndex(s=>s.kind==='assignment')):rawIndex,step=steps[index],key=keys[index];
  const orderPosition=order.indexOf(index),previousIndex=order[orderPosition-1],nextIndex=order[orderPosition+1];
  const activeActivity=step&&isActivity(step)?step.id:null;
+ // Download the upcoming activity while reading. Keep the main bundle small.
+ useEffect(()=>{if(!ready||!step)return;const timer=window.setTimeout(()=>{void warmActivity('practice').catch(()=>{});if(nextIndex!==undefined)void warmActivity(steps[nextIndex].kind).catch(()=>{});},100);return()=>window.clearTimeout(timer);},[ready,step?.id,nextIndex]);
  const goQuiz=(id:string)=>{const target=canonicalQuizActivity(id,primaryQuiz);if(target!=='assignment'&&!quiz.data){toast.info('No published practice questions yet.');return;}const n=steps.findIndex(s=>s.id===target);if(n>=0)go(n);};
  const current=rows.find(l=>l.id===step?.lesson);
  const diagram=module.id===wordModuleId&&step?.kind==='study'?wordDiagramFor(step.title):null;
@@ -138,7 +141,7 @@ function Reader({module,account,admin,draft=false}:{module:TrainingModule;accoun
  {diagram?<div className="learning-demo space-y-2.5"><WordDiagram kind={diagram}/><WordTopicLab key={step.id} kind={diagram}/></div>:webDemo&&current?<div className="learning-demo"><WebCourseDemo lesson={current.title}/></div>:hasAnimation&&current?<div className="learning-demo"><CourseAnimation module={module.title} topic={objective?current.title:step.title} lesson={objective?current.title:''} compact/></div>:null}
  </div>}{index===steps.findIndex(s=>s.lesson===rows[0]?.id&&s.kind==='practice')&&current&&(module.id===wordModuleId||/computer fundamentals|computer basics|introduction to computers/i.test(module.title))&&<TopicOneWorkshop key={module.id} word={module.id===wordModuleId} computer={/computer fundamentals|computer basics|introduction to computers/i.test(module.title)} lessonTitle={current.title}/>}{step.title==='Learning objectives'&&current&&/google workspace|google suite|g suite/i.test(module.title)&&/drive|safe sharing/i.test(current.title)&&<DriveSharingIntro/>}
  {step.kind==='review'&&current&&<details className="border rounded-lg p-4"><summary className="cursor-pointer font-semibold">Reveal answers</summary><div className="mt-3"><LessonText text={current.check_answer}/></div></details>}
- {step.kind==='practice'&&current&&index===steps.findIndex(s=>s.lesson===current.id&&s.kind==='practice')&&<GuidedTutorial category={module.category} title={current.title}/>}
+ {step.kind==='practice'&&current&&index===steps.findIndex(s=>s.lesson===current.id&&s.kind==='practice')&&<Suspense fallback={<p className="text-xs text-muted-foreground" role="status">Preparing guided example…</p>}><GuidedTutorial category={module.category} title={current.title}/></Suspense>}
  {step.kind==='practice'&&current&&<a href={"data:text/plain;charset=utf-8,"+encodeURIComponent(worksheetText(current,module.category))} download={"BRAF-Lesson-"+current.position+"-worksheet.txt"} className="inline-flex gap-2 items-center border rounded-lg px-3 py-2 text-sm font-semibold"><Download size={16}/>Download worksheet</a>}
  </>}
  </Suspense></div>
@@ -146,7 +149,10 @@ function Reader({module,account,admin,draft=false}:{module:TrainingModule;accoun
  </div>;
 }
 function PrivatePlayer({id,category,account,admin}:{id:string;category:string;account:string;admin:boolean}){
- const q=useQuery({queryKey:[...modulesKey,'player',account,id],queryFn:async()=>{const {data,error}=await supabase.from('training_modules').select('*').eq('id',id).eq('category',category).eq('status','published').maybeSingle();if(error)throw error;return data;},retry:false,gcTime:0,staleTime:0});
+ const client=useQueryClient();
+ const q=useQuery(playerQuery(account,id,category));
+ // All dependent queries start together, after the fresh enrollment check.
+ useEffect(()=>{warmStudy(client,account,id,category,admin);},[client,account,id,category,admin]);
  return q.isLoading?<p className="p-5" role="status">Loading module…</p>:q.isError?<p className="p-5" role="alert">Unable to load module. <button className="underline" onClick={()=>q.refetch()}>Retry</button></p>:q.data?<Reader key={account+':'+id} module={q.data} account={account} admin={admin}/>:<p className="p-5">Module unavailable or access denied.</p>;
 }
 export default function StudyPlayer(){
