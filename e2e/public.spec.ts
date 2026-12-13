@@ -326,3 +326,20 @@ test('expanded academic descriptions are shared by both public directories',asyn
  await expect(page.getByTestId('academic-summary')).toHaveCount(8);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('shared typography uses the new families without changing directory type sizes',async({page})=>{
+ await page.goto('/programs');
+ const grid=page.getByTestId('academic-program-grid');
+ await expect(grid).toBeVisible();
+ const heading=grid.getByRole('heading').first();
+ const summary=grid.getByTestId('academic-summary').first();
+ await expect(heading).toHaveCSS('font-family',/Poppins/);
+ await expect(summary).toHaveCSS('font-family',/Inter/);
+ await expect(heading).toHaveCSS('font-size','16px');
+ await expect(summary).toHaveCSS('font-size','14px');
+ const nav=page.getByRole('navigation',{name:'Main navigation'});
+ await expect(nav).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.goto('/login');
+ await expect(page.getByRole('heading',{name:'Welcome back'})).toHaveCSS('font-family',/Poppins/);
+});
