@@ -41,17 +41,18 @@ test('program navigation excludes STEM and legacy URL redirects to projects',asy
  await expect(page.getByRole('heading',{name:'Academic Programs',exact:true,level:1})).toBeVisible();
  const directory=page.getByTestId('academic-program-grid');
  await expect(directory).toBeVisible();
- await expect(directory.getByRole('link')).toHaveCount(7);
- await expect(directory.locator('[data-program-icon][aria-hidden="true"]')).toHaveCount(7);
+ await expect(directory.getByRole('link')).toHaveCount(8);
+ await expect(directory.locator('[data-program-icon][aria-hidden="true"]')).toHaveCount(8);
  await expect(directory.locator('svg.lucide-arrow-right')).toHaveCount(0);
  await expect(page.getByRole('navigation',{name:'Program categories',includeHidden:true})).toHaveCount(0);
  await expect(page.locator('#program-category')).toHaveCount(0);
- await expect(page.getByRole('link',{name:/Free learning resources.*Explore practical guides/i})).toBeVisible();
- await expect(directory.getByTestId('academic-card-heading')).toHaveCount(7);
+ await expect(directory.getByRole('link',{name:'Free learning resources',exact:true})).toBeVisible();
+ await expect(directory.getByTestId('academic-program-entry')).toHaveCount(7);
+ await expect(page.locator('main a[href="/enroll/digital-skills"]')).toHaveCount(1);
  await expect(directory.getByText('Explore program',{exact:true})).toHaveCount(0);
  expect(await page.getByTestId('academic-page-shell').evaluate(el=>el.getBoundingClientRect().width)).toBeLessThanOrEqual(1201);
- for(const link of await directory.getByRole('link').all()){const icon=await link.locator('[data-program-icon]').boundingBox(),heading=await link.getByRole('heading').boundingBox();expect(icon!.width).toBeCloseTo(40,0);expect(heading!.x).toBeGreaterThan(icon!.x+icon!.width-1);}
- expect(await directory.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=1024?3:window.innerWidth>=640?2:1));
+ for(const entry of await directory.locator('article').all()){const icon=await entry.locator('[data-program-icon]').boundingBox(),heading=await entry.getByRole('heading').boundingBox();expect(icon!.width).toBeCloseTo(40,0);expect(heading!.x).toBeGreaterThan(icon!.x+icon!.width-1);expect(await entry.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');}
+ expect(await directory.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(await page.evaluate(()=>window.innerWidth>=640?2:1));
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
  await expect(page.locator('a[href*="category=STEM"]')).toHaveCount(0);
  await page.goto('/programs?category=STEM');
@@ -96,7 +97,10 @@ test('program search pages and free learning resources have distinct canonical U
  await expect(page.getByTestId('budget-total')).toHaveText('60,000');
  await expect(page.getByRole('link',{name:'Download CSV'})).toHaveAttribute('href','/practice/braf-monthly-budget.csv');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
- await expect(page.getByRole('navigation',{name:'Share this page'}).getByRole('link',{name:'WhatsApp'})).toBeVisible();
+ const share=page.getByRole('navigation',{name:'Share this page'});
+ await expect(share.getByRole('link',{name:'WhatsApp',includeHidden:true})).toBeHidden();
+ await share.locator('summary').click();
+ await expect(share.getByRole('link',{name:'WhatsApp'})).toBeVisible();
  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href','https://braf.vercel.app/resources/excel-budget');
 });
 
@@ -189,7 +193,9 @@ test('redundant promotional links are removed without losing main destinations',
  await page.goto('/');
  await expect(page.locator('#programs').getByRole('link',{name:'View all programs',exact:true})).toHaveCount(0);
  await expect(page.locator('#talents').getByRole('link',{name:'View all talents',exact:true})).toHaveCount(0);
- await expect(page.locator('#community').getByRole('link',{name:'Partner with BRAF',exact:true})).toHaveCount(1);
+ await expect(page.locator('#community').getByRole('link',{name:'Partner with BRAF',exact:true})).toHaveCount(0);
+ await expect(page.locator('#partnerships a[href^="mailto:"]')).toHaveCount(1);
+ await expect(page.locator('#programs a[href="/enroll/digital-skills"]')).toHaveCount(1);
  await expect(page.locator('footer').getByRole('link',{name:'All programs',exact:true,includeHidden:true})).toHaveCount(0);
  await page.goto('/programs/photography');
  await expect(page.locator('main').getByRole('link',{name:'Explore free learning resources',exact:true})).toHaveCount(0);

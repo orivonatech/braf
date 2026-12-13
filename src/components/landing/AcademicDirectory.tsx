@@ -1,5 +1,6 @@
 import ProgramIcon from '@/components/landing/ProgramIcon';
 import {Link} from 'react-router-dom';
+import EnrollNow from '@/components/landing/EnrollNow';
 import {ACADEMIC_CATEGORIES,programLink} from '@/lib/programLinks';
 import {useProgramSettings} from '@/hooks/useProgramSettings';
 
@@ -13,20 +14,17 @@ const academicPresentation={
  'Coaching & Refereeing':{summary:'Leadership, coaching, sports officiating and fair competition.'},
 };
 export default function AcademicDirectory({settings}:{settings:ReturnType<typeof useProgramSettings>}){
- return <section aria-labelledby="academic-directory-heading" className="space-y-3">
-  <h2 id="academic-directory-heading" className="sr-only">All academic programs</h2>
-  <div data-testid="academic-program-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+ return <section aria-label="All academic programs" className="space-y-4">
+  <div data-testid="academic-program-grid" className="grid sm:grid-cols-2 gap-x-8 gap-y-4 border-t border-border pt-4">
    {ACADEMIC_CATEGORIES.map(category=>{
     const {summary}=academicPresentation[category];
-    return <Link key={category} to={programLink(category)} className="group flex flex-col min-w-0 h-full gap-2.5 rounded-[8px] border border-border bg-card p-4 motion-safe:transition-[border-color,box-shadow] hover:border-primary/50 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-     <div data-testid="academic-card-heading" className="flex items-center gap-3 min-w-0"><ProgramIcon category={category} size="section"/><h3 className="min-w-0 font-heading font-semibold text-base leading-snug break-words text-foreground group-hover:text-primary">{settings.name(category)}</h3></div>
-     <p className="text-sm leading-relaxed text-muted-foreground break-words">{summary}</p>
-    </Link>;
+    return <article key={category} data-testid="academic-program-entry" className="flex items-start gap-3 min-w-0">
+     <ProgramIcon category={category} size="section"/>
+     <div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base leading-snug"><Link to={programLink(category)} className="inline-flex items-center min-h-7 text-foreground hover:text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">{settings.name(category)}</Link></h3><p className="text-sm leading-relaxed text-muted-foreground break-words">{summary}</p></div>
+    </article>;
    })}
+   <article className="flex items-start gap-3 min-w-0"><ProgramIcon category="resources" size="section"/><div className="min-w-0 space-y-1"><h3 className="font-heading font-semibold text-base"><Link to="/resources" className="inline-flex items-center min-h-7 hover:text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary rounded-sm">Free learning resources</Link></h3><p className="text-sm text-muted-foreground leading-relaxed">Explore practical guides and educational materials.</p></div></article>
   </div>
-  <Link to="/resources" className="group flex items-center gap-3 min-w-0 rounded-[8px] border border-amber-200 dark:border-amber-800 bg-amber-50/60 dark:bg-amber-950/30 p-4 hover:border-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-   <ProgramIcon category="resources" size="section"/>
-   <span className="min-w-0 flex-1"><span className="block font-heading font-semibold text-base text-foreground group-hover:text-primary">Free learning resources</span><span className="block text-sm text-muted-foreground mt-0.5">Explore practical guides and educational materials.</span></span>
-  </Link>
+  <div className="border-t border-border pt-4 flex flex-wrap items-center justify-between gap-3"><div className="min-w-0 flex-1"><h3 className="font-heading font-semibold text-lg">Begin your learning journey</h3><p className="text-sm text-muted-foreground">Online enrollment is currently available for Digital Skills.</p></div><EnrollNow/></div>
  </section>;
 }

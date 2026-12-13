@@ -1,6 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Link } from 'react-router-dom';
-import { GraduationCap, BookOpen, Handshake, ArrowRight } from 'lucide-react';
+import { GraduationCap, BookOpen, Handshake } from 'lucide-react';
 import photoPresentation from '@/assets/photo-presentation.jpg';
 import photoClassroom from '@/assets/photo-classroom.jpg';
 import photoStudents from '@/assets/photo-students.jpg';
@@ -29,7 +28,6 @@ export default function CommunitySection(){
      <div className="pt-3 flex flex-col flex-1 gap-2">
       <div className="flex items-center gap-3"><span className="shrink-0 w-9 h-9 rounded-full bg-accent/15 text-foreground grid place-items-center"><item.icon size={20} aria-hidden="true"/></span><div className="min-w-0"><h3 className="font-heading font-semibold text-base text-foreground">{item.title}</h3><p className="text-xs text-muted-foreground">{item.role}</p></div></div>
       <p className="text-sm text-muted-foreground leading-relaxed flex-1 text-left hyphens-none">{item.description}</p>
-      {item.to==='/#partnerships'&&<Link to={item.to} className="inline-flex min-h-11 items-center gap-2 text-sm text-primary font-semibold hover:underline">{item.label}<ArrowRight size={15} aria-hidden="true"/></Link>}
      </div>
     </motion.article>)}
    </div>
