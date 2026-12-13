@@ -1,22 +1,5 @@
-import {render,screen,cleanup,act} from '@testing-library/react';
-import {describe,it,expect,afterEach,vi} from 'vitest';
+// @vitest-environment jsdom
+import {describe,it,expect} from 'vitest';
+import {render,screen,cleanup} from '@testing-library/react';
 import PublicReveal from '@/components/landing/PublicReveal';
-afterEach(()=>{cleanup();vi.unstubAllGlobals();});
-describe('public section reveal',()=>{
- it('keeps content visible when intersection observation is unavailable',()=>{
-  vi.stubGlobal('IntersectionObserver',undefined);
-  render(<PublicReveal><h2>Programs</h2></PublicReveal>);
-  expect(screen.getByRole('heading',{name:'Programs'})).toBeVisible();
- });
- it('adds the reveal once and disconnects the observer',()=>{
-  let callback:IntersectionObserverCallback;
-  const disconnect=vi.fn();
-  class Observer{constructor(cb:IntersectionObserverCallback){callback=cb;}observe(){}disconnect=disconnect;}
-  vi.stubGlobal('IntersectionObserver',Observer);
-  const {container}=render(<PublicReveal><h2>Programs</h2></PublicReveal>);
-  expect(container.firstChild).not.toHaveClass('public-section-reveal');
-  act(()=>callback([{isIntersecting:true} as IntersectionObserverEntry],{} as IntersectionObserver));
-  expect(container.firstChild).toHaveClass('public-section-reveal');
-  expect(disconnect).toHaveBeenCalled();
- });
-});
+describe('public content first paint',()=>{it('renders public sections immediately without an entrance animation or visibility observer',()=>{const view=render(<PublicReveal><p>Public information</p></PublicReveal>);try{expect(screen.getByText('Public information')).toBeTruthy();expect(view.container.querySelector('.public-section-reveal')).toBeNull();}finally{cleanup();}});});

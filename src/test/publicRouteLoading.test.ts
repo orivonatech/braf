@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';
+import {publicRouteLoader,publicRoutes} from '@/lib/publicRouteLoading';
+describe('public entry route selection',()=>{it('preloads only the relevant public page bundle',()=>{expect(publicRouteLoader('/programs/website-development')).toBe(publicRoutes.programs);expect(publicRouteLoader('/programs/articles/123')).toBe(publicRoutes.article);expect(publicRouteLoader('/programs/modules/123')).toBe(publicRoutes.module);expect(publicRouteLoader('/resources/excel-budget')).toBe(publicRoutes.resources);expect(publicRouteLoader('/talents')).toBe(publicRoutes.talents);for(const path of ['/','/learn/123','/admin','/dashboard','/login','/enroll/digital-skills'])expect(publicRouteLoader(path)).toBeUndefined();});});

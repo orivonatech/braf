@@ -61,7 +61,7 @@ export default function HeroSection(){
      {slides.map((item,index)=>{
       const current=index===active;
       return <div key={index} data-slide-layout={current?'active':'reserve'} aria-hidden={current?undefined:true} style={{gridArea:'1 / 1',visibility:current?'visible':'hidden'}} className="min-w-0">
-       <div role={current?'group':undefined} aria-roledescription={current?'slide':undefined} aria-label={current?(index+1)+' of '+slides.length:undefined} aria-live={current?(running?'off':'polite'):undefined} onFocusCapture={current?()=>setContentFocused(true):undefined} onBlurCapture={current?event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setContentFocused(false);}:undefined} className={'editorial-copy-inner '+(current?'editorial-current':'')}>
+       <div role={current?'group':undefined} aria-roledescription={current?'slide':undefined} aria-label={current?(index+1)+' of '+slides.length:undefined} aria-live={current?(running?'off':'polite'):undefined} onFocusCapture={current?()=>setContentFocused(true):undefined} onBlurCapture={current?event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setContentFocused(false);}:undefined} className={'editorial-copy-inner '+(current&&previous!==null?'editorial-current':'')}>
         <p className="hero-kicker editorial-kicker">{item.kicker}</p>
         {current?<h1 className={headingClass}>{item.title}</h1>:<div className={headingClass}>{item.title}</div>}
         <p className="editorial-description">{item.description}</p>

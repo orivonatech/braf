@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
+import {publicRoutes,publicRouteLoader} from "@/lib/publicRouteLoading";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -22,31 +23,32 @@ const ResetPassword = lazy(()=>import("./pages/ResetPassword"));
 const Login = lazy(() => import("./pages/Login"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const Resources = lazy(()=>import("./pages/Resources"));
-const Programs = lazy(() => import("./pages/Programs"));
-const Talents = lazy(() => import("./pages/Talents"));
+const Resources = lazy(publicRoutes.resources);
+const Programs = lazy(publicRoutes.programs);
+const Talents = lazy(publicRoutes.talents);
 const TrainingCertificate = lazy(() => import("./pages/TrainingCertificate"));
 const DigitalSkillsEnrollment = lazy(() => import("./pages/DigitalSkillsEnrollment"));
 const StudyPlayer = lazy(() => import("./pages/StudyPlayer"));
-const TrainingModule = lazy(() => import("./pages/TrainingModule"));
-const ProgramArticle = lazy(() => import("./pages/ProgramArticle"));
-const LegalInformation = lazy(() => import("./pages/LegalInformation"));
+const TrainingModule = lazy(publicRoutes.module);
+const ProgramArticle = lazy(publicRoutes.article);
+const LegalInformation = lazy(publicRoutes.legal);
 const VirtualLabs = lazy(() => import("./pages/VirtualLabs"));
 const BcdDecoder = lazy(() => import("./pages/BcdDecoder"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient({defaultOptions:{queries:{staleTime:60_000,refetchOnWindowFocus:false,refetchOnReconnect:false}}});
 
+function RouteFallback(){const {pathname}=useLocation();return pathname==='/'||publicRouteLoader(pathname)?<main aria-busy="true" className="min-h-screen bg-background"/>:<div role="status" className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>;}
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter future={{v7_startTransition:true}}>
         <AuthProvider>
           <WebsiteVisitTracker/>
           <PublicScrollControls/>
-          <Suspense fallback={<div role="status" className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">Loading…</div>}>
+          <Suspense fallback={<RouteFallback/>}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/register" element={<Register />} />

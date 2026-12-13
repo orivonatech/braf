@@ -343,3 +343,13 @@ test('shared typography uses the new families without changing directory type si
  await page.goto('/login');
  await expect(page.getByRole('heading',{name:'Welcome back'})).toHaveCSS('font-family',/Poppins/);
 });
+
+test('visitor can open public content immediately without entrance rendering animations',async({page})=>{
+ await page.goto('/');
+ await expect(page.locator('#home h1')).toBeVisible();
+ expect(await page.locator('#home h1').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+ expect(await page.locator('.public-section-reveal').count()).toBe(0);
+ await page.goto('/programs');
+ await expect(page.getByRole('heading',{name:'Academic Programs',level:1})).toBeVisible();
+ expect(await page.locator('main.public-page-entry').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+});
