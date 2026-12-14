@@ -1,4 +1,4 @@
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { articleRange,categoryValues,titleSearchPattern } from '@/lib/articleCatalog';
 export function useArticleCatalog(category:string,search:string,sort:'newest'|'oldest',page:number){
@@ -14,7 +14,7 @@ export function useArticleCatalog(category:string,search:string,sort:'newest'|'o
       if(error)throw error;
       return {items:data??[],count:count??0};
     },
-    staleTime:0,
+    staleTime:60_000,
     retry:false,
   });
 }

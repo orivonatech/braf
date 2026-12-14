@@ -35,7 +35,7 @@ export default function StemProjectCard({item,heading='h4'}:{item:StemItem;headi
    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary"><span className="h-0.5 w-6 bg-accent" aria-hidden="true"/>STEM innovation</div>
    <Heading className="font-heading font-bold text-xl sm:text-2xl leading-tight text-foreground break-words">{title}</Heading>
   </header>
-  <div className={'grid items-center gap-4 '+(images.length?'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8':'')}>
+  <div className={'grid items-start gap-4 '+(images.length?'lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-8':'')}>
    <div data-testid="stem-project-copy" className="min-w-0 space-y-2.5">
     {subtitle&&<p className="font-medium text-sm sm:text-base text-muted-foreground leading-relaxed">{subtitle}</p>}
     {paragraphs.filter(Boolean).map((paragraph,i)=><p key={i} className="text-sm leading-relaxed text-foreground public-prose hyphens-none break-words">{paragraph}</p>)}

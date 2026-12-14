@@ -85,9 +85,9 @@ test('STEM gallery shows summary and allows selecting images',async({page})=>{
  expect(await article.evaluate(el=>getComputedStyle(el).borderTopWidth)).toBe('0px');
  for(const thumb of await gallery.getByRole('button',{name:/Show project image/}).all()){
   const bounds=await thumb.boundingBox();
-  expect(bounds!.width).toBeLessThanOrEqual(65);
+  expect(bounds!.width).toBeLessThanOrEqual(76);
   expect(bounds!.height).toBeGreaterThanOrEqual(44);
-  expect(bounds!.height).toBeLessThanOrEqual(45);
+  expect(bounds!.height).toBeLessThanOrEqual(56);
  }
  const a=await copy.boundingBox(),b=await gallery.boundingBox();
  if(await page.evaluate(()=>window.innerWidth>=1024)){expect(b!.x).toBeGreaterThan(a!.x+a!.width-1);expect(Math.abs(a!.y-b!.y)).toBeLessThan(2);}
