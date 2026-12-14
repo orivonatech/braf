@@ -7,11 +7,13 @@ afterEach(cleanup);
 describe('public impact section',()=>{
  it('separates targets from recorded visitor totals',()=>{
  render(<ImpactSection/>);
- expect(screen.getByText('Organizational targets')).toBeInTheDocument();
+ expect(screen.getByText('Organizational impact')).toBeInTheDocument();
  expect(screen.queryByText('Lives impacted')).not.toBeInTheDocument();
  expect(screen.queryByText('Figure pending')).not.toBeInTheDocument();
  expect(screen.getByText('Youth assessed')).toBeInTheDocument();
  expect(screen.getByText('Talents deployed')).toBeInTheDocument();
+ expect(screen.getByText('Learners certified')).toBeInTheDocument();
+ expect(screen.getAllByText('57')).toHaveLength(2);
  expect(screen.getByText('Partner organizations')).toBeInTheDocument();
  expect(screen.getByText('Total website visits')).toBeInTheDocument();
  expect(screen.getByText('Visits today')).toBeInTheDocument();

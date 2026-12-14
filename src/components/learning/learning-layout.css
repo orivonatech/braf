@@ -116,3 +116,23 @@ html:has(.braf-learning .study-topic-header) { scrollbar-width:thin; }
 .lab-results small { font-size:11px; font-weight:500; }
 @media (max-width:639px) { .braf-virtual-labs .lab-workbench .learning-card-body { padding:12px; } .lab-motion-controls { gap:4px; } }
 @media (prefers-reduced-motion:reduce) { .lab-button { transition:none; } }
+
+.braf-virtual-labs .lab-directory-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.lab-directory-tools label{flex:1;min-width:min(100%,240px)}
+.lab-directory-tools select{max-width:100%}
+.braf-virtual-labs .lab-subject{padding-block:12px}
+.braf-virtual-labs .lab-subject li{padding-bottom:6px}
+.braf-virtual-labs .lab-subject li a{gap:4px}
+.braf-virtual-labs .lab-subject h2{font-size:16px}
+.braf-virtual-labs .lab-answer-selected{border-color:#b47b16;background:hsl(var(--accent)/.10)}
+.braf-virtual-labs .lab-answer-correct{border-color:#15803d;background:rgb(22 163 74 / .09)}
+.braf-virtual-labs .lab-answer-wrong{border-color:#b91c1c;background:rgb(220 38 38 / .08)}
+.braf-bcd-page [data-testid="bcd-compact-circuit"],.braf-bcd-page [data-testid="bcd-explanation"]{border-radius:12px}
+.lab-range{background-image:linear-gradient(#b47b16,#b47b16);background-repeat:no-repeat;background-position:left center}
+.lab-range::-webkit-slider-runnable-track{background:transparent;border:1px solid hsl(var(--border))}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes lab-enter{from{opacity:.86;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+ .braf-virtual-labs .lab-subject,.braf-virtual-labs .lab-workbench .learning-card,.braf-virtual-labs .learning-header{animation:lab-enter 500ms ease-out both}
+ .braf-virtual-labs .lab-subject:nth-child(even){animation-duration:750ms}
+ .braf-virtual-labs .lab-answer{transition:background-color 150ms,border-color 150ms}
+}
