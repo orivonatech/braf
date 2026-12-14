@@ -253,6 +253,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      verify_training_certificate: { Args: {p_reference:string;p_name:string}; Returns: {program_name:string;issued_at:string;valid:boolean}[] }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

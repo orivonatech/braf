@@ -25,6 +25,6 @@ export default function TrainingCertificate(){
  <h3>{certificate.program_name}</h3>
  <p className="certificate-results">{certificate.module_count} modules · Average practical grade {Number(certificate.average_score).toFixed(2)}%</p>
  <div className="certificate-bottom"><div><p>Issued by</p><strong>BRAF Ltd</strong></div><div className="certificate-seal"><Award size={38}/><span>COMPLETION</span></div><div><p>Issued</p><strong>{new Date(certificate.issued_at).toLocaleDateString('en-GB',{timeZone:'Africa/Kigali',day:'numeric',month:'long',year:'numeric'})}</strong></div></div>
- <div className="certificate-reference">Certificate reference: {certificate.id}<p>Issued for BRAF Ltd's internal training program. Not a claim of external accreditation.</p></div>
+ <div className="certificate-reference">Certificate reference: {certificate.id}<p><Link to={"/verify-certificate?ref="+certificate.id} className="underline">Verify at braf.vercel.app/verify-certificate</Link></p><p>Issued for BRAF Ltd's internal training program. Not a claim of external accreditation.</p></div>
  </div></article>}</div></main>;
 }

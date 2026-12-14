@@ -113,6 +113,7 @@ export default function Footer() {
         <div className="flex border-t border-white/15 pt-3 flex-col sm:flex-row flex-wrap justify-between items-center gap-2 text-xs text-white font-body">
           <p>© {new Date().getFullYear()} BRAF Ltd. All rights reserved.</p><WebsiteVisitCounter/>
           <nav aria-label="Legal information" className="flex flex-wrap justify-center gap-x-4 gap-y-1">
+            <Link to="/verify-certificate" className={linkClass}>Verify Certificate</Link>
             <Link to="/privacy" className={linkClass}>Privacy Policy</Link>
             <Link to="/terms" className={linkClass}>Terms of Service</Link>
           </nav>
