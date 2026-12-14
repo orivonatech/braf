@@ -29,6 +29,12 @@ export type Database = {
         Update: {topic_key?:string;notes?:string}
         Relationships: []
       }
+      historical_certificates: {
+        Row: {id:string;recipient_name:string;program_name:string;original_issue_date:string|null;issued_at:string|null;revoked_at:string|null;created_at:string;created_by:string|null}
+        Insert: {recipient_name:string;program_name:string;original_issue_date?:string|null}
+        Update: {recipient_name?:string;program_name?:string;original_issue_date?:string|null;issued_at?:string;revoked_at?:string}
+        Relationships: []
+      }
       training_certificates: {
         Row: {id:string;user_id:string;category:string;recipient_name:string;program_name:string;module_count:number;average_score:number;issued_at:string;issued_by:string|null;revoked_at:string|null}
         Insert: {user_id:string;category:string}
