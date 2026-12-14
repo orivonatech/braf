@@ -8,7 +8,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/hooks/useAuth";
 import WorkspaceRoute from "@/components/WorkspaceRoute";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import Index from "./pages/Index";
+const Index = lazy(() => import("./pages/Index"));
 import WebsiteVisitTracker from "@/components/WebsiteVisitTracker";
 import PublicScrollControls from "@/components/landing/PublicScrollControls";
 
