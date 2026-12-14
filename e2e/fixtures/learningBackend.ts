@@ -14,10 +14,10 @@ const draftQuestion={...question,id:'55555555-5555-4555-8555-555555555556',modul
 const webModules=Array.from({length:5},(_,i)=>({...draftModule,id:'97baf600-2026-4000-8000-'+String(i+1).padStart(12,'0'),position:i+1,status:'published',title:['Web Basics, PHP and MVC','Java Servlets and JDBC','Java Server Pages','Spring Framework','Django Framework'][i]}));
 export const webCertificateId='33333333-3333-4333-8333-333333333334';
 type Row=Record<string,unknown>;
-export type BackendState={webPublished:boolean;webFee:number;webEnrollment:null|'pending'|'approved'|'revoked';webCertificate:boolean;profile:'pending'|'approved'|'rejected';fee:number;enrollment:null|'pending'|'approved'|'revoked';admin:boolean;position:Row|null;progress:Row[];submissions:Row[];revoked:boolean;writes:string[];signup:Row|null;privateReads:string[];authError:string|null;emailRequests:string[]};
+export type BackendState={webPublished:boolean;webFee:number;webEnrollment:null|'pending'|'approved'|'revoked';webCertificate:boolean;profile:'pending'|'approved'|'rejected';fee:number;enrollment:null|'pending'|'approved'|'revoked';admin:boolean;position:Row|null;progress:Row[];submissions:Row[];revoked:boolean;writes:string[];signup:Row|null;privateReads:string[];authError:string|null;emailRequests:string[];articles:Row[]};
 const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET, HEAD, POST, PATCH, OPTIONS','access-control-expose-headers':'content-range, x-total-count','content-type':'application/json'};
 export async function mockLearningBackend(page:Page,overrides:Partial<BackendState>={}){
- const state:BackendState={webPublished:false,webFee:0,webEnrollment:null,webCertificate:false,profile:'approved',fee:0,enrollment:'approved',admin:false,position:null,progress:[],submissions:[],revoked:false,writes:[],signup:null,privateReads:[],authError:null,emailRequests:[],...overrides};
+ const state:BackendState={webPublished:false,webFee:0,webEnrollment:null,webCertificate:false,profile:'approved',fee:0,enrollment:'approved',admin:false,position:null,progress:[],submissions:[],revoked:false,writes:[],signup:null,privateReads:[],authError:null,emailRequests:[],articles:[],...overrides};
  await page.addInitScript(()=>localStorage.setItem('braf-visit-opt-out','1'));
  // Intercept ALL Supabase API and auth traffic; never forward a fixture request.
  await page.context().route('https://*.supabase.co/**',async(route:Route)=>{
@@ -34,6 +34,7 @@ export async function mockLearningBackend(page:Page,overrides:Partial<BackendSta
   }
   if(path==='/auth/v1/user')return json(user);
   if(path==='/auth/v1/logout')return json(null,204);
+  if(path.startsWith('/storage/v1/object/')&&method==='POST'&&state.admin)return json({Key:path.slice('/storage/v1/object/'.length)},200);
   if(!path.startsWith('/rest/v1/'))return json({message:'Fixture route not available'},404);
   const table=path.split('/').pop()!,body=method==='POST'||method==='PATCH'?req.postDataJSON():null;
   const single=(req.headers().accept??'').includes('vnd.pgrst.object+json');
@@ -46,6 +47,7 @@ export async function mockLearningBackend(page:Page,overrides:Partial<BackendSta
   const enrollmentRow=(web=false)=>({user_id:learnerId,category:web?'Website Development':'Digital Skills',status:web?state.webEnrollment:state.enrollment,fee_rwf:web?state.webFee:state.fee,payment_instructions:(web?state.webFee:state.fee)>0?'Fixture payment instructions':null,payment_verified_at:null});
   if(method==='GET'||method==='HEAD'){
    switch(table){
+    case 'program_content':return rows(state.articles.filter(a=>(state.admin||a.published)&&(!url.searchParams.get('id')||url.searchParams.get('id')==='eq.'+a.id)));
     case 'user_roles':return rows(state.admin?[{role:'admin'}]:[]);
     case 'profiles':return rows([{user_id:learnerId,full_name:'Fixture Learner',location:'Kigali',talent_category:'Digital Skills',status:state.profile}]);
     case 'training_enrollments':return rows(webCategory?(state.webEnrollment?[enrollmentRow(true)]:[]):(state.enrollment?[enrollmentRow()]:[]));
@@ -65,6 +67,11 @@ export async function mockLearningBackend(page:Page,overrides:Partial<BackendSta
   }
   if(table==='training_enrollments'&&method==='POST'&&body?.category==='Website Development'){if(!state.webPublished||state.admin||state.webEnrollment||!(state.profile==='approved'||(state.profile==='pending'&&state.webFee===0)))return json({code:'42501',message:'Fixture web enrollment denied'},403);state.writes.push(table);state.webEnrollment=state.webFee===0?'approved':'pending';return json(null,201);}
   if(table==='training_enrollments'&&method==='POST'&&(state.profile==='approved'||(state.profile==='pending'&&state.fee===0))&&!state.enrollment){state.writes.push(table);state.enrollment=state.fee===0?'approved':'pending';return json(null,201);}
+  if(table==='program_content'&&state.admin){
+   if(method==='POST'){const row={id:'88888888-8888-4888-8888-888888888888',created_at:stamp,...body};state.articles.push(row);return rows([row]);}
+   if(method==='PATCH'){const row=state.articles.find(a=>url.searchParams.get('id')==='eq.'+a.id);if(!row)return rows([]);Object.assign(row,body);return rows([row]);}
+   if(method==='DELETE'){state.articles=state.articles.filter(a=>url.searchParams.get('id')!=='eq.'+a.id);return json(null,204);}
+  }
   const writeWeb=webModules.some(m=>m.id===(body?.module_id??targetModule));
   if(!(writeWeb?webAllowed:allowed)||state.admin)return json({code:'42501',message:'Fixture access denied'},403);
   if(table==='training_study_positions'){

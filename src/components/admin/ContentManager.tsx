@@ -226,7 +226,7 @@ export default function ContentManager() {
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-heading font-bold text-foreground text-lg">Articles & media</h3>
-        <button disabled={uploading} onClick={() => showForm?(window.confirm('Discard unsaved changes?')&&resetForm()):setShowForm(true)} className="btn-accent text-sm flex items-center gap-2">
+        <button disabled={uploading||(!showForm&&recovery)} onClick={() => showForm?(window.confirm('Discard unsaved changes?')&&resetForm()):setShowForm(true)} className="btn-accent text-sm flex items-center gap-2">
           {showForm ? <X size={14} /> : <Plus size={14} />}
           {showForm ? 'Cancel' : 'Add Content'}
         </button>
@@ -241,12 +241,12 @@ export default function ContentManager() {
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Title *</label>
-              <input type="text" required value={title} onChange={e => setTitle(e.target.value)}
+              <input aria-label="Article title" type="text" required value={title} onChange={e => setTitle(e.target.value)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground" />
             </div>
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">Content category *</label>
-              <select value={category} onChange={e => setCategory(e.target.value as ProgramCategory)}
+              <select aria-label="Content category" value={category} onChange={e => setCategory(e.target.value as ProgramCategory)}
                 className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
                 {CONTENT_CATEGORIES.map(c => <option key={c} value={c}>{contentName(c)}</option>)}
               </select>
@@ -274,7 +274,7 @@ export default function ContentManager() {
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-heading font-semibold text-foreground mb-1">{editing?'Replace main photograph or video (optional)':'Main photograph or video *'}</label>
-              <input type="file" required={!editing || fileType!==editing.file_type} accept={acceptTypes} onChange={e => setFile(e.target.files?.[0] || null)}
+              <input aria-label="Main photograph or video" type="file" required={!editing || fileType!==editing.file_type} accept={acceptTypes} onChange={e => setFile(e.target.files?.[0] || null)}
                 className="w-full min-w-0 text-sm text-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-accent/20 file:px-3 file:py-1.5 file:text-sm file:text-accent file:font-semibold" />
             </div>
             <div>

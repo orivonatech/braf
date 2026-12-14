@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test';
+import {mockLearningBackend} from './fixtures/learningBackend';
+test('administrator recovers text, saves a private draft and publishes it using visual tools',async({page})=>{
+ const state=await mockLearningBackend(page,{admin:true});
+ // All API and storage requests are intercepted by the fixture.
+ await page.goto('/login');
+ await page.getByLabel('Email',{exact:true}).fill('learner@example.invalid');
+ await page.getByLabel('Password',{exact:true}).fill('fixture-only-password');
+ await page.getByRole('button',{name:'Sign In',exact:true}).click();
+ await page.waitForURL(/\/admin/);
+ await page.goto('/admin?section=articles');
+ await expect(page.getByRole('heading',{name:'Articles & media'})).toBeVisible();
+ await page.getByRole('button',{name:'Add Content'}).click();
+ await page.getByRole('textbox',{name:'Article title'}).fill('Fixture camp article');
+ await page.getByRole('combobox',{name:'Content category'}).selectOption('Holiday Camp');
+ await page.getByRole('textbox',{name:'Article body'}).fill('Camp achievements');
+ await page.getByRole('button',{name:'Heading',exact:true}).click();
+ await page.getByRole('button',{name:'Preview text'}).click();
+ await expect(page.getByRole('heading',{name:'Camp achievements',exact:true})).toBeVisible();
+ await page.reload();
+ await page.getByRole('button',{name:'Recover draft'}).click();
+ await expect(page.getByRole('textbox',{name:'Article title'})).toHaveValue('Fixture camp article');
+ await expect(page.getByRole('textbox',{name:'Article body'})).toContainText('Camp achievements');
+ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jP1sAAAAASUVORK5CYII=','base64');
+ await page.getByLabel('Main photograph or video').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:png});
+ await page.getByRole('button',{name:'Save draft',exact:true}).click();
+ await expect.poll(()=>state.articles.length).toBe(1);
+ expect(state.articles[0].published).toBe(false);
+ await page.getByRole('button',{name:'Edit content'}).click();
+ await page.locator('form').getByRole('button',{name:'Publish',exact:true}).click();
+ await expect.poll(()=>state.articles[0].published).toBe(true);
+ await expect(page.getByRole('button',{name:'Unpublish',exact:true})).toBeVisible();
+});
