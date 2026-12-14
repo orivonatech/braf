@@ -369,3 +369,52 @@ html.braf-public-scroll .brand-chrome .container { width: 100%; max-width: 1280p
  .academic-program-link [data-program-icon] { transition: transform 180ms ease; }
  .academic-program-link:hover [data-program-icon] { transform: translateY(-3px); }
 }
+
+
+/* Consistent, non-blocking motion across public pages. Never hide content awaiting JS. */
+@keyframes braf-public-enter {
+  from { opacity:.83; transform:translateY(4px); }
+  to { opacity:1; transform:translateY(0); }
+}
+@keyframes braf-public-emphasis {
+  from { opacity:.78; }
+  to { opacity:1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .public-motion:not(.public-home) > header,
+  .public-motion:not(.public-home) > section > header,
+  .public-motion:not(.public-home) .public-reading-shell > h1,
+  .public-motion:not(.public-home) .public-reading-shell > header,
+  .public-home > section:not(#home) > div > header,
+  .public-home > div > section > div > header {
+    animation:braf-public-enter 650ms ease-out both;
+  }
+  .public-motion:not(.academic-slow-display) .braf-open-directory > article,
+  .public-home #projects article,
+  .public-home #community article {
+    animation:braf-public-enter 750ms ease-out both;
+  }
+  .public-motion:not(.academic-slow-display) .braf-open-directory > article:nth-child(2),
+  .public-home #projects article:nth-child(2),
+  .public-home #community article:nth-child(2) { animation-duration:950ms; }
+  .public-motion:not(.academic-slow-display) .braf-open-directory > article:nth-child(n+3),
+  .public-home #projects article:nth-child(n+3),
+  .public-home #community article:nth-child(n+3) { animation-duration:1150ms; }
+  .public-motion article:focus-within { animation:none; }
+  .public-motion a img, .public-motion button img {
+    transition:filter 220ms ease-out;
+  }
+  .brand-chrome a, .brand-chrome button {
+    transition:color 180ms ease-out,background-color 180ms ease-out;
+  }
+  @media (hover:hover) {
+    .public-motion a:hover img, .public-motion button:hover img { filter:brightness(1.045); }
+    .public-motion .btn-accent:not(:disabled):hover { transform:translateY(-1px); }
+  }
+  .public-motion .btn-accent:not(:disabled):active { transform:translateY(0); }
+  .workspace-compact button:not(:disabled), .workspace-compact a,
+  .workspace-compact progress { transition:color 180ms ease-out,background-color 180ms ease-out,border-color 180ms ease-out; }
+}
+@media print {
+  .public-motion *, .certificate-paper * { animation:none!important; transition:none!important; }
+}
