@@ -47,7 +47,7 @@ export default function ImpactSection(){
      <div className="grid grid-cols-3 gap-2 sm:gap-4">
       {targets.map(item=><div key={item.label} className="flex flex-col items-center text-center gap-1 min-w-0">
        <item.icon size={23} className={item.color} aria-hidden="true"/>
-       <div className={'font-heading text-xl sm:text-3xl font-bold tabular-nums break-words '+item.color}><Counter value={item.value} suffix={item.suffix} visible={visible} reduced={reduced}/></div>
+       <div className={'font-heading text-xl sm:text-3xl font-bold tabular-nums break-words '+item.color}><Counter value={item.value} visible={visible} reduced={reduced}/></div>
        <p className="text-xs sm:text-sm text-white leading-snug">{item.label}</p>
       </div>)}
      </div>
