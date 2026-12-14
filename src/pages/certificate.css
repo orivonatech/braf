@@ -1,0 +1,20 @@
+
+.certificate-paper{background:#fff;color:#17263c;border:1px solid #b8a16a;padding:8px;text-align:center;font-family:Georgia,serif}
+.certificate-inner{border:3px double #17263c;padding:clamp(16px,4vw,44px);display:flex;flex-direction:column;align-items:center;gap:12px}
+.certificate-brand img{width:58px;height:58px;object-fit:contain;margin:0 auto 6px}
+.certificate-brand p{font:700 18px system-ui;letter-spacing:.16em}
+.certificate-brand span{font:11px system-ui;color:#475569}
+.certificate-rule{height:1px;background:#b8a16a;width:70%;margin:4px auto}
+.certificate-paper h1{font-size:clamp(24px,4vw,40px);line-height:1.12;text-transform:uppercase;font-weight:700;letter-spacing:.04em}
+.certificate-paper h2{font-size:clamp(24px,4vw,38px);font-style:italic;font-weight:600;overflow-wrap:anywhere;max-width:100%}
+.certificate-paper h3{font-size:clamp(18px,3vw,28px);font-weight:700;overflow-wrap:anywhere;max-width:100%}
+.certificate-paper p{font-size:14px;line-height:1.4}
+.certificate-intro,.certificate-results{color:#475569}
+.certificate-bottom{display:grid;grid-template-columns:minmax(0,1fr) 76px minmax(0,1fr);align-items:center;gap:12px;width:100%;margin-top:12px;font-family:system-ui}
+.certificate-bottom strong{font-size:12px;overflow-wrap:anywhere}
+.certificate-bottom p{font-size:10px;color:#475569}
+.certificate-seal{border:3px double #ad8b45;border-radius:50%;width:76px;height:76px;color:#967332;background:#faf5e7;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.certificate-seal span{font-size:8px;font-weight:700}
+.certificate-reference{width:100%;border-top:1px solid #b8a16a;padding-top:10px;font:11px system-ui;overflow-wrap:anywhere}
+.certificate-reference p{font-size:10px;color:#475569;margin-top:4px}
+@media print{@page{size:A4 landscape;margin:10mm}.certificate-paper{break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}.certificate-inner{padding:18px;gap:8px}.certificate-paper h1{font-size:34px}.certificate-paper h2{font-size:32px}.certificate-paper h3{font-size:24px}}
