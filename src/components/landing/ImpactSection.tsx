@@ -5,9 +5,9 @@ import photoAward from '@/assets/photo-award.jpg';
 import { useWebsiteVisits } from '@/hooks/useWebsiteVisits';
 
 const targets = [
- {value:2400,suffix:'+',label:'Youth assessed',icon:GraduationCap,color:'text-amber-300'},
+ {value:1015,label:'Youth assessed',icon:GraduationCap,color:'text-amber-300'},
  {value:870,label:'Talents deployed',icon:Briefcase,color:'text-sky-300'},
- {value:34,label:'Partner organizations',icon:Handshake,color:'text-violet-300'},
+ {value:9,label:'Partner organizations',icon:Handshake,color:'text-violet-300'},
 ];
 
 function Counter({value,suffix='',visible,reduced}:{value:number|undefined;suffix?:string;visible:boolean;reduced:boolean}){
