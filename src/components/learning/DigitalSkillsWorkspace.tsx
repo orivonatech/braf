@@ -1,5 +1,5 @@
 import {draftKey,useLearningDraft,boundedText} from '@/hooks/useLearningDraft';
-import {useState,useRef} from 'react';
+import {useState,useRef,useEffect} from 'react';
 import {useLatestStudyModule} from '@/hooks/useStudyRecord';
 import {lastModule} from '@/lib/studyPages';
 import EnrollmentPanel from '@/components/learning/EnrollmentPanel';
@@ -88,6 +88,16 @@ function EnrolledWorkspace({category}:{category:LearningCourse}){
  const recent=useLatestStudyModule(user?.id??'');
  const certificate=useQuery({queryKey:['braf-my-certificate',user?.id,category],enabled:!!user?.id,queryFn:async()=>{const {data,error}=await supabase.from('training_certificates').select('*').eq('user_id',user!.id).eq('category',category).maybeSingle();if(error)throw error;return data;},staleTime:0,retry:false,gcTime:0});
  const [open,setOpen]=useState<string|null>(null);
+ const [issueError,setIssueError]=useState(false);
+ const [retryIssue,setRetryIssue]=useState(0);
+ const eligible=modules.isSuccess&&query.isSuccess&&(()=>{const p=trainingProgress(modules.data??[],query.data??[]);return p.total>0&&p.completed===p.total;})();
+ const refetchCertificate=certificate.refetch;
+ useEffect(()=>{
+  if(!eligible||!user?.id||!certificate.isSuccess||certificate.data)return;
+  let active=true;
+  void (async()=>{try{const {error}=await supabase.from('training_certificates').insert({user_id:user.id,category});if(error&&error.code!=='23505')throw error;await refetchCertificate();}catch{if(active)setIssueError(true);}})();
+  return()=>{active=false;};
+ },[eligible,user?.id,category,certificate.isSuccess,certificate.data,refetchCertificate,retryIssue]);
  if(modules.isLoading||query.isLoading)return <p role="status" className="py-4 text-sm">Loading your learning workspace…</p>;
  if(modules.isError||query.isError)return <p role="alert" className="py-4 text-sm">Unable to load learning workspace. <button type="button" className="underline" onClick={()=>{modules.refetch();query.refetch();}}>Retry</button></p>;
  const list=modules.data??[],rows=query.data??[],latest=latestSubmissions(rows),progress=trainingProgress(list,rows);
@@ -97,7 +107,7 @@ function EnrolledWorkspace({category}:{category:LearningCourse}){
  return <section className="space-y-3">
   <div className="flex flex-wrap items-center justify-between gap-2"><div><h1 className="font-heading font-bold text-xl">My learning · {category}</h1><p className="text-sm text-muted-foreground">Complete practical assignments and receive feedback from BRAF.</p></div><Link to={programLink(category)} className="text-sm font-semibold text-primary">View curriculum</Link></div>
   <div className="rounded-lg border border-border bg-card p-4 space-y-2"><div className="flex justify-between gap-2"><span className="font-semibold">Course progress</span><strong className="tabular-nums">{progress.percent}%</strong></div><progress aria-label={category+" progress"} max={100} value={progress.percent} className="w-full h-2 accent-primary"/><p className="text-sm text-muted-foreground">{progress.completed} of {progress.total} published modules approved. Progress is based on reviewed assignments, not time spent.</p><button className="text-xs underline" type="button" onClick={()=>{modules.refetch();query.refetch();}}>Refresh progress</button></div>
-  {certificate.data&&!certificate.data.revoked_at?<div className="border rounded-lg p-4 flex flex-wrap justify-between items-center gap-2"><div><p className="font-semibold">Your BRAF completion certificate</p><p className="text-sm text-muted-foreground">Average practical grade: {certificate.data.average_score}%</p></div><Link to={"/learning/certificates/"+certificate.data.id} className="btn-accent">View certificate</Link></div>:progress.total>0&&progress.completed===progress.total?<p className="rounded-lg border p-4 text-sm">All module assignments have been approved. An administrator must issue your certificate.</p>:null}
+  {certificate.data&&!certificate.data.revoked_at?<div className="border rounded-lg p-4 flex flex-wrap justify-between items-center gap-2"><div><p className="font-semibold">Your BRAF completion certificate</p><p className="text-sm text-muted-foreground">Average practical grade: {certificate.data.average_score}%</p></div><Link to={"/learning/certificates/"+certificate.data.id} className="btn-accent">View certificate</Link></div>:progress.total>0&&progress.completed===progress.total?<p className="rounded-lg border p-4 text-sm">All module assignments have been approved. {certificate.data?.revoked_at?'Your certificate has been revoked.':issueError?'Unable to issue certificate.':'Preparing your course certificate.'} {issueError&&!certificate.data?.revoked_at&&<button type="button" className="underline" onClick={()=>{setIssueError(false);setRetryIssue(n=>n+1);}}>Retry</button>}</p>:null}
   {certificate.isError&&<p className="text-sm text-muted-foreground">Unable to check certificate status. <button className="underline" onClick={()=>certificate.refetch()}>Retry</button></p>}
   {resume&&<div className="flex flex-wrap items-center justify-between gap-3 border rounded-lg bg-card p-4"><div><p className="text-xs text-muted-foreground">{last?'Last studied module':'Start learning'}</p><p className="font-semibold">{resume.title}</p></div><Link to={studyPath(resume.id)} className="btn-accent inline-flex items-center gap-2"><BookOpen size={16}/>{last?'Continue learning':'Start learning'}</Link></div>}
   {!list.length&&<p className="text-sm">No training modules are currently published.</p>}
