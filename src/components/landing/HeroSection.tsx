@@ -50,8 +50,8 @@ export default function HeroSection(){
   if(!running)return;
   const connection=(navigator as Navigator&{connection?:{saveData?:boolean;effectiveType?:string}}).connection;
   if(connection?.saveData||/^(slow-2g|2g)$/.test(connection?.effectiveType??''))return;
-  const image=new Image();
-  image.src=nextImage;
+  const timer=window.setTimeout(()=>{const image=new Image();image.fetchPriority='low';image.src=nextImage;},1500);
+  return()=>window.clearTimeout(timer);
  },[nextImage,running]);
  const headingClass='font-heading editorial-heading font-bold break-words';
  return <section id="home" aria-label="BRAF highlights" aria-roledescription="carousel" className="braf-hero editorial-hero scroll-mt-16">

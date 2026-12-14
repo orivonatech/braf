@@ -44,7 +44,7 @@ export default function CommunityArticle({item}:{item:Item}){
   <div className={'grid min-w-0 items-start gap-4 '+(hasMedia?'lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-8':'')}>
    <div className="min-w-0"><ArticleBody text={item.description??''} title={item.title} images={item.additional_images??[]} editorial headingLevel={5}/></div>
    {hasMedia&&<div className="min-w-0 w-full max-w-[520px] mx-auto space-y-3">
-    {video&&<video controls playsInline preload="metadata" src={video} poster={item.thumbnail_url?safeArticleLink(item.thumbnail_url)??undefined:undefined} className="block w-full max-h-[340px] rounded-lg bg-black object-contain"/>}
+    {video&&<video controls playsInline preload="none" src={video} poster={item.thumbnail_url?safeArticleLink(item.thumbnail_url)??undefined:undefined} className="block w-full max-h-[340px] rounded-lg bg-black object-contain"/>}
     {!!images.length&&<CommunityGallery key={JSON.stringify(images)} title={item.title} images={images}/>}
    </div>}
   </div>

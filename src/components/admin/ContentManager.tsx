@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
 import ArticleEditor from '@/components/admin/ArticleEditor';
 import { supabase } from '@/integrations/supabase/client';
+import {useQueryClient} from '@tanstack/react-query';
+import {categoryValues} from '@/lib/articleCatalog';
 import { useAuth } from '@/hooks/useAuth';
 import { Pencil, Upload, ChevronUp, ChevronDown, Trash2, Eye, EyeOff, Plus, X, Film, Image, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
@@ -38,6 +40,7 @@ function LocalPhoto({file}:{file:File}){const [url,setUrl]=useState('');useEffec
 
 export default function ContentManager() {
   const { user } = useAuth();
+  const queryClient=useQueryClient();
   const settings=useProgramSettings();
   const contentName=(category:string)=>category===STEM_PROJECT_CATEGORY?'STEM projects':category===ACHIEVEMENTS_CATEGORY||category===HOLIDAY_CAMP_CATEGORY?category:settings.name(category);
   const [editing,setEditing]=useState<ContentItem|null>(null);
@@ -46,6 +49,8 @@ export default function ContentManager() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [filter, setFilter] = useState<string>('all');
+  const [page,setPage]=useState(0),[total,setTotal]=useState(0),[listError,setListError]=useState(false),[revision,setRevision]=useState(0);
+  const pageSize=12;
   const [uploading, setUploading] = useState(false);
 
   // Form state
@@ -68,7 +73,7 @@ export default function ContentManager() {
   useEffect(()=>{if(!draftKey)return;try{setRecovery(!!localStorage.getItem(draftKey));}catch{setRecovery(false);}},[draftKey]);
   useEffect(()=>{if(!showForm||!draftKey)return;try{localStorage.setItem(draftKey,JSON.stringify({title,description,category,fileType,tags,publishDate,editingId:editing?.id,savedImages}));}catch{/* storage unavailable */}},[showForm,draftKey,title,description,category,fileType,tags,publishDate,editing,savedImages]);
   useEffect(()=>{if(!showForm)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',warn);return()=>window.removeEventListener('beforeunload',warn);},[showForm]);
-  const restore=()=>{try{const d=JSON.parse(localStorage.getItem(draftKey)??'null');if(!d)return;const item=d.editingId?content.find(c=>c.id===d.editingId):null;if(d.editingId&&!item){toast.error('The original article is unavailable.');return;}setEditing(item??null);setTitle(d.title??'');setDescription(d.description??'');setCategory(resolveContentCategory(d.category)==='all'?'Digital Skills':resolveContentCategory(d.category) as ProgramCategory);setFileType(FILE_TYPES.includes(d.fileType)?d.fileType:'image');setTags(d.tags??'');setPublishDate(d.publishDate??new Date().toISOString().slice(0,16));setSavedImages(Array.isArray(d.savedImages)?d.savedImages:[]);setShowForm(true);setRecovery(false);toast.info('Text recovered. Please select any new photographs again.');}catch{toast.error('Unable to recover draft.');}};
+  const restore=async()=>{try{const d=JSON.parse(localStorage.getItem(draftKey)??'null');if(!d)return;const item=d.editingId?(await supabase.from('program_content').select('*').eq('id',d.editingId).maybeSingle()).data:null;if(d.editingId&&!item){toast.error('The original article is unavailable.');return;}setEditing(item??null);setTitle(d.title??'');setDescription(d.description??'');setCategory(resolveContentCategory(d.category)==='all'?'Digital Skills':resolveContentCategory(d.category) as ProgramCategory);setFileType(FILE_TYPES.includes(d.fileType)?d.fileType:'image');setTags(d.tags??'');setPublishDate(d.publishDate??new Date().toISOString().slice(0,16));setSavedImages(Array.isArray(d.savedImages)?d.savedImages:[]);setShowForm(true);setRecovery(false);toast.info('Text recovered. Please select any new photographs again.');}catch{toast.error('Unable to recover draft.');}};
   const move=<T,>(items:T[],index:number,offset:number)=>{const next=[...items],target=index+offset;if(target<0||target>=next.length)return items;[next[index],next[target]]=[next[target],next[index]];return next;};
   const addImages=(files:File[])=>{
     const allowed=['image/jpeg','image/png','image/webp','image/gif','image/avif'];
@@ -79,22 +84,20 @@ export default function ContentManager() {
     setNewImages(next);
   };
 
-  const fetchContent = async () => {
-    const { data, error } = await supabase
-      .from('program_content')
-      .select('*')
-      .order('created_at', { ascending: false });
-    if (error) {
-      toast.error('Failed to load content');
-    } else {
-      setContent(data || []);
-    }
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    fetchContent();
-  }, []);
+  useEffect(()=>{
+    const controller=new AbortController();
+    setLoading(true);setListError(false);
+    const categories=categoryValues(filter);
+    let request=supabase.from('program_content').select('*',{count:'exact'});
+    if(filter!=='all')request=request.in('program_category',categories.length?categories:[filter]);
+    void request.order('created_at',{ascending:false}).order('id',{ascending:false}).range(page*pageSize,(page+1)*pageSize-1).abortSignal(controller.signal).then(({data,error,count})=>{
+      if(controller.signal.aborted)return;
+      if(error){setListError(true);setContent([]);}else{setContent(data??[]);setTotal(count??0);if(page>0&&page*pageSize>=(count??0))setPage(Math.max(0,Math.ceil((count??0)/pageSize)-1));}
+      setLoading(false);
+    });
+    return()=>controller.abort();
+  },[filter,page,revision]);
+  const fetchContent=()=>{setRevision(v=>v+1);void queryClient.invalidateQueries({queryKey:['braf-article-catalog']});};
 
   const uploadFile = async (f: File, folder: string): Promise<string | null> => {
     const ext = f.name.split('.').pop();
@@ -155,7 +158,7 @@ export default function ContentManager() {
         toast.error('Unable to save content. Please try again.');
       } else {
         toast.success(published ? 'Content published successfully.' : 'Draft saved. Publish it to make it visible on the website.');
-        setContent(prev=>editing?prev.map(item=>item.id===editing.id?data:item):[data,...prev]);
+        fetchContent();
         resetForm();
       }
     } catch {
@@ -187,7 +190,7 @@ export default function ContentManager() {
     if (error || !data) {
       toast.error('Unable to update publication status. Please try again.');
     } else {
-      setContent(prev=>prev.map(item=>item.id===id?{...item,published:data.published}:item));
+      setContent(prev=>prev.map(item=>item.id===id?{...item,published:data.published}:item));fetchContent();
       toast.success(data.published?'Published on the website.':'Unpublished. Content is now a draft.');
     }
   };
@@ -211,7 +214,7 @@ export default function ContentManager() {
     setPublishDate((item.publish_date??new Date().toISOString()).slice(0,16));
     submitMode.current=!!item.published;setFile(null);setThumbnail(null);setShowForm(true);
   };
-  const filtered = filter === 'all' ? content : content.filter(c => resolveContentCategory(c.program_category) === filter);
+  const filtered=content;
 
   const acceptTypes = fileType === 'video'
     ? 'video/mp4'
@@ -303,12 +306,12 @@ export default function ContentManager() {
 
       {/* Filter Tabs */}
       <div className="flex flex-wrap gap-2">
-        <button onClick={() => setFilter('all')}
+        <button onClick={() => {setFilter('all');setPage(0);}}
           className={`px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition-colors ${filter === 'all' ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
           All
         </button>
         {CONTENT_CATEGORIES.map(c => (
-          <button key={c} onClick={() => setFilter(c)}
+          <button key={c} onClick={() => {setFilter(c);setPage(0);}}
             className={`px-3 py-1.5 rounded-full text-xs font-heading font-semibold transition-colors ${filter === c ? 'bg-accent text-accent-foreground' : 'bg-card border border-border text-muted-foreground hover:text-foreground'}`}>
             {contentName(c)}
           </button>
@@ -316,7 +319,7 @@ export default function ContentManager() {
       </div>
 
       {/* Content List */}
-      {loading ? (
+      {listError?<p role="alert" className="text-sm">Unable to load articles. <button type="button" className="underline" onClick={fetchContent}>Retry</button></p>:loading ? (
         <div className="flex justify-center py-8">
           <div className="animate-spin w-6 h-6 border-2 border-accent border-t-transparent rounded-full" />
         </div>
@@ -331,9 +334,9 @@ export default function ContentManager() {
                 {/* Preview */}
                 <div className="aspect-video bg-muted/20 relative overflow-hidden">
                   {item.file_type === 'video' ? (
-                    <video src={item.file_url} className="w-full h-full object-cover" muted />
+                    <video preload="none" src={item.file_url} className="w-full h-full object-cover" muted />
                   ) : (
-                    <img src={item.thumbnail_url || item.file_url} alt={item.title} className="w-full h-full object-cover" />
+                    <img loading="lazy" decoding="async" src={item.thumbnail_url || item.file_url} alt={item.title} className="w-full h-full object-cover" />
                   )}
                   <div className="absolute top-2 left-2 flex gap-1">
                     <span className="bg-card/80 backdrop-blur-sm px-2 py-0.5 rounded text-xs font-heading text-foreground flex items-center gap-1">
@@ -369,6 +372,7 @@ export default function ContentManager() {
           })}
         </div>
       )}
+      {!loading&&!listError&&total>pageSize&&<nav aria-label="Article pages" className="flex items-center justify-between gap-2 text-sm"><button type="button" disabled={page===0} onClick={()=>setPage(p=>p-1)} className="border rounded-md px-3 py-2 disabled:opacity-40">Previous</button><span>Page {page+1} of {Math.ceil(total/pageSize)}</span><button type="button" disabled={(page+1)*pageSize>=total} onClick={()=>setPage(p=>p+1)} className="border rounded-md px-3 py-2 disabled:opacity-40">Next</button></nav>}
     </div>
   );
 }
