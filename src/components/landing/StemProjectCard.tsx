@@ -9,13 +9,13 @@ function ProjectGallery({title,images}:{title:string;images:string[]}){
  const current=Math.min(selected,images.length-1);
  if(!images.length)return null;
  const arrowClass='w-11 h-11 shrink-0 rounded-md flex items-center justify-center text-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-35';
- return <div data-testid="stem-project-gallery" role="group" aria-label={title+' image gallery'} className="min-w-0 w-full max-w-[520px] mx-auto space-y-3">
-  <ArticleImage src={images[current]} alt={title+' — image '+(current+1)} loading="lazy" decoding="async" wrapperClassName="w-fit max-w-full mx-auto" className="block max-w-full w-auto h-auto max-h-[300px] object-contain rounded-lg"/>
+ return <div data-testid="stem-project-gallery" role="group" aria-label={title+' image gallery'} className="min-w-0 w-full max-w-[360px] mx-auto space-y-2">
+  <ArticleImage src={images[current]} alt={title+' — image '+(current+1)} loading="lazy" decoding="async" wrapperClassName="w-fit max-w-full mx-auto" className="block max-w-full w-auto h-auto max-h-[220px] object-contain rounded-lg"/>
   {images.length>1&&<>
    <div className="flex items-center justify-center gap-1 sm:gap-2">
     <button type="button" aria-label="Previous project image" disabled={current===0} onClick={()=>setSelected(current-1)} className={arrowClass}><ChevronLeft size={18} aria-hidden="true"/></button>
     <div role="group" aria-label="Select a project image" className="flex flex-wrap justify-center gap-1.5 min-w-0">
-     {images.map((url,i)=><button type="button" key={url} onClick={()=>setSelected(i)} aria-label={'Show project image '+(i+1)} aria-pressed={current===i} className={'w-14 sm:w-[76px] h-12 sm:h-14 shrink-0 rounded-md border overflow-hidden bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 '+(current===i?'border-primary ring-1 ring-primary':'border-border hover:border-primary/60')}><img src={url} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain"/></button>)}
+     {images.map((url,i)=><button type="button" key={url} onClick={()=>setSelected(i)} aria-label={'Show project image '+(i+1)} aria-pressed={current===i} className={'w-12 sm:w-[58px] h-9 sm:h-10 shrink-0 rounded-md border overflow-hidden bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 '+(current===i?'border-primary ring-1 ring-primary':'border-border hover:border-primary/60')}><img src={url} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain"/></button>)}
     </div>
     <button type="button" aria-label="Next project image" disabled={current===images.length-1} onClick={()=>setSelected(current+1)} className={arrowClass}><ChevronRight size={18} aria-hidden="true"/></button>
    </div>
