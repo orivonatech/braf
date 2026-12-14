@@ -9,7 +9,7 @@ test('administrator recovers text, saves a private draft and publishes it using 
  await page.getByRole('button',{name:'Sign In',exact:true}).click();
  await page.waitForURL(/\/admin/);
  await page.goto('/admin?section=articles');
- await expect(page.getByRole('heading',{name:'Articles & media'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Articles & media',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Add Content'}).click();
  await page.getByRole('textbox',{name:'Article title'}).fill('Fixture camp article');
  await page.getByRole('combobox',{name:'Content category'}).selectOption('Holiday Camp');

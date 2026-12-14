@@ -72,6 +72,11 @@ export async function mockLearningBackend(page:Page,overrides:Partial<BackendSta
    if(method==='PATCH'){const row=state.articles.find(a=>url.searchParams.get('id')==='eq.'+a.id);if(!row)return rows([]);Object.assign(row,body);return rows([row]);}
    if(method==='DELETE'){state.articles=state.articles.filter(a=>url.searchParams.get('id')!=='eq.'+a.id);return json(null,204);}
   }
+  if(table==='training_certificates'&&method==='POST'&&body?.category==='Website Development'){
+   if(state.admin||!webAllowed||!state.webPublished||body.user_id!==learnerId||!webModules.every(m=>state.submissions.some(s=>s.module_id===m.id&&s.user_id===learnerId&&s.status==='approved'&&Number(s.score)>=70)))return json({code:'42501',message:'Fixture certificate eligibility denied'},403);
+   if(state.webCertificate)return json({code:'23505',message:'Already issued'},409);
+   state.writes.push(table);state.webCertificate=true;return json(null,201);
+  }
   const writeWeb=webModules.some(m=>m.id===(body?.module_id??targetModule));
   if(!(writeWeb?webAllowed:allowed)||state.admin)return json({code:'42501',message:'Fixture access denied'},403);
   if(table==='training_study_positions'){
