@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import {optimizeArticlePhoto} from '@/lib/optimizeArticlePhoto';
 import ArticleEditor from '@/components/admin/ArticleEditor';
 import { supabase } from '@/integrations/supabase/client';
 import {useQueryClient} from '@tanstack/react-query';
@@ -100,9 +101,10 @@ export default function ContentManager() {
   const fetchContent=()=>{setRevision(v=>v+1);void queryClient.invalidateQueries({queryKey:['braf-article-catalog']});};
 
   const uploadFile = async (f: File, folder: string): Promise<string | null> => {
-    const ext = f.name.split('.').pop();
+    const upload=await optimizeArticlePhoto(f);
+    const ext = upload.name.split('.').pop();
     const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
-    const { error } = await supabase.storage.from('program-media').upload(path, f);
+    const { error } = await supabase.storage.from('program-media').upload(path, upload,{cacheControl:'31536000',contentType:upload.type||undefined});
     if (error) {
       toast.error('Unable to upload this file. Please try again.');
       return null;
