@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import { GraduationCap, Briefcase, Handshake, Globe, CalendarDays } from 'lucide-react';
+import { GraduationCap, Briefcase, Handshake, Award, Globe, CalendarDays } from 'lucide-react';
 import { useInView, useReducedMotion } from 'framer-motion';
 import photoAward from '@/assets/photo-award.jpg';
 import { useWebsiteVisits } from '@/hooks/useWebsiteVisits';
@@ -7,6 +7,7 @@ import { useWebsiteVisits } from '@/hooks/useWebsiteVisits';
 const targets = [
  {value:1015,label:'Youth assessed',icon:GraduationCap,color:'text-amber-300'},
  {value:870,label:'Talents deployed',icon:Briefcase,color:'text-sky-300'},
+ {value:57,label:'Learners certified',icon:Award,color:'text-emerald-300'},
  {value:9,label:'Partner organizations',icon:Handshake,color:'text-violet-300'},
 ];
 
@@ -43,8 +44,8 @@ export default function ImpactSection(){
    <header className="text-center mb-4"><h2 id="impact-title" className="font-heading text-xl sm:text-2xl font-bold text-white">Our Reach &amp; Impact</h2></header>
    <div className="grid lg:grid-cols-[3fr_2fr] gap-4 lg:gap-6 items-start w-full">
     <div className="min-w-0">
-     <p className="text-center text-xs font-medium text-white mb-3">Organizational targets</p>
-     <div className="grid grid-cols-3 gap-2 sm:gap-4">
+     <p className="text-center text-xs font-medium text-white mb-3">Organizational impact</p>
+     <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
       {targets.map(item=><div key={item.label} className="flex flex-col items-center text-center gap-1 min-w-0">
        <item.icon size={23} className={item.color} aria-hidden="true"/>
        <div className={'font-heading text-xl sm:text-3xl font-bold tabular-nums break-words '+item.color}><Counter value={item.value} visible={visible} reduced={reduced}/></div>
