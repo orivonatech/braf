@@ -418,3 +418,9 @@ html.braf-public-scroll .brand-chrome .container { width: 100%; max-width: 1280p
 @media print {
   .public-motion *, .certificate-paper * { animation:none!important; transition:none!important; }
 }
+
+/* Compact the transition from projects to About without changing other sections. */
+.public-home #projects { padding-bottom:12px; }
+.public-home #projects [data-testid="stem-project-article"]:last-child { padding-bottom:0; }
+.public-home #about { padding-top:16px; }
+@media (min-width:640px) { .public-home #projects { padding-bottom:16px; } .public-home #about { padding-top:20px; } }
