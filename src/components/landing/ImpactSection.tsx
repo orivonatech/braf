@@ -52,10 +52,10 @@ export default function ImpactSection(){
       </div>)}
      </div>
     </div>
-    <div className="min-w-0 border-t lg:border-t-0 lg:border-l border-white/20 pt-3 lg:pt-0 lg:pl-6">
-     <p className="text-center text-xs font-medium text-white mb-3">{visits.isError?'Visitor statistics temporarily unavailable.':'Recorded browser visits · Rwanda time'}</p>
-     <div className="grid grid-cols-2 gap-3 sm:gap-4">
-      {[{label:'Total website visits',value:visits.data?.total,icon:Globe},{label:'Visits today',value:visits.data?.today,icon:CalendarDays}].map(item=><div key={item.label} className="flex flex-col items-center text-center gap-1 min-w-0"><item.icon size={23} className="text-emerald-300" aria-hidden="true"/><div className="font-heading text-xl sm:text-3xl font-bold tabular-nums break-words text-emerald-300"><Counter value={item.value} visible={visible} reduced={reduced}/></div><p className="text-xs sm:text-sm text-white leading-snug">{item.label}</p></div>)}
+    <div className="min-w-0 border-t lg:border-t-0 lg:border-l border-white/20 pt-2 lg:pt-0 lg:pl-4">
+     <p className="text-center text-[11px] font-medium text-white mb-1.5">{visits.isError?'Visitor statistics temporarily unavailable.':'Recorded browser visits · Rwanda time'}</p>
+     <div className="grid grid-cols-2 gap-2 sm:gap-3">
+      {[{label:'Total website visits',value:visits.data?.total,icon:Globe},{label:'Visits today',value:visits.data?.today,icon:CalendarDays}].map(item=><div key={item.label} className="flex flex-col items-center text-center gap-0.5 min-w-0"><item.icon size={17} className="text-emerald-300" aria-hidden="true"/><div className="font-heading text-lg sm:text-xl font-bold leading-tight tabular-nums break-words text-emerald-300"><Counter value={item.value} visible={visible} reduced={reduced}/></div><p className="text-[11px] sm:text-xs text-white leading-tight">{item.label}</p></div>)}
      </div>
     </div>
    </div>
